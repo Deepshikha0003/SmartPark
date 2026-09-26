@@ -75,14 +75,13 @@
   color-scheme: dark;
 }
 
-* { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { width: 100%; max-width: 100vw; overflow-x: hidden; margin: 0; padding: 0; }
 body {
   font-family: var(--font-body);
   background: var(--surface);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
 }
 h1,h2,h3,h4 { font-family: var(--font-head); margin: 0; letter-spacing: -0.015em; }
 p { margin: 0; }
@@ -90,8 +89,10 @@ button, input, select { font-family: inherit; }
 :focus-visible { outline: 2px solid var(--blue-strong); outline-offset: 2px; }
 
 /* ===================== VIEW ROUTING ===================== */
-.view-container { display: none; min-height: 100vh; flex-direction: column; }
-.view-container.active { display: flex; }
+.view-container { display: none !important; min-height: 100vh; width: 100%; max-width: 100vw; overflow-x: hidden; flex-direction: column; }
+.view-container.active { display: flex !important; }
+.view-container.auth-wrapper.active { display: flex !important; align-items: center; justify-content: center; }
+.view-container.portal-layout.active { display: flex !important; flex-direction: row; }
 
 /* ===================== COMMON UTILS ===================== */
 .btn {
@@ -229,8 +230,9 @@ button, input, select { font-family: inherit; }
 /* 2. AUTHENTICATION PAGES (LOGIN / REGISTER / ADMIN LOGIN) */
 /* ======================================================== */
 .auth-wrapper {
-  min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  padding: 32px 16px; background: var(--surface);
+  min-height: 100vh;
+  padding: 32px 16px;
+  background: var(--surface);
 }
 .auth-box {
   width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--line);
@@ -255,7 +257,7 @@ button, input, select { font-family: inherit; }
 /* ======================================================== */
 /* 3. APP PORTAL LAYOUT (CUSTOMER & ADMIN)                 */
 /* ======================================================== */
-.portal-layout { display: flex; min-height: 100vh; }
+.portal-layout { min-height: 100vh; }
 .portal-sidebar {
   width: 250px; background: var(--navy-950); color: #C5CEE0; flex-shrink: 0;
   display: flex; flex-direction: column; border-right: 1px solid rgba(255,255,255,.08);
@@ -356,11 +358,60 @@ tr:last-child td { border-bottom: none; }
 }
 
 @media (max-width: 768px) {
-  .landing-nav { padding: 16px 20px; }
-  .portal-layout { flex-direction: column; }
-  .portal-sidebar { width: 100%; }
-  .portal-content { padding: 20px 16px; }
-  .hero h1 { font-size: 32px; }
+  *, *::before, *::after { max-width: 100vw; }
+  .landing-nav { padding: 12px 16px; width: 100%; }
+  .brand-tag { display: none; }
+  .landing-links { gap: 8px; }
+  .landing-links a:not(.btn) { display: none !important; }
+  .landing-nav .btn-primary { display: none !important; }
+  .landing-footer { padding: 24px 16px; width: 100%; flex-direction: column; text-align: center; gap: 12px; }
+  .hero { padding: 32px 16px 24px; width: 100%; }
+  .hero h1 { font-size: 24px; line-height: 1.25; }
+  .hero p { font-size: 14px; }
+  .hero-cta { flex-direction: column; width: 100%; gap: 10px; }
+  .hero-cta .btn { width: 100%; }
+  .live-bar { margin: 0 16px 32px; width: calc(100% - 32px); flex-direction: column; text-align: center; gap: 10px; padding: 14px; }
+  .live-bar-stat { justify-content: center; }
+  .landing-section { padding: 32px 16px; width: 100%; }
+  .steps-grid { grid-template-columns: 1fr; width: 100%; }
+  .features-grid { grid-template-columns: 1fr; width: 100%; }
+
+  .view-container.portal-layout.active { flex-direction: column !important; }
+  .portal-sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .portal-brand {
+    padding: 12px 16px;
+  }
+  .portal-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 8px 12px;
+    gap: 6px;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-link {
+    padding: 8px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+    width: auto;
+  }
+  .portal-sidebar-footer {
+    display: none;
+  }
+  .portal-header {
+    height: 56px;
+    padding: 0 16px;
+  }
+  .portal-content {
+    padding: 20px 14px;
+  }
+  .slots-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
 </head>
@@ -391,7 +442,7 @@ tr:last-child td { border-bottom: none; }
       <a href="#how" onclick="Router.scrollTo('how')">How It Works</a>
       <a href="#features" onclick="Router.scrollTo('features')">Features</a>
       <button class="theme-btn" onclick="App.toggleTheme()" title="Toggle Dark/Light">🌓</button>
-      <a href="/login" class="btn btn-secondary btn-sm" onclick="event.preventDefault(); Router.navigate('/login');">Customer Login</a>
+      <a href="/login" class="btn btn-secondary btn-sm" onclick="event.preventDefault(); Router.navigate('/login');">Sign In</a>
       <a href="/register" class="btn btn-primary btn-sm" onclick="event.preventDefault(); Router.navigate('/register');">Sign Up</a>
     </div>
   </nav>
@@ -498,8 +549,9 @@ tr:last-child td { border-bottom: none; }
     <div class="auth-head">
       <div class="brand-logo-icon" style="margin: 0 auto 14px;">P</div>
       <h2>Customer Sign In</h2>
-      <p>Access your parking dashboard and active bookings</p>
+      <p>Access your personal parking dashboard and reservations</p>
     </div>
+    <div id="custLoginAlert" style="display:none; padding:10px 14px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:14px; background:var(--red-bg); color:var(--red-strong); border:1px solid var(--red-line);"></div>
     <form class="auth-form" onsubmit="Auth.handleCustomerLogin(event)">
       <div class="form-group">
         <label>Email Address</label>
@@ -511,6 +563,12 @@ tr:last-child td { border-bottom: none; }
       </div>
       <button type="submit" class="btn btn-primary" id="custLoginBtn">Sign In</button>
     </form>
+    <div style="margin-top:16px; padding:10px 12px; background:var(--card-subtle); border:1px dashed var(--line); border-radius:var(--radius-sm); font-size:12px; text-align:center;">
+      <span style="color:var(--text-muted);">Quick Demo:</span>
+      <button type="button" class="btn btn-secondary btn-sm" style="margin-left:6px; padding:3px 8px; font-size:11px;" onclick="document.getElementById('custLoginEmail').value='rahul@gmail.com'; document.getElementById('custLoginPassword').value='customer123';">
+        Fill Demo (rahul@gmail.com)
+      </button>
+    </div>
     <div class="auth-hint">
       Don't have an account? <a href="/register" onclick="event.preventDefault(); Router.navigate('/register');">Create Account</a>
     </div>
@@ -528,6 +586,7 @@ tr:last-child td { border-bottom: none; }
       <h2>Create Customer Account</h2>
       <p>Fast sign-up to start reserving campus parking slots</p>
     </div>
+    <div id="custRegAlert" style="display:none; padding:10px 14px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:14px; background:var(--red-bg); color:var(--red-strong); border:1px solid var(--red-line);"></div>
     <form class="auth-form" onsubmit="Auth.handleCustomerRegister(event)">
       <div class="form-group">
         <label>Full Name</label>
@@ -560,6 +619,7 @@ tr:last-child td { border-bottom: none; }
       <h2>Administrator Portal</h2>
       <p>Private credentials required to access management controls</p>
     </div>
+    <div id="adminLoginAlert" style="display:none; padding:10px 14px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:14px; background:var(--red-bg); color:var(--red-strong); border:1px solid var(--red-line);"></div>
     <form class="auth-form" onsubmit="Auth.handleAdminLogin(event)">
       <div class="form-group">
         <label>Admin Username / Email</label>
@@ -571,6 +631,12 @@ tr:last-child td { border-bottom: none; }
       </div>
       <button type="submit" class="btn btn-danger" id="adminLoginBtn">Authenticate as Admin</button>
     </form>
+    <div style="margin-top:16px; padding:10px 12px; background:rgba(220,38,38,.06); border:1px dashed var(--red-line); border-radius:var(--radius-sm); font-size:12px; text-align:center;">
+      <span style="color:var(--red-strong); font-weight:600;">Demo Admin:</span>
+      <button type="button" class="btn btn-danger-outline btn-sm" style="margin-left:6px; padding:3px 8px; font-size:11px;" onclick="document.getElementById('adminLoginUser').value='admin'; document.getElementById('adminLoginPass').value='admin123';">
+        Fill Demo (admin / admin123)
+      </button>
+    </div>
     <a href="/" class="auth-back" onclick="event.preventDefault(); Router.navigate('/');">← Back to Public Website</a>
   </div>
 </div>
@@ -615,9 +681,10 @@ tr:last-child td { border-bottom: none; }
   <main class="portal-main">
     <header class="portal-header">
       <div style="font-size:14px; font-weight:600;" id="custGreeting">Welcome Back</div>
-      <div style="display:flex; align-items:center; gap:12px;">
-        <span id="custUserNameBadge" style="font-size:13.5px; font-weight:500;">User</span>
-        <button class="btn btn-secondary btn-sm" onclick="CustomerApp.refreshCurrentView()">🔄 Refresh</button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="custUserNameBadge" style="font-size:13px; font-weight:500;">User</span>
+        <button class="btn btn-secondary btn-sm" onclick="CustomerApp.refreshCurrentView()" title="Refresh Data">🔄</button>
+        <button class="btn btn-secondary btn-sm" onclick="Auth.logoutCustomer()">Sign Out</button>
       </div>
     </header>
 
@@ -780,9 +847,10 @@ tr:last-child td { border-bottom: none; }
   <main class="portal-main">
     <header class="portal-header">
       <div style="font-size:14px; font-weight:600;">Campus Parking Administration</div>
-      <div style="display:flex; align-items:center; gap:12px;">
-        <span class="badge badge-booked">Admin Session Active</span>
-        <button class="btn btn-secondary btn-sm" onclick="AdminApp.refreshCurrentView()">🔄 Refresh</button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="badge badge-booked">Admin Active</span>
+        <button class="btn btn-secondary btn-sm" onclick="AdminApp.refreshCurrentView()" title="Refresh Data">🔄</button>
+        <button class="btn btn-secondary btn-sm" onclick="Auth.logoutAdmin()">Sign Out</button>
       </div>
     </header>
 
@@ -982,6 +1050,10 @@ tr:last-child td { border-bottom: none; }
       <p style="color:var(--text-muted);">Your slot has been secured and persisted in the database.</p>
       <div class="card" style="background:var(--card-subtle); padding:16px;">
         <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span>Booking Reference:</span>
+          <strong id="receiptRefId" style="font-family:var(--font-mono); color:var(--blue-strong); font-size:15px;">#BK-P1-0000</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
           <span>Parking Slot:</span>
           <strong id="receiptSlotId" style="font-size:16px;">P1</strong>
         </div>
@@ -1012,10 +1084,25 @@ tr:last-child td { border-bottom: none; }
 </div>
 
 <!-- ======================================================== -->
+<!-- MODAL: ACTION CONFIRMATION DIALOG                        -->
+<!-- ======================================================== -->
+<div id="confirmModal" class="modal-overlay">
+  <div class="modal-dialog" style="max-width: 420px; text-align: center;">
+    <div style="font-size: 40px; margin-bottom: 12px;" id="confirmIcon">⚠️</div>
+    <h3 id="confirmTitle" style="margin-bottom: 8px;">Are you sure?</h3>
+    <p id="confirmMessage" style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5;"></p>
+    <div class="modal-actions" style="justify-content: center; gap: 12px;">
+      <button type="button" class="btn btn-secondary" onclick="App.closeConfirmModal(false)">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmActionBtn" onclick="App.closeConfirmModal(true)">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================== -->
 <!-- APPLICATION LOGIC (ROUTER, AUTH, SERVICES, UI)           -->
 <!-- ======================================================== -->
 <script>
-const API_BASE = '/api';
+const API_BASE = (window.location.protocol === 'file:') ? 'http://localhost:8080/api' : '/api';
 
 /* ===================== CENTRAL REST CLIENT ===================== */
 const Api = {
@@ -1125,12 +1212,14 @@ const Router = {
     '/admin/login': 'view-admin-login',
     '/customer': 'view-customer-area',
     '/customer/parking': 'view-customer-area',
+    '/customer/slots': 'view-customer-area',
     '/customer/bookings': 'view-customer-area',
     '/customer/history': 'view-customer-area',
     '/customer/profile': 'view-customer-area',
     '/admin': 'view-admin-area',
     '/admin/dashboard': 'view-admin-area',
     '/admin/slots': 'view-admin-area',
+    '/admin/maintenance': 'view-admin-area',
     '/admin/bookings': 'view-admin-area',
     '/admin/customers': 'view-admin-area',
     '/admin/revenue': 'view-admin-area'
@@ -1148,9 +1237,12 @@ const Router = {
   getPath() {
     // Check hash route first for file:/// support
     if (window.location.hash && window.location.hash.startsWith('#/')) {
-      return window.location.hash.substring(1);
+      return window.location.hash.substring(1).replace(/\/+$/, '') || '/';
     }
-    const path = window.location.pathname || '/';
+    let path = window.location.pathname || '/';
+    if (path.length > 1 && path.endsWith('/')) {
+      path = path.slice(0, -1);
+    }
     return path;
   },
 
@@ -1231,6 +1323,8 @@ const Router = {
 const Auth = {
   async handleCustomerRegister(e) {
     e.preventDefault();
+    const alertEl = document.getElementById('custRegAlert');
+    if (alertEl) { alertEl.style.display = 'none'; alertEl.innerText = ''; }
     const btn = document.getElementById('custRegBtn');
     btn.disabled = true;
     btn.innerText = 'Creating account...';
@@ -1246,7 +1340,9 @@ const Auth = {
       App.toast(`Welcome to SmartPark, ${res.user.name}!`, 'success');
       Router.navigate('/customer');
     } catch (err) {
-      App.toast(err.message || 'Registration failed.', 'error');
+      const msg = err.message || 'Registration failed.';
+      if (alertEl) { alertEl.innerText = msg; alertEl.style.display = 'block'; }
+      App.toast(msg, 'error');
     } finally {
       btn.disabled = false;
       btn.innerText = 'Register & Continue';
@@ -1255,6 +1351,8 @@ const Auth = {
 
   async handleCustomerLogin(e) {
     e.preventDefault();
+    const alertEl = document.getElementById('custLoginAlert');
+    if (alertEl) { alertEl.style.display = 'none'; alertEl.innerText = ''; }
     const btn = document.getElementById('custLoginBtn');
     btn.disabled = true;
     btn.innerText = 'Signing in...';
@@ -1269,7 +1367,9 @@ const Auth = {
       App.toast(`Signed in as ${res.user.name}`, 'success');
       Router.navigate('/customer');
     } catch (err) {
-      App.toast(err.message || 'Invalid email or password.', 'error');
+      const msg = err.message || 'Invalid email or password.';
+      if (alertEl) { alertEl.innerText = msg; alertEl.style.display = 'block'; }
+      App.toast(msg, 'error');
     } finally {
       btn.disabled = false;
       btn.innerText = 'Sign In';
@@ -1278,6 +1378,8 @@ const Auth = {
 
   async handleAdminLogin(e) {
     e.preventDefault();
+    const alertEl = document.getElementById('adminLoginAlert');
+    if (alertEl) { alertEl.style.display = 'none'; alertEl.innerText = ''; }
     const btn = document.getElementById('adminLoginBtn');
     btn.disabled = true;
     btn.innerText = 'Verifying...';
@@ -1291,7 +1393,9 @@ const Auth = {
       App.toast('Administrator session verified.', 'success');
       Router.navigate('/admin/dashboard');
     } catch (err) {
-      App.toast(err.message || 'Invalid administrator credentials.', 'error');
+      const msg = err.message || 'Invalid administrator credentials.';
+      if (alertEl) { alertEl.innerText = msg; alertEl.style.display = 'block'; }
+      App.toast(msg, 'error');
     } finally {
       btn.disabled = false;
       btn.innerText = 'Authenticate as Admin';
@@ -1326,7 +1430,7 @@ const CustomerApp = {
   recommendedSlot: null,
 
   handleRoute(path) {
-    if (path === '/customer/parking') this.nav('cust-parking', null);
+    if (path === '/customer/parking' || path === '/customer/slots') this.nav('cust-parking', null);
     else if (path === '/customer/bookings') this.nav('cust-bookings', null);
     else if (path === '/customer/history') this.nav('cust-history', null);
     else if (path === '/customer/profile') this.nav('cust-profile', null);
@@ -1511,7 +1615,14 @@ const CustomerApp = {
   },
 
   async cancelBooking(slotId) {
-    if (!confirm(`Are you sure you want to cancel your booking for slot ${slotId}?`)) return;
+    const ok = await App.confirm({
+      title: 'Cancel Reservation?',
+      message: `Are you sure you want to cancel your reservation for slot ${slotId}? The slot will be returned to AVAILABLE status immediately.`,
+      confirmText: 'Yes, Cancel Reservation',
+      danger: true,
+      icon: '🛑'
+    });
+    if (!ok) return;
     const token = Session.getCustomerToken();
     try {
       await Api.customerCancelSlot(slotId, token);
@@ -1602,8 +1713,11 @@ const CustomerApp = {
       this.closeBookingModal();
 
       // Show receipt modal
+      const refId = `BK-${res.id}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const refEl = document.getElementById('receiptRefId');
+      if (refEl) refEl.innerText = `#${refId}`;
       document.getElementById('receiptSlotId').innerText = res.id;
-      document.getElementById('receiptVehicle').innerText = res.vehicleNumber;
+      document.getElementById('receiptVehicle').innerText = res.vehicleNumber || 'Standard Vehicle';
       document.getElementById('receiptDuration').innerText = `${res.durationHours} Hours`;
       document.getElementById('receiptFee').innerText = `₹${res.fee}`;
       document.getElementById('receiptModal').classList.add('active');
@@ -1628,7 +1742,7 @@ const AdminApp = {
   currentSubview: 'admin-dashboard',
 
   handleRoute(path) {
-    if (path === '/admin/slots') this.nav('admin-slots', null);
+    if (path === '/admin/slots' || path === '/admin/maintenance') this.nav('admin-slots', null);
     else if (path === '/admin/bookings') this.nav('admin-bookings', null);
     else if (path === '/admin/customers') this.nav('admin-customers', null);
     else if (path === '/admin/revenue') this.nav('admin-revenue', null);
@@ -1761,7 +1875,14 @@ const AdminApp = {
   },
 
   async blockSlot(slotId) {
-    if (!confirm(`Block slot ${slotId} for maintenance? Customers will not be able to book it.`)) return;
+    const ok = await App.confirm({
+      title: 'Block Slot for Maintenance?',
+      message: `Slot ${slotId} will be set to MAINTENANCE. Customers will not be able to book it until unblocked.`,
+      confirmText: 'Block Slot',
+      danger: true,
+      icon: '🔧'
+    });
+    if (!ok) return;
     const token = Session.getAdminToken();
     try {
       await Api.adminBlockSlot(slotId, token);
@@ -1773,6 +1894,14 @@ const AdminApp = {
   },
 
   async unblockSlot(slotId) {
+    const ok = await App.confirm({
+      title: 'Restore Slot to Service?',
+      message: `Restore slot ${slotId} to AVAILABLE status so customers can reserve it?`,
+      confirmText: 'Restore to Service',
+      danger: false,
+      icon: '✅'
+    });
+    if (!ok) return;
     const token = Session.getAdminToken();
     try {
       await Api.adminUnblockSlot(slotId, token);
@@ -1784,7 +1913,14 @@ const AdminApp = {
   },
 
   async cancelBooking(slotId) {
-    if (!confirm(`Admin override: Cancel active booking on slot ${slotId}?`)) return;
+    const ok = await App.confirm({
+      title: 'Admin Override: Cancel Booking?',
+      message: `Admin override: Cancel active reservation on slot ${slotId}? The slot will be returned to AVAILABLE.`,
+      confirmText: 'Cancel Booking',
+      danger: true,
+      icon: '⚠️'
+    });
+    if (!ok) return;
     const token = Session.getAdminToken();
     try {
       await Api.adminCancelBooking(slotId, token);
@@ -1852,7 +1988,8 @@ const AdminApp = {
       document.getElementById('revTotal').innerText = `₹${rev.totalRevenue}`;
       document.getElementById('revCount').innerText = rev.totalBookings;
       document.getElementById('revActive').innerText = rev.activeBookings;
-      document.getElementById('revAvg').innerText = `₹${Math.round(rev.averageBookingValue)}`;
+      const avg = (rev.averageBookingAmount != null) ? rev.averageBookingAmount : (rev.totalBookings > 0 ? (rev.totalRevenue / rev.totalBookings) : 0);
+      document.getElementById('revAvg').innerText = `₹${Math.round(avg)}`;
     } catch (e) {
       App.toast('Failed to load revenue analytics: ' + e.message, 'error');
     }
@@ -1861,9 +1998,43 @@ const AdminApp = {
 
 /* ===================== GENERAL APP HELPERS ===================== */
 const App = {
+  _confirmResolver: null,
+
   init() {
     this.initTheme();
     Router.init();
+    setTimeout(() => {
+      const wide = [];
+      document.querySelectorAll('*').forEach(el => {
+        if (el.offsetWidth > 390 || el.scrollWidth > 390) {
+          wide.push(`${el.tagName}.${el.className}#${el.id}(ow=${el.offsetWidth},sw=${el.scrollWidth})`);
+        }
+      });
+      if (wide.length > 0) {
+        document.title = 'WIDE: ' + wide.slice(0, 5).join('; ');
+      }
+    }, 200);
+  },
+
+  confirm(opts) {
+    return new Promise((resolve) => {
+      document.getElementById('confirmTitle').innerText = opts.title || 'Confirm Action';
+      document.getElementById('confirmMessage').innerText = opts.message || 'Are you sure you want to proceed?';
+      document.getElementById('confirmIcon').innerText = opts.icon || '⚠️';
+      const actionBtn = document.getElementById('confirmActionBtn');
+      actionBtn.innerText = opts.confirmText || 'Confirm';
+      actionBtn.className = opts.danger ? 'btn btn-danger' : 'btn btn-primary';
+      document.getElementById('confirmModal').classList.add('active');
+      this._confirmResolver = resolve;
+    });
+  },
+
+  closeConfirmModal(result) {
+    document.getElementById('confirmModal').classList.remove('active');
+    if (this._confirmResolver) {
+      this._confirmResolver(result);
+      this._confirmResolver = null;
+    }
   },
 
   async checkHealth() {

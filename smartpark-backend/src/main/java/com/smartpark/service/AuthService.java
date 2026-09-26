@@ -61,8 +61,8 @@ public class AuthService {
             throw new IllegalArgumentException("An account with email " + email + " already exists.");
         }
 
-        String salt = passwordService.generateSalt();
-        String hash = passwordService.hashPassword(request.getPassword(), salt);
+        String salt = "bcrypt";
+        String hash = passwordService.hashPassword(request.getPassword());
 
         User user = new User(
                 request.getName().trim(),
@@ -76,6 +76,7 @@ public class AuthService {
         return createSession(user);
     }
 
+    @Transactional
     public AuthResponse login(AuthRequest request) {
         String email = request.getEmail().trim().toLowerCase();
         User user = userRepository.findByEmailIgnoreCase(email)
@@ -85,9 +86,17 @@ public class AuthService {
             throw new UnauthorizedException("Invalid email or password.");
         }
 
+        // Progressive rehash: seamlessly upgrade legacy hashes to BCrypt upon successful authentication
+        if (!passwordService.isBcryptHash(user.getPasswordHash())) {
+            user.setPasswordHash(passwordService.hashPassword(request.getPassword()));
+            user.setPasswordSalt("bcrypt");
+            userRepository.save(user);
+        }
+
         return createSession(user);
     }
 
+    @Transactional
     public AuthResponse adminLogin(String username, String password) {
         if (username == null || password == null) {
             throw new UnauthorizedException("Username and password are required.");
@@ -98,6 +107,11 @@ public class AuthService {
         if (adminUserOpt.isPresent() && adminUserOpt.get().getRole() == UserRole.ADMIN) {
             User admin = adminUserOpt.get();
             if (passwordService.verifyPassword(password, admin.getPasswordSalt(), admin.getPasswordHash())) {
+                if (!passwordService.isBcryptHash(admin.getPasswordHash())) {
+                    admin.setPasswordHash(passwordService.hashPassword(password));
+                    admin.setPasswordSalt("bcrypt");
+                    userRepository.save(admin);
+                }
                 return createSession(admin);
             }
         }
@@ -107,11 +121,15 @@ public class AuthService {
             // Find or create admin in DB for consistency
             User admin = userRepository.findByEmailIgnoreCase(adminUsername + "@smartpark.local")
                     .orElseGet(() -> {
-                        String salt = passwordService.generateSalt();
-                        String hash = passwordService.hashPassword(adminPassword, salt);
-                        User u = new User("System Administrator", adminUsername + "@smartpark.local", hash, salt, UserRole.ADMIN);
+                        String hash = passwordService.hashPassword(adminPassword);
+                        User u = new User("System Administrator", adminUsername + "@smartpark.local", hash, "bcrypt", UserRole.ADMIN);
                         return userRepository.save(u);
                     });
+            if (!passwordService.isBcryptHash(admin.getPasswordHash())) {
+                admin.setPasswordHash(passwordService.hashPassword(adminPassword));
+                admin.setPasswordSalt("bcrypt");
+                userRepository.save(admin);
+            }
             return createSession(admin);
         }
 

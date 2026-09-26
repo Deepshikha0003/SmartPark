@@ -51,17 +51,15 @@ public class DataInitializer implements CommandLineRunner {
     private void seedUsers() {
         // Seed Admin user
         if (!userRepository.existsByEmailIgnoreCase("admin@smartpark.com")) {
-            String salt = passwordService.generateSalt();
-            String hash = passwordService.hashPassword("admin123", salt);
-            User admin = new User("System Administrator", "admin@smartpark.com", hash, salt, UserRole.ADMIN);
+            String hash = passwordService.hashPassword("admin123");
+            User admin = new User("System Administrator", "admin@smartpark.com", hash, "bcrypt", UserRole.ADMIN);
             userRepository.save(admin);
         }
 
         // Seed Demo Customer user
         if (!userRepository.existsByEmailIgnoreCase("rahul@gmail.com")) {
-            String salt = passwordService.generateSalt();
-            String hash = passwordService.hashPassword("customer123", salt);
-            User customer = new User("Rahul Verma", "rahul@gmail.com", hash, salt, UserRole.CUSTOMER);
+            String hash = passwordService.hashPassword("customer123");
+            User customer = new User("Rahul Verma", "rahul@gmail.com", hash, "bcrypt", UserRole.CUSTOMER);
             userRepository.save(customer);
         }
     }

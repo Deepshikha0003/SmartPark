@@ -119,6 +119,9 @@ class AuthServiceTest {
         assertEquals(SlotStatus.AVAILABLE, cancelledA.getStatus());
     }
 
+    @Autowired
+    private PasswordService passwordService;
+
     @Test
     void adminLoginValidatesAdminRole() {
         AuthResponse adminRes = authService.adminLogin("admin", "admin123");
@@ -129,5 +132,52 @@ class AuthServiceTest {
         String customerEmail = "cust_" + System.currentTimeMillis() + "@smartpark.edu";
         AuthResponse custRes = authService.register(new RegisterRequest("Normal Cust", customerEmail, "pass123"));
         assertFalse(authService.isAdmin(custRes.getToken()));
+    }
+
+    @Test
+    void newRegisteredUserHasBcryptHash() {
+        String email = "bcrypt_user_" + System.currentTimeMillis() + "@smartpark.edu";
+        authService.register(new RegisterRequest("BCrypt User", email, "securePass123"));
+
+        User user = userRepository.findByEmailIgnoreCase(email).orElseThrow();
+        assertTrue(passwordService.isBcryptHash(user.getPasswordHash()),
+                "User password hash should be modern BCrypt format ($2a$ / $2b$ / $2y$)");
+    }
+
+    @Test
+    void legacySha256UserCanLoginAndIsProgressivelyRehashedToBcrypt() {
+        String email = "legacy_user_" + System.currentTimeMillis() + "@smartpark.edu";
+        String rawPassword = "legacyPassword123";
+
+        // Manually construct a legacy SHA-256 hashed user
+        String salt = passwordService.generateSalt();
+        java.security.MessageDigest md;
+        try {
+            md = java.security.MessageDigest.getInstance("SHA-256");
+            md.update(java.util.HexFormat.of().parseHex(salt));
+            String legacyHash = java.util.HexFormat.of().formatHex(
+                    md.digest(rawPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+
+            User legacyUser = new User("Legacy User", email, legacyHash, salt, com.smartpark.model.UserRole.CUSTOMER);
+            userRepository.save(legacyUser);
+
+            // Verify it is indeed legacy format
+            assertFalse(passwordService.isBcryptHash(legacyUser.getPasswordHash()));
+
+            // Login with legacy credentials
+            AuthResponse res = authService.login(new AuthRequest(email, rawPassword));
+            assertNotNull(res.getToken());
+
+            // Check that the user record was progressively updated to BCrypt
+            User updatedUser = userRepository.findByEmailIgnoreCase(email).orElseThrow();
+            assertTrue(passwordService.isBcryptHash(updatedUser.getPasswordHash()),
+                    "Legacy user should be progressively upgraded to modern BCrypt upon login");
+
+            // Subsequent login succeeds with BCrypt
+            AuthResponse res2 = authService.login(new AuthRequest(email, rawPassword));
+            assertNotNull(res2.getToken());
+        } catch (java.security.NoSuchAlgorithmException e) {
+            fail("SHA-256 not available: " + e.getMessage());
+        }
     }
 }

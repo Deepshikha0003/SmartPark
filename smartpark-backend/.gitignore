@@ -1,10 +1,14 @@
 target/
 *.class
+*.jar
 .idea/
 *.iml
 .vscode/
 .DS_Store
 application-local.properties
+**/application-local.properties
 data/
 *.db
 *.mv.db
+*.trace.db
+*.log

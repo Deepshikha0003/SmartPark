@@ -62,19 +62,54 @@ Once the backend is started (`Tomcat started on port 8080`):
 
 ---
 
-## 3. Demo Credentials
+## 3. Production & Cloud Deployment (Belmo / GitHub / Render / Railway)
 
-### Default Demo Accounts Seeded in Database:
-- **Demo Customer Account:**
+The SmartPark backend is packaged as an executable fat JAR with embedded static frontend resources. It runs on any standard container or cloud PaaS runtime with zero code modifications.
+
+### Environment Variables Reference
+
+| Variable | Description | Default (Local) | Production Example |
+| :--- | :--- | :--- | :--- |
+| `PORT` or `SERVER_PORT` | HTTP port on which the web server listens | `8080` | `80` or `$PORT` |
+| `DATABASE_URL` | Full JDBC database URL (MySQL / MariaDB) | Dynamic MySQL / H2 | `jdbc:mysql://db.prod.internal:3306/smartpark?useSSL=true` |
+| `DB_HOST` | Database host (if `DATABASE_URL` not set) | `localhost` | `mysql-primary.internal` |
+| `DB_PORT` | Database port | `3306` | `3306` |
+| `DB_NAME` | Database schema name | `smartpark` | `smartpark` |
+| `DB_USERNAME` | Database username | `root` | `smartpark_user` |
+| `DB_PASSWORD` | Database password | `root` | *[Strong Secret]* |
+| `ADMIN_USERNAME` | Production Admin login identifier | `admin` | `superadmin@smartpark.org` |
+| `ADMIN_PASSWORD` | Production Admin login password | `admin123` | *[Strong Secret]* |
+| `CORS_ORIGINS` | Comma-separated list of allowed origins | `*` | `https://smartpark.belmo.io` |
+| `AUTH_TOKEN_TTL_MINUTES` | Customer session lifetime | `240` (4 hours) | `240` |
+| `ADMIN_TOKEN_TTL_MINUTES`| Administrator session lifetime | `120` (2 hours) | `120` |
+
+### Cloud Build & Startup Command
+```bash
+# Build fat JAR
+mvn clean package -DskipTests=true
+
+# Launch application in production mode
+java -jar target/smartpark-backend.jar
+```
+
+---
+
+## 4. Demo Credentials (LOCAL DEMO ONLY)
+
+> [!NOTE]
+> The following pre-seeded test fixtures are provided strictly for offline evaluation and local demo execution. In any production environment, default credentials are superseded by environment variables (`ADMIN_PASSWORD`, `DB_PASSWORD`, etc.).
+
+### Pre-Seeded Local Evaluation Accounts:
+- **Demo Customer Account (Local Demo Only):**
   - **Email:** `rahul@gmail.com`
   - **Password:** `customer123`
-- **Demo Administrator Account:**
+- **Demo Administrator Account (Local Demo Only):**
   - **Username / Email:** `admin` or `admin@smartpark.com`
   - **Password:** `admin123`
 
 ---
 
-## 4. College Presentation Demo Walkthrough
+## 5. College Presentation Demo Walkthrough (29-Step Flow)
 
 ### Part 1: Public Landing Page
 1. Open [http://localhost:8080/](http://localhost:8080/).
@@ -93,7 +128,7 @@ Once the backend is started (`Tomcat started on port 8080`):
 4. Enter vehicle number: `KA-01-AB-1234` and select duration: `3 Hours`.
 5. Notice the live rate calculation: **3 hrs × ₹30 = ₹90**.
 6. Click **Confirm & Reserve Slot**.
-7. A booking receipt appears with slot, vehicle, duration, fee, and status.
+7. A booking receipt appears with reference ID (`#BK-P1-XXXX`), slot, vehicle, duration, fee, and status.
 
 ### Part 4: Concurrency Protection & Persistence
 1. Open a second browser tab (or incognito window) and try to book `P1`.
@@ -126,9 +161,9 @@ Once the backend is started (`Tomcat started on port 8080`):
 
 ---
 
-## 5. Security & Isolation Highlights
+## 6. Security & Isolation Highlights
 
-- **Salted Password Hashing:** User passwords are never stored in plain text. Passwords use cryptographically random 16-byte salts and SHA-256 digest hashing with constant-time verification.
+- **BCrypt Password Hashing with Adaptive Salts:** User passwords are never stored in plain text. Passwords use industry-standard BCrypt hashing ($2a$) with progressive automatic migration for legacy credentials.
 - **Server-Side Authorization & Interceptors:** Admin APIs under `/api/admin/**` and customer APIs under `/api/customer/**` require valid Bearer tokens. Customer tokens cannot access admin endpoints.
 - **Backend Data Isolation:** Customer queries are strictly filtered by authenticated `userId` on the server.
 - **Database Concurrency Lock:** `@Lock(LockModeType.PESSIMISTIC_WRITE)` guarantees zero race conditions during slot reservations.
@@ -136,23 +171,76 @@ Once the backend is started (`Tomcat started on port 8080`):
 
 ---
 
-## 6. Automated Verification & Tests
+## 7. Production Deployment & Cloud PaaS (Belmo / Render / Railway)
 
-To execute the full test suite:
+### Production Build & Exact Artifact Path
+```bash
+# Navigate to backend directory
+cd smartpark-backend
+
+# Build the self-contained production executable fat JAR
+mvn clean package
+
+# Exact artifact location:
+# smartpark-backend/target/smartpark-backend.jar
+```
+
+### Production Execution Command
+```bash
+# Ensure required production environment variables are exported (see table below)
+java -jar target/smartpark-backend.jar
+```
+
+### Required Production Environment Variables:
+
+| Environment Variable | Description | Requirement | Example Value |
+| :--- | :--- | :--- | :--- |
+| `PORT` | Dynamic HTTP server port (injected by Belmo/Render/Railway) | Recommended (defaults to 8080) | `8080` / `$PORT` |
+| `SPRING_DATASOURCE_URL` or `DATABASE_URL` | JDBC URL pointing to production MySQL / MariaDB | **Required in Prod** | `jdbc:mysql://db.prod.internal:3306/smartpark?useSSL=true` |
+| `DB_USERNAME` | Production database username | **Required in Prod** | `smartpark_admin` |
+| `DB_PASSWORD` | Production database password | **Required in Prod** | `*YourSecretPassword*` |
+| `ADMIN_PASSWORD` | Strong password for the admin console | **Required in Prod** | `*YourAdminSecret*` |
+| `ADMIN_USERNAME` | Production Admin login identifier | Optional (defaults to `admin`) | `admin` |
+| `CORS_ORIGINS` | Comma-separated list of allowed origins | Recommended in Prod | `https://smartpark.belmo.io` |
+| `AUTH_TOKEN_TTL_MINUTES` | Customer session lifetime in minutes | Optional (default: 240) | `240` |
+| `ADMIN_TOKEN_TTL_MINUTES` | Admin session lifetime in minutes | Optional (default: 120) | `120` |
+
+---
+
+## 8. Automated Verification & Tests
+
+### A. Spring Boot Unit & Integration Tests (14 Tests)
 ```powershell
 cd smartpark-backend
 mvn test
 ```
-All 12 backend unit and integration tests run automatically:
-1. `customerRegistrationAndLoginLifecycle` — Verifies registration, password hashing, salted validation, and token resolution.
+All 14 backend unit and integration tests run automatically:
+1. `customerRegistrationAndLoginLifecycle` — Verifies registration, password hashing, and token resolution.
 2. `customerDataIsolationTest` — Verifies Customer A and Customer B data isolation, query boundaries, and cancellation authorization.
 3. `adminLoginValidatesAdminRole` — Verifies admin credentials and role rejection for customer tokens.
-4. `bookingASlotCalculatesFeeAsDurationTimesRate` — Verifies fee calculation formula (`duration * ₹30`).
-5. `cannotBookAnAlreadyBookedSlot` — Verifies 409 Conflict rejection for double bookings.
-6. `cancellingReturnsTheSlotToAvailable` — Verifies slot lifecycle and state cleanup.
-7. `blockedSlotCannotBeBooked` — Verifies maintenance slot protection.
-8. `aiRecommendsFirstAvailableSlotInOrder` — Verifies rule-based topology recommendations.
-9. `occupancyRateReflectsBookedAndBlockedSlots` — Verifies occupancy rate formulas.
-10. `durationExceedingMaxHoursThrowsException` — Verifies max 24-hour limit.
-11. `cannotBlockAnAlreadyBookedSlot` — Verifies active booking protection before maintenance.
-12. `historyRecordsBookCancelBlockAndUnblock` — Verifies immutable audit trail.
+4. `newRegisteredUserHasBcryptHash` — Verifies that newly registered accounts are stored with adaptive BCrypt hashes.
+5. `legacySha256UserCanLoginAndIsProgressivelyRehashedToBcrypt` — Verifies backward-compatible login for legacy hashes and automatic progressive re-hashing to BCrypt.
+6. `bookingASlotCalculatesFeeAsDurationTimesRate` — Verifies fee calculation formula (`duration * ₹30`).
+7. `cannotBookAnAlreadyBookedSlot` — Verifies 409 Conflict rejection for double bookings.
+8. `cancellingReturnsTheSlotToAvailable` — Verifies slot lifecycle and state cleanup.
+9. `blockedSlotCannotBeBooked` — Verifies maintenance slot protection.
+10. `aiRecommendsFirstAvailableSlotInOrder` — Verifies rule-based topology recommendations.
+11. `occupancyRateReflectsBookedAndBlockedSlots` — Verifies occupancy rate formulas.
+12. `durationExceedingMaxHoursThrowsException` — Verifies max 24-hour limit.
+13. `cannotBlockAnAlreadyBookedSlot` — Verifies active booking protection before maintenance.
+14. `historyRecordsBookCancelBlockAndUnblock` — Verifies immutable audit trail.
+
+### B. Full Security & Auth Hardening Suite (31 Assertions)
+```powershell
+node scratch/verify_auth_hardening.js
+```
+
+### C. Core Backend Acceptance Suite (12 Tests)
+```powershell
+node scratch/verify_all_12_tests.js
+```
+
+### D. Real-Browser 29-Step Demo Flow (Chrome CDP)
+```powershell
+node scratch/verify_29_step_demo_flow.js
+```

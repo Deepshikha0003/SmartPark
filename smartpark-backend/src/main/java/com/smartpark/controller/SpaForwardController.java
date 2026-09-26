@@ -9,6 +9,7 @@ public class SpaForwardController {
     @GetMapping(value = {
             "/login",
             "/register",
+            "/about",
             "/customer",
             "/customer/**",
             "/admin",

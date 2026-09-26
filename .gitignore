@@ -1,0 +1,41 @@
+# Build artifacts
+target/
+smartpark-backend/target/
+*.class
+*.jar
+*.war
+
+# Local database and persistent storage files
+data/
+smartpark-backend/data/
+*.db
+*.mv.db
+*.trace.db
+
+# Environment variables, local profiles, and local secrets
+.env
+.env.local
+.env.*.local
+*.local.secret
+application-local.properties
+**/application-local.properties
+
+# IDE and OS files
+.idea/
+*.iml
+.vscode/
+*.suo
+.DS_Store
+Thumbs.db
+
+# Chrome test profiles generated during automated browser verification
+.chrome_*/
+
+# Automated test screenshots and visual audit captures
+screenshots/
+*.png
+test_measure.html
+
+# Node / JS logs and modules
+node_modules/
+*.log

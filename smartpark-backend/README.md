@@ -40,6 +40,7 @@ export DB_NAME=smartpark
 export DB_USERNAME=root
 export DB_PASSWORD=your_mysql_password
 
+# Local demo credentials (override in production via environment variables)
 export ADMIN_USERNAME=admin
 export ADMIN_PASSWORD=admin123
 
