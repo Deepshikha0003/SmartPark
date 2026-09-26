@@ -60,9 +60,14 @@ public class ParkingService {
                 .orElseThrow(() -> new SlotNotFoundException(slotId));
     }
 
+    public ParkingSlot getSlotForUpdate(String slotId) {
+        return slotRepository.findByIdForUpdate(slotId)
+                .orElseThrow(() -> new SlotNotFoundException(slotId));
+    }
+
     @Transactional
     public ParkingSlot bookSlot(String slotId, BookingRequest request) {
-        ParkingSlot slot = getSlot(slotId);
+        ParkingSlot slot = getSlotForUpdate(slotId);
 
         if (slot.getStatus() == SlotStatus.MAINTENANCE) {
             throw new SlotUnavailableException("Slot " + slotId + " is currently under maintenance.");
@@ -96,7 +101,7 @@ public class ParkingService {
 
     @Transactional
     public ParkingSlot cancelBooking(String slotId) {
-        ParkingSlot slot = getSlot(slotId);
+        ParkingSlot slot = getSlotForUpdate(slotId);
 
         if (slot.getStatus() != SlotStatus.BOOKED) {
             throw new SlotUnavailableException("Slot " + slotId + " does not have an active booking.");
@@ -115,7 +120,7 @@ public class ParkingService {
 
     @Transactional
     public ParkingSlot blockSlot(String slotId) {
-        ParkingSlot slot = getSlot(slotId);
+        ParkingSlot slot = getSlotForUpdate(slotId);
         if (slot.getStatus() == SlotStatus.BOOKED) {
             throw new SlotUnavailableException(
                     "Slot " + slotId + " has an active booking. Cancel it before blocking.");
@@ -128,7 +133,7 @@ public class ParkingService {
 
     @Transactional
     public ParkingSlot unblockSlot(String slotId) {
-        ParkingSlot slot = getSlot(slotId);
+        ParkingSlot slot = getSlotForUpdate(slotId);
         if (slot.getStatus() != SlotStatus.MAINTENANCE) {
             throw new SlotUnavailableException("Slot " + slotId + " is not currently blocked.");
         }

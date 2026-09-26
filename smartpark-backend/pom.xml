@@ -48,10 +48,10 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <!-- In-memory database used only for tests, so `mvn test` needs no MySQL install. -->
+            <!-- Database: MySQL for production/demo, H2 for local fallback & test -->
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-            <scope>test</scope>
+            <scope>runtime</scope>
         </dependency>
     </dependencies>
 

@@ -682,6 +682,15 @@ tbody tr:hover{background:var(--surface);}
 
     <main class="content" id="content">
 
+      <!-- Backend connection warning / retry banner -->
+      <div id="backendBanner" style="display:none;margin-bottom:20px;padding:12px 18px;border-radius:12px;background:var(--red-bg);border:1px solid var(--red-line);color:var(--red-strong);font-size:13px;align-items:center;justify-content:space-between;box-shadow:var(--shadow-sm);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8V13M12 16V16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span id="backendBannerText">Unable to connect to SmartPark backend (http://localhost:8080/api). Check that the Spring Boot server is running.</span>
+        </div>
+        <button class="btn btn-danger btn-sm" id="backendBannerRetry" style="padding:5px 12px;font-size:12px;cursor:pointer;">Retry connection</button>
+      </div>
+
       <!-- ============ DASHBOARD ============ -->
       <section class="view active" id="view-dashboard">
         <div class="stat-grid" id="statGrid"></div>
@@ -891,64 +900,172 @@ tbody tr:hover{background:var(--surface);}
 (function(){
 "use strict";
 
-/* ===================== CONSTANTS (business rules) ===================== */
-var TOTAL_SLOTS = 8;
+/* ===================== CONFIG & CONSTANTS ===================== */
 var RATE_PER_HOUR = 30;
-var ADMIN_USERNAME = "admin";
-var ADMIN_PASSWORD = "admin123";
-var STORAGE_KEY = "smartpark_state_v1";
+var TOTAL_SLOTS = 8;
+var API_BASE = window.SMARTPARK_API_URL || (window.location.origin && window.location.origin.startsWith("http") ? (window.location.origin + "/api") : "http://localhost:8080/api");
+var UI_STORAGE_KEY = "smartpark_ui_prefs";
+var ADMIN_TOKEN_KEY = "smartpark_admin_token";
+var SESSION_BOOKINGS_KEY = "smartpark_session_bookings";
 
-/* ===================== STATE ===================== */
+/* ===================== BACKEND STATUS BANNER ===================== */
+function setBackendStatus(isOnline, message){
+  var banner = $("#backendBanner");
+  if (!banner) return;
+  if (isOnline){
+    banner.style.display = "none";
+  } else {
+    banner.style.display = "flex";
+    if (message) {
+      var textEl = $("#backendBannerText");
+      if (textEl) textEl.textContent = message;
+    }
+  }
+}
+
+/* ===================== API LAYER ===================== */
+async function apiCall(endpoint, options){
+  options = options || {};
+  var method = options.method || "GET";
+  var url = API_BASE + (endpoint.charAt(0) === "/" ? endpoint : "/" + endpoint);
+  var headers = { "Accept": "application/json" };
+  if (options.token){
+    headers["Authorization"] = "Bearer " + options.token;
+  }
+  if (options.body && typeof options.body === "object"){
+    headers["Content-Type"] = "application/json";
+  }
+  var fetchOpts = {
+    method: method,
+    headers: headers
+  };
+  if (options.body){
+    fetchOpts.body = typeof options.body === "string" ? options.body : JSON.stringify(options.body);
+  }
+
+  var res;
+  try {
+    res = await fetch(url, fetchOpts);
+  } catch (err) {
+    setBackendStatus(false, "Cannot connect to SmartPark server at " + API_BASE + ". Check that the Spring Boot backend is running.");
+    var netError = new Error("Backend connection failed.");
+    netError.networkError = true;
+    throw netError;
+  }
+
+  setBackendStatus(true);
+
+  if (res.status === 204) return null;
+
+  var isJson = (res.headers.get("content-type") || "").indexOf("application/json") !== -1;
+  var payload = isJson ? await res.json() : await res.text();
+
+  if (!res.ok){
+    var msg = "";
+    if (payload && typeof payload === "object"){
+      if (Array.isArray(payload.details) && payload.details.length > 0){
+        msg = payload.details.join(", ");
+      } else if (payload.message){
+        msg = payload.message;
+      } else if (payload.error){
+        msg = payload.error;
+      }
+    }
+    if (!msg) msg = typeof payload === "string" && payload ? payload : ("Request failed (" + res.status + ")");
+    var error = new Error(msg);
+    error.status = res.status;
+    error.payload = payload;
+    throw error;
+  }
+  return payload;
+}
+
+var API = {
+  getSlots: function(){ return apiCall("/slots"); },
+  getSlot: function(id){ return apiCall("/slots/" + encodeURIComponent(id)); },
+  bookSlot: function(id, data){ return apiCall("/slots/" + encodeURIComponent(id) + "/book", { method:"POST", body:data }); },
+  cancelSlot: function(id){ return apiCall("/slots/" + encodeURIComponent(id) + "/cancel", { method:"POST" }); },
+  getDashboardStats: function(){ return apiCall("/dashboard/stats"); },
+  getRecommendation: function(){ return apiCall("/ai/recommendation"); },
+  getHistory: function(params){
+    params = params || {};
+    var q = [];
+    if (params.action) q.push("action=" + encodeURIComponent(params.action));
+    if (params.slotId) q.push("slotId=" + encodeURIComponent(params.slotId));
+    if (params.search) q.push("search=" + encodeURIComponent(params.search));
+    var qs = q.length ? ("?" + q.join("&")) : "";
+    return apiCall("/history" + qs);
+  },
+  adminLogin: function(u, p){ return apiCall("/admin/login", { method:"POST", body:{ username:u, password:p } }); },
+  adminLogout: function(token){ return apiCall("/admin/logout", { method:"POST", token:token }); },
+  getAdminRevenue: function(token){ return apiCall("/admin/revenue", { method:"GET", token:token }); },
+  blockSlot: function(id, token){ return apiCall("/admin/slots/" + encodeURIComponent(id) + "/block", { method:"POST", token:token }); },
+  unblockSlot: function(id, token){ return apiCall("/admin/slots/" + encodeURIComponent(id) + "/unblock", { method:"POST", token:token }); }
+};
+
+/* ===================== RUNTIME STATE ===================== */
 var state = {
-  slots: [],            // {id, status: 'available'|'booked'|'maintenance', customer, vehicle, duration, fee, bookedAt}
-  bookingHistory: [],    // {id, action, slot, customer, vehicle, duration, fee, status, timestamp}
-  totalRevenue: 0,
-  sessionBookings: [],   // slot ids booked THIS session (for "My Booking")
+  slots: [],            // normalized {id, status, customer, vehicle, duration, fee, bookedAt, available}
+  stats: null,          // backend dashboard stats {totalSlots, available, occupied, maintenance, occupancyRate, totalRevenue, totalBookings}
+  recommendation: null, // backend AI recommendation {occupancyRate, trafficLevel, trafficMessage, recommendedSlotId, reason}
+  bookingHistory: [],   // backend history list
+  adminRevenue: null,   // backend admin revenue {totalRevenue, totalBookings, cancelledBookings, activeBookings, averageBookingAmount}
+  sessionBookings: [],  // session-scoped slot IDs booked in this browser session
+  adminToken: null,     // session-scoped admin token
   isAdmin: false,
   showToasts: true,
-  theme: "system"
+  theme: "system",
+  activeView: "dashboard"
 };
 
 function defaultSlots(){
   var arr = [];
   for (var i = 1; i <= TOTAL_SLOTS; i++){
-    arr.push({ id: "P" + i, status: "available", customer:"", vehicle:"", duration:0, fee:0, bookedAt:null });
+    arr.push({ id: "P" + i, status: "available", customer:"", vehicle:"", duration:0, fee:0, bookedAt:null, available:true });
   }
   return arr;
 }
+state.slots = defaultSlots();
 
-function loadState(){
-  try{
-    var raw = localStorage.getItem(STORAGE_KEY);
+/* ===================== CLIENT PREFS (NO BUSINESS STATE) ===================== */
+function loadClientPrefs(){
+  try {
+    var raw = localStorage.getItem(UI_STORAGE_KEY);
     if (raw){
       var parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.slots) && parsed.slots.length === TOTAL_SLOTS){
-        state.slots = parsed.slots;
-        state.bookingHistory = parsed.bookingHistory || [];
-        state.totalRevenue = parsed.totalRevenue || 0;
-        state.sessionBookings = []; // session-scoped, don't restore across reload
-        state.showToasts = parsed.showToasts !== false;
-        state.theme = parsed.theme || "system";
-        return;
-      }
+      if (parsed.theme) state.theme = parsed.theme;
+      if (parsed.showToasts !== undefined) state.showToasts = parsed.showToasts;
     }
-  }catch(e){ /* storage unavailable, fall back to defaults */ }
-  state.slots = defaultSlots();
+  } catch(e){}
+
+  try {
+    var token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+    if (token){
+      state.adminToken = token;
+      state.isAdmin = true;
+    }
+    var b = sessionStorage.getItem(SESSION_BOOKINGS_KEY);
+    if (b){
+      var arr = JSON.parse(b);
+      if (Array.isArray(arr)) state.sessionBookings = arr;
+    }
+  } catch(e){}
 }
 
-function saveState(){
-  try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      slots: state.slots,
-      bookingHistory: state.bookingHistory,
-      totalRevenue: state.totalRevenue,
-      showToasts: state.showToasts,
-      theme: state.theme
+function saveClientPrefs(){
+  try {
+    localStorage.setItem(UI_STORAGE_KEY, JSON.stringify({
+      theme: state.theme,
+      showToasts: state.showToasts
     }));
-  }catch(e){ /* ignore persistence errors */ }
+  } catch(e){}
 }
 
-loadState();
+function saveSessionBookings(){
+  try {
+    sessionStorage.setItem(SESSION_BOOKINGS_KEY, JSON.stringify(state.sessionBookings));
+  } catch(e){}
+}
 
 /* ===================== HELPERS ===================== */
 function $(sel, root){ return (root||document).querySelector(sel); }
@@ -958,42 +1075,87 @@ function esc(str){
     return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c];
   });
 }
-function fmtMoney(n){ return "₹" + Math.round(n).toLocaleString("en-IN"); }
+function fmtMoney(n){ return "₹" + Math.round(n || 0).toLocaleString("en-IN"); }
+
+function normalizeSlot(s){
+  var st = (s.status || "AVAILABLE").toLowerCase();
+  return {
+    id: s.id,
+    status: st,
+    rawStatus: s.status,
+    customer: s.customerName || "",
+    vehicle: s.vehicleNumber || "",
+    duration: s.durationHours != null ? s.durationHours : 0,
+    fee: s.fee != null ? s.fee : 0,
+    bookedAt: s.bookedAt ? formatTimestamp(s.bookedAt) : null,
+    available: s.available !== undefined ? s.available : (st === "available")
+  };
+}
+
+function formatTimestamp(ts){
+  if (!ts) return "";
+  try {
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return String(ts);
+    return d.toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  } catch(e){
+    return String(ts);
+  }
+}
+
 function findSlot(id){
-  for (var i=0;i<state.slots.length;i++){ if (state.slots[i].id === id) return state.slots[i]; }
+  for (var i = 0; i < state.slots.length; i++){
+    if (state.slots[i].id === id) return state.slots[i];
+  }
   return null;
 }
-function slotIsAvailable(slot){
-  return slot.status === "available";
+
+function slotIsAvailable(s){
+  return s.status === "available";
 }
 
 function occupancyCount(){
-  var booked=0, maint=0;
+  if (state.stats){
+    return {
+      available: state.stats.available,
+      booked: state.stats.occupied,
+      maintenance: state.stats.maintenance,
+      total: state.stats.totalSlots
+    };
+  }
+  var booked = 0, maint = 0;
   state.slots.forEach(function(s){
     if (s.status === "booked") booked++;
     if (s.status === "maintenance") maint++;
   });
-  return { booked: booked, maintenance: maint, available: TOTAL_SLOTS - booked - maint };
+  return { booked: booked, maintenance: maint, available: TOTAL_SLOTS - booked - maint, total: TOTAL_SLOTS };
 }
+
 function occupancyPercent(){
+  if (state.stats && state.stats.occupancyRate != null) return state.stats.occupancyRate;
   var c = occupancyCount();
-  return ((c.booked + c.maintenance) / TOTAL_SLOTS) * 100;
+  return c.total > 0 ? (((c.booked + c.maintenance) / c.total) * 100) : 0;
 }
+
 function trafficStatus(pct){
   if (pct >= 75) return { level:"PEAK RUSH", cls:"traffic-peak", msg:"Parking is filling quickly. Consider booking a slot now." };
   if (pct >= 40) return { level:"MODERATE TRAFFIC", cls:"traffic-mod", msg:"Parking availability is currently moderate." };
   return { level:"LOW TRAFFIC", cls:"traffic-low", msg:"Plenty of convenient parking spaces are currently available." };
 }
+
 function recommendSlot(){
-  for (var i=0;i<state.slots.length;i++){
+  if (state.recommendation && state.recommendation.recommendedSlotId){
+    return findSlot(state.recommendation.recommendedSlotId);
+  }
+  for (var i = 0; i < state.slots.length; i++){
     if (state.slots[i].status === "available") return state.slots[i];
   }
   return null;
-}
-function uid(){ return "b" + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4); }
-function nowStamp(){
-  var d = new Date();
-  return d.toLocaleString("en-IN", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" });
 }
 
 /* ===================== TOASTS ===================== */
@@ -1003,9 +1165,11 @@ var ICONS = {
   warning: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none"><path d="M12 3L22 20H2L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5V14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="0.9" fill="currentColor"/></svg>',
   info: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/><path d="M12 8V13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16" r="0.9" fill="currentColor"/></svg>'
 };
+
 function toast(type, title, msg){
   if (!state.showToasts) return;
   var root = $("#toastRoot");
+  if (!root) return;
   var el = document.createElement("div");
   el.className = "toast " + type;
   el.innerHTML = (ICONS[type]||ICONS.info) + '<div class="msg"><b>' + esc(title) + '</b>' + (msg ? '<span>'+esc(msg)+'</span>' : '') + '</div>';
@@ -1040,6 +1204,8 @@ function goto(viewKey){
   var actualKey = viewKey;
   if (viewKey === "admin" && !state.isAdmin) actualKey = "admin-login";
 
+  state.activeView = actualKey;
+
   $all(".view").forEach(function(v){ v.classList.remove("active"); });
   var target = $("#view-" + actualKey);
   if (target) target.classList.add("active");
@@ -1052,10 +1218,12 @@ function goto(viewKey){
   $("#pageTitle").textContent = meta.title;
   $("#greetingLine").textContent = actualKey === "dashboard" ? (greeting() + " \uD83D\uDC4B") : meta.eyebrow;
 
-  if (actualKey === "book" && window.location.hash !== "#book") {}
   render();
   window.scrollTo({ top:0, behavior:"instant" in window ? "instant":"auto" });
   closeSidebar();
+
+  // Fresh data on switching views
+  refreshData(true);
 }
 
 $all(".nav-item[data-view]").forEach(function(btn){
@@ -1078,15 +1246,23 @@ setInterval(tickClock, 30000);
 
 /* ===================== RENDER: STAT CARDS ===================== */
 function statCardsHTML(idPrefix){
-  var c = occupancyCount();
-  var pct = occupancyPercent();
+  var total = state.stats ? state.stats.totalSlots : TOTAL_SLOTS;
+  var avail = state.stats ? state.stats.available : state.slots.filter(function(s){return s.status === "available";}).length;
+  var occ = state.stats ? state.stats.occupied : state.slots.filter(function(s){return s.status === "booked";}).length;
+  var maint = state.stats ? state.stats.maintenance : state.slots.filter(function(s){return s.status === "maintenance";}).length;
+  var pct = state.stats ? state.stats.occupancyRate : (total > 0 ? ((occ + maint) / total * 100) : 0);
+  var rev = state.stats ? state.stats.totalRevenue : (state.adminRevenue ? state.adminRevenue.totalRevenue : 0);
+  var totalBookings = state.stats ? state.stats.totalBookings : (state.adminRevenue ? state.adminRevenue.totalBookings : 0);
+
+  var traffic = trafficStatus(pct);
+
   var cards = [
-    { id:"total", label:"Total Slots", value:TOTAL_SLOTS, sub:"Facility capacity", icon:"i-total", svg:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>' },
-    { id:"avail", label:"Available", value:c.available, sub:c.available+" ready to book", icon:"i-avail", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
-    { id:"occ", label:"Occupied", value:c.booked, sub:c.booked+" in use", icon:"i-occ", svg:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M17 10H19.5L21 13V16H17" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="17.5" r="1.6" fill="currentColor"/><circle cx="16.5" cy="17.5" r="1.6" fill="currentColor"/></svg>' },
-    { id:"maint", label:"Maintenance", value:c.maintenance, sub:"Out of service", icon:"i-maint", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 1 5.4-5.4L14.7 6.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' },
-    { id:"rate", label:"Occupancy Rate", value: Math.round(pct)+"%", sub:trafficStatus(pct).level, icon:"i-rate", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 20V13M10 20V8M16 20V4M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' },
-    { id:"rev", label:"Total Revenue", value: fmtMoney(state.totalRevenue), sub:state.bookingHistory.filter(function(h){return h.action==="BOOKED";}).length+" bookings total", icon:"i-rev", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 2V22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 6.5C17 4.6 14.8 3 12 3C9.2 3 7 4.6 7 6.5C7 8.4 9.2 9.5 12 10C14.8 10.5 17 11.6 17 13.5C17 15.4 14.8 17 12 17C9.2 17 7 15.4 7 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' }
+    { id:"total", label:"Total Slots", value:total, sub:"Facility capacity", icon:"i-total", svg:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>' },
+    { id:"avail", label:"Available", value:avail, sub:avail+" ready to book", icon:"i-avail", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    { id:"occ", label:"Occupied", value:occ, sub:occ+" in use", icon:"i-occ", svg:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M17 10H19.5L21 13V16H17" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="17.5" r="1.6" fill="currentColor"/><circle cx="16.5" cy="17.5" r="1.6" fill="currentColor"/></svg>' },
+    { id:"maint", label:"Maintenance", value:maint, sub:maint > 0 ? (maint+" out of service") : "All operational", icon:"i-maint", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 1 5.4-5.4L14.7 6.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' },
+    { id:"rate", label:"Occupancy Rate", value: Math.round(pct)+"%", sub:traffic.level, icon:"i-rate", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 20V13M10 20V8M16 20V4M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' },
+    { id:"rev", label:"Total Revenue", value: fmtMoney(rev), sub:totalBookings+" bookings total", icon:"i-rev", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 2V22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 6.5C17 4.6 14.8 3 12 3C9.2 3 7 4.6 7 6.5C7 8.4 9.2 9.5 12 10C14.8 10.5 17 11.6 17 13.5C17 15.4 14.8 17 12 17C9.2 17 7 15.4 7 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' }
   ];
   return cards.map(function(c){
     return '<div class="stat-card"><div class="stat-top"><span class="stat-label">'+c.label+'</span><span class="stat-icon '+c.icon+'">'+c.svg+'</span></div><div class="stat-value" id="'+idPrefix+'-'+c.id+'">'+c.value+'</div><div class="stat-sub">'+c.sub+'</div></div>';
@@ -1101,7 +1277,7 @@ var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6"
 
 function slotCardHTML(s, opts){
   opts = opts || {};
-  var statusLabel = { available:"AVAILABLE", booked:"BOOKED", maintenance:"MAINTENANCE" }[s.status];
+  var statusLabel = { available:"AVAILABLE", booked:"BOOKED", maintenance:"MAINTENANCE" }[s.status] || "AVAILABLE";
   var pillIcon = s.status === "available" ? ICON_CHECK : (s.status === "booked" ? ICON_CAR : ICON_WRENCH);
   var body = "";
   if (s.status === "available"){
@@ -1112,7 +1288,7 @@ function slotCardHTML(s, opts){
          + '<div class="slot-detail-row"><span class="k">Duration</span><span class="v">'+s.duration+' hr'+(s.duration>1?'s':'')+'</span></div>'
          + '<div class="slot-detail-row"><span class="k">Fee</span><span class="v">'+fmtMoney(s.fee)+'</span></div>';
   } else {
-    body = '<div class="slot-icon-row">'+ICON_BLOCKED+'</div><div class="slot-empty-note">Currently unavailable</div>';
+    body = '<div class="slot-icon-row">'+ICON_BLOCKED+'</div><div class="slot-empty-note">Currently under maintenance</div>';
   }
   var footer = "";
   if (opts.showActions !== false){
@@ -1131,15 +1307,20 @@ function slotCardHTML(s, opts){
 
 function renderSlotGrids(){
   var full = state.slots.map(function(s){ return slotCardHTML(s, { showActions:true, allowCancel:false }); }).join("");
-  $("#slotGridDashboard").innerHTML = full;
-  $("#slotGridFull").innerHTML = full;
+  var dashWrap = $("#slotGridDashboard");
+  var fullWrap = $("#slotGridFull");
+  if (dashWrap) dashWrap.innerHTML = full || '<div class="empty-state">Loading parking slots...</div>';
+  if (fullWrap) fullWrap.innerHTML = full || '<div class="empty-state">Loading parking slots...</div>';
 
   var avail = state.slots.filter(slotIsAvailable);
-  if (avail.length === 0){
-    $("#bookAvailableWrap").innerHTML = emptyStateHTML("No slots available right now", "All slots are currently booked or under maintenance. Check back shortly or view the live map.", null);
-  } else {
-    $("#bookAvailableWrap").innerHTML = '<div class="slot-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">'
-      + avail.map(function(s){ return slotCardHTML(s, { showActions:true }); }).join("") + '</div>';
+  var availWrap = $("#bookAvailableWrap");
+  if (availWrap){
+    if (avail.length === 0){
+      availWrap.innerHTML = emptyStateHTML("No slots available right now", "All slots are currently booked or under maintenance. Check back shortly or view the live map.", null);
+    } else {
+      availWrap.innerHTML = '<div class="slot-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">'
+        + avail.map(function(s){ return slotCardHTML(s, { showActions:true }); }).join("") + '</div>';
+    }
   }
 }
 
@@ -1153,18 +1334,21 @@ function emptyStateHTML(title, msg, cta){
 
 /* ===================== RENDER: MY BOOKING ===================== */
 function renderMyBooking(){
+  var wrap = $("#myBookingWrap");
+  if (!wrap) return;
+
   var active = state.sessionBookings
     .map(findSlot)
     .filter(function(s){ return s && s.status === "booked"; });
 
   if (active.length === 0){
-    $("#myBookingWrap").innerHTML = emptyStateHTML("No active bookings", "You don't currently have an active parking reservation.", "Book a parking slot");
+    wrap.innerHTML = emptyStateHTML("No active reservations in this session", "You don't currently have an active parking booking. Reserve an available space to see it here.", "Book a parking slot");
     var cta = $("#emptyStateCta");
     if (cta) cta.addEventListener("click", function(){ goto("book"); });
     return;
   }
 
-  $("#myBookingWrap").innerHTML = '<div class="booking-list">' + active.map(function(s){
+  wrap.innerHTML = '<div class="booking-list">' + active.map(function(s){
     return '<div class="booking-card">'
       + '<div class="booking-card-top"><span class="booking-slot-badge">'+s.id+'</span><span class="status-chip active">ACTIVE</span></div>'
       + '<div class="booking-grid">'
@@ -1183,149 +1367,287 @@ function renderMyBooking(){
 /* ===================== RENDER: AI ASSISTANT ===================== */
 var GAUGE_CIRC = 2 * Math.PI * 72;
 function renderAI(){
-  var pct = occupancyPercent();
-  var t = trafficStatus(pct);
-  var offset = GAUGE_CIRC - (Math.min(pct,100)/100) * GAUGE_CIRC;
-  var fillColor = pct >= 75 ? "var(--red-strong)" : (pct >= 40 ? "var(--amber-strong)" : "var(--green-strong)");
+  var pct = state.recommendation ? state.recommendation.occupancyRate : (state.stats ? state.stats.occupancyRate : occupancyPercent());
+  var level = state.recommendation ? state.recommendation.trafficLevel : trafficStatus(pct).level;
+  var msg = state.recommendation ? state.recommendation.trafficMessage : trafficStatus(pct).msg;
+  var recSlotId = state.recommendation ? state.recommendation.recommendedSlotId : (recommendSlot() ? recommendSlot().id : null);
+  var reason = state.recommendation ? state.recommendation.reason : "Closest available slot based on current parking order.";
 
-  $("#gaugeFill").style.strokeDashoffset = offset;
-  $("#gaugeFill").style.stroke = fillColor;
-  $("#gaugeNum").textContent = Math.round(pct) + "%";
+  var offset = GAUGE_CIRC - (Math.min(pct, 100) / 100) * GAUGE_CIRC;
+  var fillColor = pct >= 75 ? "var(--red-strong)" : (pct >= 40 ? "var(--amber-strong)" : "var(--green-strong)");
+  var cls = pct >= 75 ? "traffic-peak" : (pct >= 40 ? "traffic-mod" : "traffic-low");
+
+  var gaugeFill = $("#gaugeFill");
+  if (gaugeFill){
+    gaugeFill.style.strokeDashoffset = offset;
+    gaugeFill.style.stroke = fillColor;
+  }
+  var gaugeNum = $("#gaugeNum");
+  if (gaugeNum) gaugeNum.textContent = Math.round(pct) + "%";
 
   var badge = $("#trafficBadge");
-  badge.className = "traffic-badge " + t.cls;
-  var tIcon = t.level === "PEAK RUSH"
-    ? '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2L22 20H2L12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
-    : (t.level === "MODERATE TRAFFIC"
-      ? '<svg viewBox="0 0 24 24" fill="none"><path d="M12 4V14M12 17.5V17.51" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
-      : '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-  badge.innerHTML = tIcon + t.level;
-  $("#trafficMsg").textContent = t.msg;
+  if (badge){
+    badge.className = "traffic-badge " + cls;
+    var tIcon = level === "PEAK RUSH"
+      ? '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2L22 20H2L12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+      : (level === "MODERATE TRAFFIC"
+        ? '<svg viewBox="0 0 24 24" fill="none"><path d="M12 4V14M12 17.5V17.51" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    badge.innerHTML = tIcon + level;
+  }
+  var trafficMsgEl = $("#trafficMsg");
+  if (trafficMsgEl) trafficMsgEl.textContent = msg;
 
-  var rec = recommendSlot();
-  if (rec){
-    $("#aiRecWrap").innerHTML = '<div class="ai-rec-slot"><div class="big">'+rec.id+'</div><div class="reason">Closest available slot based on current parking order.</div></div>'
-      + '<button class="btn btn-primary btn-block" id="aiBookRecBtn">Book recommended slot</button>';
-  } else {
-    $("#aiRecWrap").innerHTML = '<div class="ai-none">No slots are currently available for recommendation.</div>';
+  var aiRecWrap = $("#aiRecWrap");
+  if (aiRecWrap){
+    if (recSlotId){
+      aiRecWrap.innerHTML = '<div class="ai-rec-slot"><div class="big">' + recSlotId + '</div><div class="reason">' + esc(reason) + '</div></div>'
+        + '<button class="btn btn-primary btn-block" id="aiBookRecBtn" data-rec-id="' + recSlotId + '">Book recommended slot (' + recSlotId + ')</button>';
+    } else {
+      aiRecWrap.innerHTML = '<div class="ai-none">' + esc(reason) + '</div>';
+    }
   }
 }
 
 /* ===================== RENDER: HISTORY ===================== */
 function historyRows(filtered){
-  if (filtered.length === 0){
-    return '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none"><path d="M4 4V10H10" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 15C5.9 18.4 9.2 20.8 13 20.8C17.9 20.8 21.8 16.9 21.8 12C21.8 7.1 17.9 3.2 13 3.2" stroke="currentColor" stroke-width="1.6"/></svg><h3>No booking history yet</h3><p>Bookings and cancellations will appear here as they happen.</p></div>';
+  if (!filtered || filtered.length === 0){
+    return '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none"><path d="M4 4V10H10" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 15C5.9 18.4 9.2 20.8 13 20.8C17.9 20.8 21.8 16.9 21.8 12C21.8 7.1 17.9 3.2 13 3.2" stroke="currentColor" stroke-width="1.6"/></svg><h3>No booking history yet</h3><p>Bookings, cancellations, and maintenance actions appear here live from the backend database.</p></div>';
   }
   var clsMap = { BOOKED:"booked", CANCELLED:"cancelled", BLOCKED:"blocked", UNBLOCKED:"unblocked" };
   var rows = filtered.map(function(h){
-    var cls = clsMap[h.action] || "booked";
-    var durTxt = h.duration ? (h.duration + ' hr') : '&mdash;';
-    var feeTxt = h.fee ? fmtMoney(h.fee) : '&mdash;';
-    return '<tr><td>'+esc(h.timestamp)+'</td><td><span class="action-badge '+cls+'">'+h.action+'</span></td><td>'+esc(h.slot)+'</td><td>'+(h.customer?esc(h.customer):'&mdash;')+'</td><td>'+(h.vehicle?esc(h.vehicle):'&mdash;')+'</td><td>'+durTxt+'</td><td>'+feeTxt+'</td><td>'+esc(h.status)+'</td></tr>';
+    var act = h.action || "BOOKED";
+    var cls = clsMap[act] || "booked";
+    var slot = h.slotId || h.slot || "";
+    var cust = h.customerName || h.customer || "";
+    var veh = h.vehicleNumber || h.vehicle || "";
+    var dur = h.durationHours != null ? h.durationHours : (h.duration || 0);
+    var fee = h.fee != null ? h.fee : 0;
+    var durTxt = dur > 0 ? (dur + ' hr' + (dur > 1 ? 's' : '')) : '&mdash;';
+    var feeTxt = fee > 0 ? fmtMoney(fee) : '&mdash;';
+    var timeTxt = formatTimestamp(h.timestamp);
+    var statusTxt = h.status || act;
+    return '<tr><td>'+esc(timeTxt)+'</td><td><span class="action-badge '+cls+'">'+esc(act)+'</span></td><td>'+esc(slot)+'</td><td>'+(cust ? esc(cust) : '&mdash;')+'</td><td>'+(veh ? esc(veh) : '&mdash;')+'</td><td>'+durTxt+'</td><td>'+feeTxt+'</td><td>'+esc(statusTxt)+'</td></tr>';
   }).join("");
   return '<div class="table-wrap"><table><thead><tr><th>Date/Time</th><th>Action</th><th>Slot</th><th>Customer</th><th>Vehicle</th><th>Duration</th><th>Fee</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 
 function renderHistory(){
   var slotFilterSel = $("#historySlotFilter");
-  if (slotFilterSel.options.length <= 1){
+  if (slotFilterSel && slotFilterSel.options.length <= 1){
     state.slots.forEach(function(s){
       var o = document.createElement("option"); o.value = s.id; o.textContent = s.id;
       slotFilterSel.appendChild(o);
     });
   }
-  var q = ($("#historySearch").value || "").toLowerCase();
-  var actionF = $("#historyStatusFilter").value;
-  var slotF = $("#historySlotFilter").value;
 
-  var filtered = state.bookingHistory.slice().reverse().filter(function(h){
-    if (actionF && h.action !== actionF) return false;
-    if (slotF && h.slot !== slotF) return false;
-    if (q && (h.customer.toLowerCase().indexOf(q) === -1 && h.vehicle.toLowerCase().indexOf(q) === -1 && h.slot.toLowerCase().indexOf(q) === -1)) return false;
+  var wrap = $("#historyTableWrap");
+  if (!wrap) return;
+
+  var q = ($("#historySearch") ? $("#historySearch").value : "").toLowerCase().trim();
+  var actionF = $("#historyStatusFilter") ? $("#historyStatusFilter").value : "";
+  var slotF = $("#historySlotFilter") ? $("#historySlotFilter").value : "";
+
+  var filtered = state.bookingHistory.filter(function(h){
+    var act = h.action || "";
+    var slot = h.slotId || h.slot || "";
+    var cust = (h.customerName || h.customer || "").toLowerCase();
+    var veh = (h.vehicleNumber || h.vehicle || "").toLowerCase();
+    if (actionF && act !== actionF) return false;
+    if (slotF && slot !== slotF) return false;
+    if (q && cust.indexOf(q) === -1 && veh.indexOf(q) === -1 && slot.toLowerCase().indexOf(q) === -1) return false;
     return true;
   });
-  $("#historyTableWrap").innerHTML = historyRows(filtered);
+
+  wrap.innerHTML = historyRows(filtered);
 }
 
 /* ===================== RENDER: ADMIN ===================== */
 function renderAdmin(){
   if (!state.isAdmin) return;
-  $("#adminRevenueAmt").textContent = fmtMoney(state.totalRevenue);
-  var totalBookings = state.bookingHistory.filter(function(h){return h.action==="BOOKED";}).length;
-  var cancelled = state.bookingHistory.filter(function(h){return h.action==="CANCELLED";}).length;
-  var active = occupancyCount().booked;
-  var avg = totalBookings > 0 ? state.totalRevenue / totalBookings : 0;
-  $("#adminTotalBookings").textContent = totalBookings;
-  $("#adminCancelled").textContent = cancelled;
-  $("#adminActive").textContent = active;
-  $("#adminAvg").textContent = fmtMoney(avg);
+  var rev = state.adminRevenue;
+  var totalRev = rev ? rev.totalRevenue : (state.stats ? state.stats.totalRevenue : 0);
+  var totalBookings = rev ? rev.totalBookings : (state.stats ? state.stats.totalBookings : 0);
+  var cancelled = rev ? rev.cancelledBookings : 0;
+  var active = rev ? rev.activeBookings : (state.stats ? state.stats.occupied : 0);
+  var avg = rev ? rev.averageBookingAmount : (totalBookings > 0 ? totalRev / totalBookings : 0);
 
-  $("#adminStatGrid").innerHTML = statCardsHTML("admin");
+  var revEl = $("#adminRevenueAmt"); if (revEl) revEl.textContent = fmtMoney(totalRev);
+  var tbEl = $("#adminTotalBookings"); if (tbEl) tbEl.textContent = totalBookings;
+  var canEl = $("#adminCancelled"); if (canEl) canEl.textContent = cancelled;
+  var actEl = $("#adminActive"); if (actEl) actEl.textContent = active;
+  var avgEl = $("#adminAvg"); if (avgEl) avgEl.textContent = fmtMoney(avg);
 
-  $("#maintGrid").innerHTML = state.slots.map(function(s){
-    var isMaint = s.status === "maintenance";
-    var isBooked = s.status === "booked";
-    var btn = isMaint
-      ? '<button class="btn btn-ghost btn-sm btn-block" data-unblock="'+s.id+'">Unblock slot</button>'
-      : '<button class="btn btn-ghost btn-sm btn-block" data-block="'+s.id+'" '+(isBooked?'disabled title="Cancel the active booking first"':'')+'>Block slot</button>';
-    var pillCls = isMaint ? "amber" : (isBooked ? "red" : "green");
-    return '<div class="maint-slot"><div class="id">'+s.id+'</div><span class="slot-status-pill" style="background:var(--'+pillCls+'-bg);color:var(--'+pillCls+');">'
-      + (isMaint?ICON_WRENCH:(isBooked?ICON_CAR:ICON_CHECK)) + s.status.toUpperCase() + '</span>' + btn + '</div>';
-  }).join("");
+  var statGrid = $("#adminStatGrid");
+  if (statGrid) statGrid.innerHTML = statCardsHTML("admin");
 
-  $("#adminHistoryWrap").innerHTML = historyRows(state.bookingHistory.slice().reverse());
+  var maintGrid = $("#maintGrid");
+  if (maintGrid){
+    maintGrid.innerHTML = state.slots.map(function(s){
+      var isMaint = s.status === "maintenance";
+      var isBooked = s.status === "booked";
+      var btn = isMaint
+        ? '<button class="btn btn-ghost btn-sm btn-block" data-unblock="'+s.id+'">Unblock slot</button>'
+        : '<button class="btn btn-ghost btn-sm btn-block" data-block="'+s.id+'" '+(isBooked?'disabled title="Active booking must be cancelled first"':'')+'>Block slot</button>';
+      var pillCls = isMaint ? "amber" : (isBooked ? "red" : "green");
+      return '<div class="maint-slot"><div class="id">'+s.id+'</div><span class="slot-status-pill" style="background:var(--'+pillCls+'-bg);color:var(--'+pillCls+');">'
+        + (isMaint?ICON_WRENCH:(isBooked?ICON_CAR:ICON_CHECK)) + s.status.toUpperCase() + '</span>' + btn + '</div>';
+    }).join("");
+  }
+
+  var adminHist = $("#adminHistoryWrap");
+  if (adminHist) adminHist.innerHTML = historyRows(state.bookingHistory);
 }
 
 /* ===================== MASTER RENDER ===================== */
 function render(){
-  $("#statGrid").innerHTML = statCardsHTML("dash");
+  var statGrid = $("#statGrid");
+  if (statGrid) statGrid.innerHTML = statCardsHTML("dash");
   renderSlotGrids();
   renderMyBooking();
   renderAI();
   renderHistory();
   if (state.isAdmin) renderAdmin();
-  $("#notifDot").style.display = occupancyPercent() >= 75 ? "block" : "none";
-  saveState();
+  var notifDot = $("#notifDot");
+  if (notifDot) notifDot.style.display = occupancyPercent() >= 75 ? "block" : "none";
+  saveClientPrefs();
 }
 
-/* ===================== EVENT DELEGATION ===================== */
-document.addEventListener("click", function(e){
-  var bookBtn = e.target.closest("[data-book]");
-  if (bookBtn){ openBookingModal(bookBtn.getAttribute("data-book")); return; }
+/* ===================== DATA SYNC ===================== */
+async function refreshData(silent){
+  try {
+    var pSlots = API.getSlots();
+    var pStats = API.getDashboardStats().catch(function(){ return null; });
+    var pRec = API.getRecommendation().catch(function(){ return null; });
+    var pHist = API.getHistory().catch(function(){ return null; });
 
-  var cancelBtn = e.target.closest("[data-cancel]");
-  if (cancelBtn){ openCancelModal(cancelBtn.getAttribute("data-cancel")); return; }
+    var pRev = null;
+    if (state.isAdmin && state.adminToken){
+      pRev = API.getAdminRevenue(state.adminToken).catch(function(err){
+        if (err.status === 401) handleAdminLogout(true);
+        return null;
+      });
+    }
 
-  var blockBtn = e.target.closest("[data-block]");
-  if (blockBtn && !blockBtn.disabled){ blockSlot(blockBtn.getAttribute("data-block")); return; }
+    var resSlots = await pSlots;
+    var resStats = await pStats;
+    var resRec = await pRec;
+    var resHist = await pHist;
+    var resRev = pRev ? await pRev : null;
 
-  var unblockBtn = e.target.closest("[data-unblock]");
-  if (unblockBtn){ unblockSlot(unblockBtn.getAttribute("data-unblock")); return; }
+    if (Array.isArray(resSlots)){
+      state.slots = resSlots.map(normalizeSlot);
+    }
+    if (resStats) state.stats = resStats;
+    if (resRec) state.recommendation = resRec;
+    if (Array.isArray(resHist)) state.bookingHistory = resHist;
+    if (resRev) state.adminRevenue = resRev;
 
-  var detailsBtn = e.target.closest("[data-view-details]");
-  if (detailsBtn){ openDetailsModal(detailsBtn.getAttribute("data-view-details")); return; }
+    render();
+  } catch(err) {
+    if (!silent){
+      toast("error", "Connection error", err.message || "Unable to sync with parking server.");
+    }
+  }
+}
 
-  if (e.target.id === "aiBookRecBtn"){
-    var rec = recommendSlot();
-    if (rec) openBookingModal(rec.id);
+/* ===================== ADMIN SESSION LOGIC ===================== */
+function handleAdminLoginSuccess(token){
+  state.adminToken = token;
+  state.isAdmin = true;
+  try { sessionStorage.setItem(ADMIN_TOKEN_KEY, token); } catch(e){}
+  updateAdminUI();
+  goto("admin");
+  refreshData(true);
+  toast("success", "Welcome back", "Signed in to the admin dashboard.");
+}
+
+function handleAdminLogout(expired){
+  if (state.adminToken){
+    API.adminLogout(state.adminToken).catch(function(){});
+  }
+  state.adminToken = null;
+  state.isAdmin = false;
+  state.adminRevenue = null;
+  try { sessionStorage.removeItem(ADMIN_TOKEN_KEY); } catch(e){}
+  updateAdminUI();
+  goto(expired ? "admin-login" : "dashboard");
+  if (expired){
+    toast("warning", "Session expired", "Admin session expired. Please log in again.");
+  } else {
+    toast("info", "Signed out", "You have left the admin dashboard.");
+  }
+  render();
+}
+
+function updateAdminUI(){
+  var profileInitial = $("#profileInitial");
+  var profileLabel = $("#profileLabel");
+  if (state.isAdmin){
+    if (profileInitial) profileInitial.textContent = "A";
+    if (profileLabel) profileLabel.textContent = "Admin";
+  } else {
+    if (profileInitial) profileInitial.textContent = "G";
+    if (profileLabel) profileLabel.textContent = "Guest User";
+  }
+}
+
+/* ===================== MAINTENANCE (ADMIN) ===================== */
+async function blockSlot(id){
+  if (!state.isAdmin || !state.adminToken){
+    toast("error", "Unauthorized", "Please sign in as admin first.");
+    goto("admin-login");
     return;
   }
-});
+  var slot = findSlot(id);
+  if (slot && slot.status === "booked"){
+    toast("warning", "Cannot block " + id, "Slot has an active booking. Cancel it first.");
+    return;
+  }
+  try {
+    await API.blockSlot(id, state.adminToken);
+    toast("warning", "Slot " + id + " blocked", "Marked as maintenance.");
+    await refreshData(true);
+  } catch(err){
+    if (err.status === 401){
+      handleAdminLogout(true);
+    } else {
+      toast("error", "Action failed", err.message || "Failed to block slot.");
+    }
+  }
+}
 
-$("#historySearch").addEventListener("input", renderHistory);
-$("#historyStatusFilter").addEventListener("change", renderHistory);
-$("#historySlotFilter").addEventListener("change", renderHistory);
+async function unblockSlot(id){
+  if (!state.isAdmin || !state.adminToken){
+    toast("error", "Unauthorized", "Please sign in as admin first.");
+    goto("admin-login");
+    return;
+  }
+  try {
+    await API.unblockSlot(id, state.adminToken);
+    toast("info", "Slot " + id + " unblocked", "It is available again.");
+    await refreshData(true);
+  } catch(err){
+    if (err.status === 401){
+      handleAdminLogout(true);
+    } else {
+      toast("error", "Action failed", err.message || "Failed to unblock slot.");
+    }
+  }
+}
 
 /* ===================== MODALS ===================== */
 function openModal(html){
   var backdrop = document.createElement("div");
   backdrop.className = "modal-backdrop";
   backdrop.innerHTML = html;
-  document.getElementById("modalRoot").appendChild(backdrop);
+  var root = document.getElementById("modalRoot") || document.body;
+  root.appendChild(backdrop);
   requestAnimationFrame(function(){ backdrop.classList.add("show"); });
   backdrop.addEventListener("click", function(e){ if (e.target === backdrop) closeModal(backdrop); });
   return backdrop;
 }
+
 function closeModal(backdrop){
   backdrop.classList.remove("show");
   setTimeout(function(){ backdrop.remove(); }, 200);
@@ -1334,19 +1656,19 @@ function closeModal(backdrop){
 function openBookingModal(slotId){
   var slot = findSlot(slotId);
   if (!slot || slot.status !== "available"){
-    toast("error", "Slot unavailable", "Slot " + slotId + " can no longer be booked.");
+    toast("error", "Slot unavailable", "Slot " + slotId + " is no longer available.");
     return;
   }
   var html =
     '<div class="modal">'
     + '<div class="modal-head"><h3>Book parking &mdash; ' + slot.id + '</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
     + '<div class="modal-body">'
-    +   '<div class="field"><label>Parking slot</label><div class="field-static">' + slot.id + '</div></div>'
-    +   '<div class="field" id="f-customer"><label for="in-customer">Customer name</label><input id="in-customer" type="text" placeholder="e.g. Rahul Sharma"><div class="field-error">Customer name cannot be empty.</div></div>'
-    +   '<div class="field" id="f-vehicle"><label for="in-vehicle">Vehicle number</label><input id="in-vehicle" type="text" placeholder="e.g. DL-01-AB-1234"><div class="field-error">Vehicle number cannot be empty.</div></div>'
+    +   '<div class="field"><label>Parking slot</label><div class="field-static">' + slot.id + ' (₹' + RATE_PER_HOUR + ' / hour)</div></div>'
+    +   '<div class="field" id="f-customer"><label for="in-customer">Customer name</label><input id="in-customer" type="text" placeholder="e.g. Rahul Sharma" autocomplete="name"><div class="field-error">Customer name cannot be empty.</div></div>'
+    +   '<div class="field" id="f-vehicle"><label for="in-vehicle">Vehicle number</label><input id="in-vehicle" type="text" placeholder="e.g. DL-01-AB-1234" autocomplete="off"><div class="field-error">Vehicle number cannot be empty.</div></div>'
     +   '<div class="field" id="f-duration"><label for="in-duration">Parking duration</label><select id="in-duration">'
     +     '<option value="">Select duration</option>'
-    +     [1,2,3,4,5,6].map(function(h){ return '<option value="'+h+'">'+h+(h===6?'+ hours':(h===1?' hour':' hours'))+'</option>'; }).join("")
+    +     [1,2,3,4,5,6,8,12,24].map(function(h){ return '<option value="'+h+'">'+h+(h===1?' hour':' hours')+'</option>'; }).join("")
     +   '</select><div class="field-error">Select a parking duration.</div></div>'
     +   '<div class="summary-box">'
     +     '<div class="summary-row"><span class="k">Rate</span><span class="v">₹' + RATE_PER_HOUR + ' / hour</span></div>'
@@ -1376,8 +1698,9 @@ function openBookingModal(slotId){
 
     var fresh = findSlot(slotId);
     if (!fresh || fresh.status !== "available"){
-      toast("error", "Slot unavailable", "Slot " + slotId + " is already booked.");
+      toast("error", "Slot unavailable", "Slot " + slotId + " is no longer available.");
       closeModal(backdrop);
+      refreshData(true);
       return;
     }
 
@@ -1390,43 +1713,52 @@ function openConfirmModal(slotId, name, vehicle, duration){
   var fee = duration * RATE_PER_HOUR;
   var html =
     '<div class="modal">'
-    + '<div class="modal-head"><h3>Confirm booking</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
+    + '<div class="modal-head"><h3>Confirm reservation</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
     + '<div class="modal-body">'
     +   '<div class="summary-box">'
     +     '<div class="summary-row"><span class="k">Parking slot</span><span class="v">' + slotId + '</span></div>'
     +     '<div class="summary-row"><span class="k">Customer</span><span class="v">' + esc(name) + '</span></div>'
     +     '<div class="summary-row"><span class="k">Vehicle</span><span class="v">' + esc(vehicle) + '</span></div>'
     +     '<div class="summary-row"><span class="k">Duration</span><span class="v">' + duration + ' hour' + (duration>1?'s':'') + '</span></div>'
-    +     '<div class="summary-row"><span class="k">Rate</span><span class="v">₹' + RATE_PER_HOUR + '/hour</span></div>'
+    +     '<div class="summary-row"><span class="k">Rate</span><span class="v">₹' + RATE_PER_HOUR + ' / hour</span></div>'
     +     '<div class="summary-row total"><span class="k">Total</span><span class="v">' + fmtMoney(fee) + '</span></div>'
     +   '</div>'
     +   '<button class="btn btn-primary btn-block" id="finalConfirmBtn">Confirm booking</button>'
     +   '<button class="btn btn-ghost btn-block" data-close style="margin-top:8px;">Go back</button>'
     + '</div></div>';
+
   var backdrop = openModal(html);
   $all("[data-close]", backdrop).forEach(function(b){ b.addEventListener("click", function(){ closeModal(backdrop); }); });
 
-  $("#finalConfirmBtn", backdrop).addEventListener("click", function(){
-    var slot = findSlot(slotId);
-    if (!slot || slot.status !== "available"){
-      toast("error", "Slot unavailable", "Slot " + slotId + " is already booked.");
+  $("#finalConfirmBtn", backdrop).addEventListener("click", async function(){
+    var btn = $("#finalConfirmBtn", backdrop);
+    btn.disabled = true;
+    btn.textContent = "Reserving slot...";
+
+    try {
+      await API.bookSlot(slotId, {
+        customerName: name,
+        vehicleNumber: vehicle,
+        durationHours: duration
+      });
+
+      if (state.sessionBookings.indexOf(slotId) === -1){
+        state.sessionBookings.push(slotId);
+        saveSessionBookings();
+      }
+
       closeModal(backdrop);
-      return;
+      await refreshData(true);
+      toast("success", "Booking confirmed!", "Slot " + slotId + " reserved successfully (" + fmtMoney(fee) + ").");
+    } catch(err){
+      btn.disabled = false;
+      btn.textContent = "Confirm booking";
+      toast("error", "Booking rejected", err.message || "Unable to reserve slot.");
+      if (err.status === 409 || err.status === 404){
+        closeModal(backdrop);
+        refreshData(true);
+      }
     }
-    slot.status = "booked";
-    slot.customer = name;
-    slot.vehicle = vehicle;
-    slot.duration = duration;
-    slot.fee = fee;
-    slot.bookedAt = nowStamp();
-
-    state.totalRevenue += fee;
-    state.bookingHistory.push({ id: uid(), action:"BOOKED", slot:slotId, customer:name, vehicle:vehicle, duration:duration, fee:fee, status:"BOOKED", timestamp: nowStamp() });
-    if (state.sessionBookings.indexOf(slotId) === -1) state.sessionBookings.push(slotId);
-
-    closeModal(backdrop);
-    render();
-    toast("success", "Booking successful!", "Your parking slot " + slotId + " has been reserved.");
   });
 }
 
@@ -1447,6 +1779,7 @@ function openDetailsModal(slotId){
     +   '</div>'
     +   '<button class="btn btn-danger btn-block" data-cancel="' + s.id + '" id="detailsCancelBtn">Cancel booking</button>'
     + '</div></div>';
+
   var backdrop = openModal(html);
   $("[data-close]", backdrop).addEventListener("click", function(){ closeModal(backdrop); });
   $("#detailsCancelBtn", backdrop).addEventListener("click", function(){ closeModal(backdrop); openCancelModal(s.id); });
@@ -1460,7 +1793,7 @@ function openCancelModal(slotId){
   }
   var html =
     '<div class="modal">'
-    + '<div class="modal-head"><h3>Cancel this parking booking?</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
+    + '<div class="modal-head"><h3>Cancel parking booking?</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
     + '<div class="modal-body">'
     +   '<div class="summary-box">'
     +     '<div class="summary-row"><span class="k">Slot</span><span class="v">' + s.id + '</span></div>'
@@ -1468,103 +1801,184 @@ function openCancelModal(slotId){
     +     '<div class="summary-row"><span class="k">Vehicle</span><span class="v">' + esc(s.vehicle) + '</span></div>'
     +     '<div class="summary-row"><span class="k">Amount</span><span class="v">' + fmtMoney(s.fee) + '</span></div>'
     +   '</div>'
-    +   '<button class="btn btn-danger btn-block" id="doCancelBtn">Cancel booking</button>'
+    +   '<button class="btn btn-danger btn-block" id="doCancelBtn">Yes, cancel booking</button>'
     +   '<button class="btn btn-ghost btn-block" data-close style="margin-top:8px;">Keep booking</button>'
     + '</div></div>';
+
   var backdrop = openModal(html);
   $all("[data-close]", backdrop).forEach(function(b){ b.addEventListener("click", function(){ closeModal(backdrop); }); });
 
-  $("#doCancelBtn", backdrop).addEventListener("click", function(){
-    state.bookingHistory.push({ id: uid(), action:"CANCELLED", slot:s.id, customer:s.customer, vehicle:s.vehicle, duration:s.duration, fee:s.fee, status:"CANCELLED", timestamp: nowStamp() });
-    var idx = state.sessionBookings.indexOf(s.id);
-    if (idx !== -1) state.sessionBookings.splice(idx,1);
-    s.status = "available"; s.customer=""; s.vehicle=""; s.duration=0; s.fee=0; s.bookedAt=null;
-    closeModal(backdrop);
-    render();
-    toast("success", "Booking cancelled", "Slot " + s.id + " is now available.");
+  $("#doCancelBtn", backdrop).addEventListener("click", async function(){
+    var btn = $("#doCancelBtn", backdrop);
+    btn.disabled = true;
+    btn.textContent = "Cancelling...";
+
+    try {
+      await API.cancelSlot(slotId);
+      var idx = state.sessionBookings.indexOf(slotId);
+      if (idx !== -1){
+        state.sessionBookings.splice(idx, 1);
+        saveSessionBookings();
+      }
+      closeModal(backdrop);
+      await refreshData(true);
+      toast("success", "Booking cancelled", "Slot " + slotId + " is now available.");
+    } catch(err){
+      btn.disabled = false;
+      btn.textContent = "Yes, cancel booking";
+      toast("error", "Cancellation failed", err.message || "Failed to cancel booking.");
+      if (err.status === 409 || err.status === 404){
+        closeModal(backdrop);
+        refreshData(true);
+      }
+    }
   });
 }
 
-/* ===================== MAINTENANCE (ADMIN) ===================== */
-function blockSlot(id){
-  var s = findSlot(id);
-  if (!s) return;
-  if (s.status === "booked"){
-    toast("warning", "Cannot block " + id, "Slot has an active booking. Cancel it first.");
+/* ===================== EVENT DELEGATION ===================== */
+document.addEventListener("click", function(e){
+  var bookBtn = e.target.closest("[data-book]");
+  if (bookBtn){ openBookingModal(bookBtn.getAttribute("data-book")); return; }
+
+  var cancelBtn = e.target.closest("[data-cancel]");
+  if (cancelBtn){ openCancelModal(cancelBtn.getAttribute("data-cancel")); return; }
+
+  var blockBtn = e.target.closest("[data-block]");
+  if (blockBtn && !blockBtn.disabled){ blockSlot(blockBtn.getAttribute("data-block")); return; }
+
+  var unblockBtn = e.target.closest("[data-unblock]");
+  if (unblockBtn){ unblockSlot(unblockBtn.getAttribute("data-unblock")); return; }
+
+  var detailsBtn = e.target.closest("[data-view-details]");
+  if (detailsBtn){ openDetailsModal(detailsBtn.getAttribute("data-view-details")); return; }
+
+  var recBtn = e.target.closest("#aiBookRecBtn");
+  if (recBtn){
+    var targetId = recBtn.getAttribute("data-rec-id") || (recommendSlot() ? recommendSlot().id : null);
+    if (targetId) openBookingModal(targetId);
     return;
   }
-  s.status = "maintenance";
-  state.bookingHistory.push({ id: uid(), action:"BLOCKED", slot:s.id, customer:"", vehicle:"", duration:0, fee:0, status:"BLOCKED", timestamp: nowStamp() });
-  render();
-  toast("warning", "Slot " + id + " blocked", "It is now marked as maintenance.");
-}
-function unblockSlot(id){
-  var s = findSlot(id);
-  if (!s) return;
-  s.status = "available";
-  state.bookingHistory.push({ id: uid(), action:"UNBLOCKED", slot:s.id, customer:"", vehicle:"", duration:0, fee:0, status:"UNBLOCKED", timestamp: nowStamp() });
-  render();
-  toast("info", "Slot " + id + " unblocked", "It is available again.");
+});
+
+/* ===================== HISTORY FILTERS ===================== */
+var historyDebounceTimer = null;
+function triggerHistoryQuery(){
+  clearTimeout(historyDebounceTimer);
+  historyDebounceTimer = setTimeout(async function(){
+    var actionF = $("#historyStatusFilter") ? $("#historyStatusFilter").value : "";
+    var slotF = $("#historySlotFilter") ? $("#historySlotFilter").value : "";
+    var q = $("#historySearch") ? ($("#historySearch").value || "").trim() : "";
+
+    try {
+      var filtered = await API.getHistory({ action: actionF, slotId: slotF, search: q });
+      var wrap = $("#historyTableWrap");
+      if (wrap) wrap.innerHTML = historyRows(filtered || []);
+    } catch(e){
+      renderHistory();
+    }
+  }, 250);
 }
 
-/* ===================== ADMIN LOGIN ===================== */
-$("#adminLoginForm").addEventListener("submit", function(e){
-  e.preventDefault();
-  var u = $("#adminUsername").value.trim();
-  var p = $("#adminPassword").value;
-  if (u === ADMIN_USERNAME && p === ADMIN_PASSWORD){
-    state.isAdmin = true;
-    $("#adminPasswordField").classList.remove("invalid");
-    $("#profileInitial").textContent = "A";
-    $("#profileLabel").textContent = "Admin";
-    goto("admin");
-    toast("success", "Welcome back", "Signed in to the admin dashboard.");
-  } else {
-    $("#adminPasswordField").classList.add("invalid");
-    toast("error", "Sign-in failed", "Incorrect username or password.");
-  }
-});
-$("#adminLogoutBtn").addEventListener("click", function(){
-  state.isAdmin = false;
-  $("#profileInitial").textContent = "G";
-  $("#profileLabel").textContent = "Guest User";
-  $("#adminUsername").value = "";
-  $("#adminPassword").value = "";
-  goto("dashboard");
-  toast("info", "Signed out", "You have left the admin dashboard.");
-});
+var hSearch = $("#historySearch"); if (hSearch) hSearch.addEventListener("input", triggerHistoryQuery);
+var hStatus = $("#historyStatusFilter"); if (hStatus) hStatus.addEventListener("change", triggerHistoryQuery);
+var hSlot = $("#historySlotFilter"); if (hSlot) hSlot.addEventListener("change", triggerHistoryQuery);
+
+/* ===================== ADMIN LOGIN FORM ===================== */
+var loginForm = $("#adminLoginForm");
+if (loginForm){
+  loginForm.addEventListener("submit", async function(e){
+    e.preventDefault();
+    var u = $("#adminUsername").value.trim();
+    var p = $("#adminPassword").value;
+    var submitBtn = $('button[type="submit"]', this);
+    if (submitBtn){ submitBtn.disabled = true; submitBtn.textContent = "Signing in..."; }
+
+    try {
+      var res = await API.adminLogin(u, p);
+      $("#adminPasswordField").classList.remove("invalid");
+      handleAdminLoginSuccess(res.token);
+    } catch(err){
+      $("#adminPasswordField").classList.add("invalid");
+      toast("error", "Sign-in failed", err.message || "Incorrect username or password.");
+    } finally {
+      if (submitBtn){ submitBtn.disabled = false; submitBtn.textContent = "Sign in to dashboard"; }
+    }
+  });
+}
+
+var logoutBtn = $("#adminLogoutBtn");
+if (logoutBtn){
+  logoutBtn.addEventListener("click", function(){
+    handleAdminLogout(false);
+  });
+}
+
+/* ===================== RETRY BANNER ===================== */
+var bannerRetry = $("#backendBannerRetry");
+if (bannerRetry){
+  bannerRetry.addEventListener("click", function(){
+    refreshData(false);
+  });
+}
 
 /* ===================== SETTINGS ===================== */
 function applyTheme(){
   if (state.theme === "dark") document.documentElement.setAttribute("data-theme","dark");
   else if (state.theme === "light") document.documentElement.setAttribute("data-theme","light");
   else document.documentElement.removeAttribute("data-theme");
-  $("#themeToggle").checked = state.theme === "dark";
+  var themeToggle = $("#themeToggle");
+  if (themeToggle) themeToggle.checked = state.theme === "dark";
 }
-$("#themeToggle").addEventListener("change", function(){
-  state.theme = this.checked ? "dark" : "system";
-  applyTheme();
-  saveState();
-});
-$("#toastToggle").addEventListener("change", function(){
-  state.showToasts = this.checked;
-  saveState();
-});
-$("#resetDataBtn").addEventListener("click", function(){
-  if (!confirm("Reset all demo data? This clears bookings, history and revenue for this browser.")) return;
-  state.slots = defaultSlots();
-  state.bookingHistory = [];
-  state.totalRevenue = 0;
-  state.sessionBookings = [];
-  render();
-  toast("info", "Demo data reset", "All slots, bookings and history have been cleared.");
-});
+
+var themeToggleEl = $("#themeToggle");
+if (themeToggleEl){
+  themeToggleEl.addEventListener("change", function(){
+    state.theme = this.checked ? "dark" : "system";
+    applyTheme();
+    saveClientPrefs();
+  });
+}
+
+var toastToggleEl = $("#toastToggle");
+if (toastToggleEl){
+  toastToggleEl.addEventListener("change", function(){
+    state.showToasts = this.checked;
+    saveClientPrefs();
+  });
+}
+
+var resetDataBtn = $("#resetDataBtn");
+if (resetDataBtn){
+  resetDataBtn.addEventListener("click", function(){
+    if (!confirm("Clear your session reservations and reload from backend database?")) return;
+    state.sessionBookings = [];
+    saveSessionBookings();
+    refreshData(false);
+    toast("info", "Session refreshed", "Reloaded live data from database.");
+  });
+}
 
 /* ===================== INIT ===================== */
-$("#toastToggle").checked = state.showToasts;
+loadClientPrefs();
+var toastToggle = $("#toastToggle");
+if (toastToggle) toastToggle.checked = state.showToasts;
+updateAdminUI();
 applyTheme();
 render();
 goto("dashboard");
+
+// Initial live data fetch
+refreshData(true);
+
+// Periodic live sync every 10 seconds for multi-browser consistency
+setInterval(function(){
+  refreshData(true);
+}, 10000);
+
+// Window focus sync
+window.addEventListener("focus", function(){
+  refreshData(true);
+});
 
 })();
 </script>

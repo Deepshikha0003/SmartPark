@@ -1,115 +1,57 @@
 # SmartPark — Project Memory
 
 ## Current project snapshot
-SmartPark is an existing college project containing:
+SmartPark is a complete, stable, demo-ready full-stack college project containing:
 - Spring Boot 3.2.5 backend
-- Java 17
-- Spring Web
-- Spring Data JPA
-- Bean Validation
-- MySQL runtime database
-- H2 test database
-- Vanilla HTML/CSS/JavaScript frontend in `smartpark.html`
+- Java 17+ (running with Java 25 LTS compatibility)
+- Spring Web (REST API on port 8080)
+- Spring Data JPA with Pessimistic Locking for double-booking concurrency safety
+- Bean Validation (Hibernate Validator)
+- Dual database support: MySQL as primary production database, with persistent file-backed H2 (`smartpark.mv.db`) fallback when running locally without a MySQL daemon.
+- Single source of truth: All slots, bookings, transactions, audit history, and revenues are persisted in the database.
+- Vanilla HTML/CSS/JavaScript frontend in `smartpark.html` (and also packaged inside Spring Boot's `static/` resources so visiting `http://localhost:8080/` loads the UI directly).
+- Removed all business state from `localStorage` (`smartpark_state_v1` eliminated).
+- Centralized asynchronous API client connecting the UI to all Spring Boot REST endpoints.
+- Auto-refresh and focus-sync for multi-browser consistency.
 
-## Existing backend
+## Backend components
 Package: `com.smartpark`
+- `SmartParkApplication`: Entry point and Spring Boot configuration.
+- `AdminAuthInterceptor`: Enforces `Authorization: Bearer <token>` for `/api/admin/**`.
+- `WebConfig`: CORS mappings and interceptor registration.
+- `AdminController`: `/api/admin/login`, `/api/admin/logout`, `/api/admin/revenue`, `/api/admin/slots/{id}/block`, `/api/admin/slots/{id}/unblock`.
+- `SlotController`: `/api/slots`, `/api/slots/{id}`, `/api/slots/{id}/book`, `/api/slots/{id}/cancel`.
+- `DashboardController`: `/api/dashboard/stats`.
+- `HistoryController`: `/api/history` with optional filtering by action, slotId, search.
+- `AiController`: `/api/ai/recommendation` (rule-based smart recommendation).
+- `DTO classes`: Validated request and response contracts (`BookingRequest`, `AdminLoginRequest`, `DashboardStatsResponse`, `RevenueDetailResponse`, etc.).
+- `GlobalExceptionHandler`: Centralized JSON error mapping with 400, 401, 404, 409 status codes.
+- `DataInitializer`: Seeds slots P1–P8 as `AVAILABLE` on initial boot.
+- `ParkingSlot`: Entity mapping table `parking_slots`.
+- `BookingHistory`: Audit log entity mapping table `booking_history`.
+- `ParkingSlotRepository`: Spring Data repository with `findByIdForUpdate` pessimistic write locking.
+- `BookingHistoryRepository`: Audit queries and `@Query("select coalesce(sum(b.fee), 0) from BookingHistory b where b.action = 'BOOKED'")`.
+- `AdminAuthService`: In-memory bearer-token lifecycle with TTL expiry and logout invalidation.
+- `ParkingService`: Transactional business logic, concurrency control, and calculations.
 
-Main components:
-- `SmartParkApplication`
-- `AdminAuthInterceptor`
-- `WebConfig`
-- `AdminController`
-- `AiController`
-- `DashboardController`
-- `HistoryController`
-- `SlotController`
-- DTO classes
-- `GlobalExceptionHandler`
-- `DataInitializer`
-- `ParkingSlot`
-- `BookingHistory`
-- `ParkingSlotRepository`
-- `BookingHistoryRepository`
-- `AdminAuthService`
-- `ParkingService`
-
-## Existing database
-Database name: `smartpark`
-Tables:
-- `parking_slots`
-- `booking_history`
-
-Initial slots:
-P1, P2, P3, P4, P5, P6, P7, P8
-
-## Existing business configuration
+## Database & configuration
+- Database: `smartpark`
+- Primary DB: MySQL 8+ via `spring.datasource.url=jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:smartpark}...`
+- Fallback profile: `local` via `spring.datasource.url=jdbc:h2:file:./data/smartpark;MODE=MySQL;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE`
+- Slots: P1–P8
 - Rate: ₹30/hour
 - Max duration: 24 hours
-- Moderate traffic threshold: 40%
-- Peak traffic threshold: 75%
 - Server port: 8080
-- Admin token TTL: 120 minutes by default
+- Admin credentials: `admin` / `admin123`
 
-## Existing API surface
-Public:
-- `GET /api/slots`
-- `GET /api/slots/{id}`
-- `POST /api/slots/{id}/book`
-- `POST /api/slots/{id}/cancel`
-- `GET /api/dashboard/stats`
-- `GET /api/history`
-- `GET /api/ai/recommendation`
-
-Admin:
-- `POST /api/admin/login`
-- `POST /api/admin/logout`
-- `GET /api/admin/revenue`
-- `POST /api/admin/slots/{id}/block`
-- `POST /api/admin/slots/{id}/unblock`
-
-## Existing frontend situation
-`smartpark.html` is a large self-contained UI with embedded CSS and JavaScript. It currently contains client-side business state and localStorage logic. Important existing constants include:
-- TOTAL_SLOTS = 8
-- RATE_PER_HOUR = 30
-- demo admin credentials in the frontend
-
-This is the main architectural gap.
-
-## Key decision
-Do not rebuild the project from scratch.
-
-Convert the frontend into an API-driven client of the existing backend. The backend/database becomes the single source of truth.
-
-## Recommendation terminology
-The existing “AI” feature is rule-based:
-- occupancy >= 75 → PEAK RUSH
-- occupancy >= 40 → MODERATE TRAFFIC
-- otherwise LOW TRAFFIC
-- recommended slot = first AVAILABLE slot in P1–P8 order
-
-For technical accuracy, UI/report language should call this a **Smart Recommendation Engine** or **Rule-Based Recommendation Engine**, not machine learning.
-
-## Demo target
-The project must be demonstrable locally tomorrow in college. The critical demo is:
-1. Dashboard.
-2. Book a slot.
-3. Fee calculation.
-4. Backend persistence.
-5. Refresh and verify state remains.
-6. Cancel booking.
-7. Admin login.
-8. Block/unblock a slot.
-9. Revenue/history.
-
-## Agent operating mode
-When using Antigravity:
-- Read these six documents before making changes.
-- Work in small verifiable phases.
-- Run tests/build after meaningful backend changes.
-- Do not repeatedly ask for permission for every small implementation step.
-- Do not introduce new frameworks without a strong reason.
-- Keep the current UI unless a change is required.
-- If an optional feature risks the demo, skip it and document it as future work.
-
-## Known risk
-The largest risk is spending too much time rewriting the frontend. Prefer incremental API integration and refactoring.
+## Verified demo flow
+1. Dashboard: displays 8 live slots from backend database.
+2. Booking: Customer reserves P1 for Rahul Sharma, 2 hrs -> fee ₹60 -> P1 is BOOKED.
+3. Refresh / Multi-browser: Refreshing tab or opening second browser displays P1 BOOKED.
+4. Concurrency / Double booking: Attempting to book P1 again returns 409 Conflict.
+5. Cancellation: Customer cancels P1 -> slot becomes AVAILABLE -> audit history updated.
+6. Admin Login: Logs in with `admin` / `admin123` -> bearer token issued.
+7. Maintenance: Admin blocks P3 -> P3 becomes MAINTENANCE -> customer booking is rejected.
+8. Unblock: Admin unblocks P3 -> P3 becomes AVAILABLE.
+9. Revenue & History: Admin dashboard displays live metrics and full history audit log.
+10. Failure recovery: Server restart preserves all database records.

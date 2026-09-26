@@ -1,5 +1,6 @@
 package com.smartpark.dto;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,6 +15,7 @@ public class BookingRequest {
 
     @NotNull(message = "Parking duration is required.")
     @Min(value = 1, message = "Parking duration must be greater than 0.")
+    @Max(value = 24, message = "Parking duration cannot exceed 24 hours.")
     private Integer durationHours;
 
     public String getCustomerName() {

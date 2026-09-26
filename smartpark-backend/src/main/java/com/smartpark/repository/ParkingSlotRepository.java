@@ -11,4 +11,8 @@ public interface ParkingSlotRepository extends JpaRepository<ParkingSlot, String
     List<ParkingSlot> findAllByOrderByIdAsc();
 
     long countByStatus(SlotStatus status);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("SELECT s FROM ParkingSlot s WHERE s.id = :id")
+    java.util.Optional<ParkingSlot> findByIdForUpdate(@org.springframework.data.repository.query.Param("id") String id);
 }

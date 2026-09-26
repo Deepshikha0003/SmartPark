@@ -86,4 +86,31 @@ class ParkingServiceTest {
         var stats = parkingService.getDashboardStats();
         assertEquals(25.0, stats.getOccupancyRate(), 0.001); // (1+1)/8 * 100
     }
+
+    @Test
+    void durationExceedingMaxHoursThrowsException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> parkingService.bookSlot("P1", request("A", "V1", 25)));
+    }
+
+    @Test
+    void cannotBlockAnAlreadyBookedSlot() {
+        parkingService.bookSlot("P5", request("Rahul", "DL-01-AB-1234", 2));
+        assertThrows(SlotUnavailableException.class,
+                () -> parkingService.blockSlot("P5"));
+    }
+
+    @Test
+    void historyRecordsBookCancelBlockAndUnblock() {
+        parkingService.bookSlot("P6", request("Rahul", "DL-01-AB-1234", 2));
+        parkingService.cancelBooking("P6");
+        parkingService.blockSlot("P7");
+        parkingService.unblockSlot("P7");
+
+        var history = parkingService.getHistory(null, null, null);
+        assertTrue(history.stream().anyMatch(h -> h.getSlotId().equals("P6") && h.getAction() == com.smartpark.model.HistoryAction.BOOKED));
+        assertTrue(history.stream().anyMatch(h -> h.getSlotId().equals("P6") && h.getAction() == com.smartpark.model.HistoryAction.CANCELLED));
+        assertTrue(history.stream().anyMatch(h -> h.getSlotId().equals("P7") && h.getAction() == com.smartpark.model.HistoryAction.BLOCKED));
+        assertTrue(history.stream().anyMatch(h -> h.getSlotId().equals("P7") && h.getAction() == com.smartpark.model.HistoryAction.UNBLOCKED));
+    }
 }
