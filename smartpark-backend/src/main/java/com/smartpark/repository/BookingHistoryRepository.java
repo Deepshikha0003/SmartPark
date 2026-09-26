@@ -11,6 +11,8 @@ public interface BookingHistoryRepository extends JpaRepository<BookingHistory, 
 
     List<BookingHistory> findAllByOrderByTimestampDesc();
 
+    List<BookingHistory> findByUserIdOrderByTimestampDesc(Long userId);
+
     long countByAction(HistoryAction action);
 
     @Query("select coalesce(sum(b.fee), 0) from BookingHistory b where b.action = 'BOOKED'")

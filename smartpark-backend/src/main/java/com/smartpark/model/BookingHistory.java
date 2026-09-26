@@ -32,6 +32,9 @@ public class BookingHistory {
     @Column(nullable = false, length = 20)
     private HistoryAction action;
 
+    @Column(name = "user_id")
+    private Long userId;
+
     @Column(name = "customer_name")
     private String customerName;
 
@@ -52,6 +55,12 @@ public class BookingHistory {
 
     public BookingHistory(String slotId, HistoryAction action, String customerName,
                            String vehicleNumber, Integer durationHours, Double fee) {
+        this(null, slotId, action, customerName, vehicleNumber, durationHours, fee);
+    }
+
+    public BookingHistory(Long userId, String slotId, HistoryAction action, String customerName,
+                           String vehicleNumber, Integer durationHours, Double fee) {
+        this.userId = userId;
         this.slotId = slotId;
         this.action = action;
         this.customerName = customerName;
@@ -130,5 +139,13 @@ public class BookingHistory {
 
     public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 }

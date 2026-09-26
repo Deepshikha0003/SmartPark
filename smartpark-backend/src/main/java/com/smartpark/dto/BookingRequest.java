@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotNull;
 
 public class BookingRequest {
 
-    @NotBlank(message = "Customer name cannot be empty.")
     private String customerName;
 
     @NotBlank(message = "Vehicle number cannot be empty.")

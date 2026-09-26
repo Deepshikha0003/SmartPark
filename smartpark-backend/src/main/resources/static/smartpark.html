@@ -3,1984 +3,1918 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SmartPark — Smart Parking Management</title>
+<title>SmartPark — Campus & City Smart Parking System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* ===================== TOKENS ===================== */
-:root{
-  --navy-950:#0A1122;
-  --navy-900:#0E1626;
-  --navy-800:#152036;
-  --navy-700:#1E2C4A;
-  --surface:#F5F6F9;
-  --card:#FFFFFF;
-  --line:#E3E6ED;
-  --text:#101828;
-  --text-muted:#667085;
-  --text-faint:#98A2B3;
+/* ===================== DESIGN TOKENS ===================== */
+:root {
+  --navy-950: #0A1122;
+  --navy-900: #0E1626;
+  --navy-800: #152036;
+  --navy-700: #1E2C4A;
+  --surface: #F5F6F9;
+  --card: #FFFFFF;
+  --card-subtle: #F9FAFB;
+  --line: #E3E6ED;
+  --text: #101828;
+  --text-muted: #667085;
+  --text-faint: #98A2B3;
 
-  --green:#15803D;
-  --green-strong:#16A34A;
-  --green-bg:#EAF7EE;
-  --green-line:#BFE6CB;
+  --green: #15803D;
+  --green-strong: #16A34A;
+  --green-bg: #EAF7EE;
+  --green-line: #BFE6CB;
 
-  --red:#B42318;
-  --red-strong:#DC2626;
-  --red-bg:#FDEDEC;
-  --red-line:#F3C6C2;
+  --red: #B42318;
+  --red-strong: #DC2626;
+  --red-bg: #FDEDEC;
+  --red-line: #F3C6C2;
 
-  --amber:#B45309;
-  --amber-strong:#D97706;
-  --amber-bg:#FEF6E9;
-  --amber-line:#F3DBA9;
+  --amber: #B45309;
+  --amber-strong: #D97706;
+  --amber-bg: #FEF6E9;
+  --amber-line: #F3DBA9;
 
-  --blue:#1D4ED8;
-  --blue-strong:#2563EB;
-  --blue-bg:#EEF3FF;
-  --blue-line:#C7D7FB;
+  --blue: #1D4ED8;
+  --blue-strong: #2563EB;
+  --blue-bg: #EEF3FF;
+  --blue-line: #C7D7FB;
 
-  --radius-sm:8px;
-  --radius-md:12px;
-  --radius-lg:16px;
-  --shadow-sm:0 1px 2px rgba(16,24,40,.06);
-  --shadow-md:0 4px 14px rgba(16,24,40,.08);
-  --shadow-lg:0 16px 40px rgba(16,24,40,.16);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
 
-  --font-head:'Space Grotesk', 'Segoe UI', sans-serif;
-  --font-body:'Inter', 'Segoe UI', sans-serif;
-  --font-mono:'Roboto Mono', monospace;
+  --shadow-sm: 0 1px 2px rgba(16,24,40,.06);
+  --shadow-md: 0 4px 14px rgba(16,24,40,.08);
+  --shadow-lg: 0 16px 40px rgba(16,24,40,.14);
 
+  --font-head: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'Roboto Mono', monospace;
   color-scheme: light;
 }
-:root:not([data-theme="light"]) {
-  @media (prefers-color-scheme: dark){
-    --surface:#0B1120;
-    --card:#111A2E;
-    --line:#233047;
-    --text:#EDF1F7;
-    --text-muted:#93A0B8;
-    --text-faint:#5E6B85;
-    --green-bg:#0F2A1C; --green-line:#1E4A30; --green-strong:#3BC066;
-    --red-bg:#301616; --red-line:#5A2424; --red-strong:#F0554C;
-    --amber-bg:#2E2110; --amber-line:#54401C; --amber-strong:#E5A03C;
-    --blue-bg:#141F3A; --blue-line:#28407A; --blue-strong:#5A87F5;
-    --shadow-sm:0 1px 2px rgba(0,0,0,.4);
-    --shadow-md:0 4px 14px rgba(0,0,0,.45);
-    --shadow-lg:0 16px 40px rgba(0,0,0,.55);
-  }
-}
-:root[data-theme="dark"]{
-  --surface:#0B1120;
-  --card:#111A2E;
-  --line:#233047;
-  --text:#EDF1F7;
-  --text-muted:#93A0B8;
-  --text-faint:#5E6B85;
-  --green-bg:#0F2A1C; --green-line:#1E4A30; --green-strong:#3BC066;
-  --red-bg:#301616; --red-line:#5A2424; --red-strong:#F0554C;
-  --amber-bg:#2E2110; --amber-line:#54401C; --amber-strong:#E5A03C;
-  --blue-bg:#141F3A; --blue-line:#28407A; --blue-strong:#5A87F5;
-  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
-  --shadow-md:0 4px 14px rgba(0,0,0,.45);
-  --shadow-lg:0 16px 40px rgba(0,0,0,.55);
+
+:root[data-theme="dark"] {
+  --surface: #0B1120;
+  --card: #111A2E;
+  --card-subtle: #15223D;
+  --line: #233047;
+  --text: #EDF1F7;
+  --text-muted: #93A0B8;
+  --text-faint: #5E6B85;
+  --green-bg: #0F2A1C; --green-line: #1E4A30; --green-strong: #3BC066;
+  --red-bg: #301616; --red-line: #5A2424; --red-strong: #F0554C;
+  --amber-bg: #2E2110; --amber-line: #54401C; --amber-strong: #E5A03C;
+  --blue-bg: #141F3A; --blue-line: #28407A; --blue-strong: #5A87F5;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-md: 0 4px 14px rgba(0,0,0,.45);
+  --shadow-lg: 0 16px 40px rgba(0,0,0,.55);
+  color-scheme: dark;
 }
 
-*{box-sizing:border-box;}
-html,body{height:100%;}
-html{scroll-padding-top:env(safe-area-inset-top,0px);}
-body{
-  margin:0;
-  font-family:var(--font-body);
-  background:var(--surface);
-  color:var(--text);
-  -webkit-font-smoothing:antialiased;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-  overflow-x:hidden;
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-body);
+  background: var(--surface);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
-h1,h2,h3,h4{font-family:var(--font-head); margin:0; letter-spacing:-0.01em;}
-p{margin:0;}
-button{font-family:inherit;}
-::selection{background:var(--blue-line);}
-.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
-:focus-visible{outline:2px solid var(--blue-strong); outline-offset:2px; border-radius:4px;}
+h1,h2,h3,h4 { font-family: var(--font-head); margin: 0; letter-spacing: -0.015em; }
+p { margin: 0; }
+button, input, select { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--blue-strong); outline-offset: 2px; }
 
-/* ===================== LAYOUT ===================== */
-.app{display:flex; min-height:100vh; min-height:100dvh;}
+/* ===================== VIEW ROUTING ===================== */
+.view-container { display: none; min-height: 100vh; flex-direction: column; }
+.view-container.active { display: flex; }
 
-.sidebar{
-  width:248px; flex-shrink:0;
-  background:var(--navy-950);
-  color:#C7D0E4;
-  display:flex; flex-direction:column;
-  position:fixed; top:0; left:0; bottom:0;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-  z-index:60;
-  transition:transform .28s cubic-bezier(.4,0,.2,1);
+/* ===================== COMMON UTILS ===================== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 18px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+  cursor: pointer; border: 1px solid transparent; transition: all .16s ease; text-decoration: none;
 }
-.brand{
-  display:flex; align-items:center; gap:11px;
-  padding:22px 20px 18px 22px;
-  border-bottom:1px solid rgba(255,255,255,.08);
-}
-.brand-mark{
-  width:34px; height:34px; border-radius:9px;
-  background:linear-gradient(155deg, #2E63EB, #1B3F9E);
-  display:flex; align-items:center; justify-content:center;
-  flex-shrink:0;
-}
-.brand-mark svg{width:19px; height:19px;}
-.brand-text h1{font-size:17px; color:#fff; font-weight:700;}
-.brand-text span{font-size:11px; color:#8390AD; display:block; margin-top:1px;}
+.btn-primary { background: var(--blue-strong); color: #fff; border-color: var(--blue-strong); }
+.btn-primary:hover { background: #1D4ED8; }
+.btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+.btn-secondary { background: var(--card); color: var(--text); border-color: var(--line); }
+.btn-secondary:hover { background: var(--surface); }
+.btn-danger { background: var(--red-strong); color: #fff; }
+.btn-danger:hover { background: #B91C1C; }
+.btn-danger-outline { background: transparent; color: var(--red-strong); border-color: var(--red-line); }
+.btn-danger-outline:hover { background: var(--red-bg); }
+.btn-sm { padding: 6px 12px; font-size: 12.5px; }
 
-.nav{flex:1; padding:14px 12px; overflow-y:auto;}
-.nav-group-label{
-  font-size:10.5px; font-weight:600; color:#5B6785;
-  text-transform:uppercase; letter-spacing:.06em;
-  padding:14px 10px 6px;
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+  border-radius: var(--radius-full); font-size: 12px; font-weight: 600; font-family: var(--font-mono);
 }
-.nav-item{
-  display:flex; align-items:center; gap:11px;
-  width:100%; padding:9px 10px; margin:1px 0;
-  background:none; border:none; color:#B4BFD9;
-  border-radius:8px; font-size:14px; font-weight:500;
-  cursor:pointer; text-align:left;
-  transition:background .15s, color .15s;
-}
-.nav-item svg{width:17px; height:17px; flex-shrink:0; opacity:.85;}
-.nav-item:hover{background:rgba(255,255,255,.06); color:#fff;}
-.nav-item.active{background:#1B3358; color:#fff;}
-.nav-item.active svg{opacity:1;}
-.nav-item .badge-dot{
-  margin-left:auto; width:7px; height:7px; border-radius:50%;
-  background:var(--red-strong); display:none;
-}
-.nav-item.has-alert .badge-dot{display:block;}
+.badge-available { background: var(--green-bg); color: var(--green-strong); border: 1px solid var(--green-line); }
+.badge-booked { background: var(--amber-bg); color: var(--amber-strong); border: 1px solid var(--amber-line); }
+.badge-maintenance { background: var(--red-bg); color: var(--red-strong); border: 1px solid var(--red-line); }
 
-.sidebar-foot{
-  padding:14px 16px; border-top:1px solid rgba(255,255,255,.08);
-  font-size:11.5px; color:#5B6785; line-height:1.5;
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: 22px; box-shadow: var(--shadow-sm);
 }
 
-.sidebar-backdrop{
-  display:none; position:fixed; inset:0; background:rgba(9,13,24,.55);
-  z-index:55; opacity:0; transition:opacity .2s;
+/* ===================== NOTIFICATION TOASTS ===================== */
+.toast-container {
+  position: fixed; bottom: 20px; right: 20px; z-index: 1000;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none;
 }
-.sidebar-backdrop.show{display:block; opacity:1;}
+.toast {
+  pointer-events: auto; background: var(--navy-950); color: #fff;
+  padding: 12px 18px; border-radius: var(--radius-sm); font-size: 13.5px;
+  box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px;
+  animation: slideIn .2s ease; border-left: 4px solid var(--blue-strong);
+}
+.toast.toast-error { border-left-color: var(--red-strong); }
+.toast.toast-success { border-left-color: var(--green-strong); }
+@keyframes slideIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-.main{flex:1; margin-left:248px; min-width:0; display:flex; flex-direction:column;}
+/* ===================== NETWORK BANNER ===================== */
+.network-banner {
+  display: none; background: #FEF2F2; border-bottom: 1px solid #FCA5A5; color: #991B1B;
+  padding: 10px 16px; font-size: 13.5px; text-align: center; z-index: 1100;
+}
+.network-banner.visible { display: flex; align-items: center; justify-content: center; gap: 12px; }
 
-.topbar{
-  position:sticky; top:0; padding-top:env(safe-area-inset-top,0px);
-  background:color-mix(in srgb, var(--card) 92%, transparent);
-  backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--line);
-  z-index:40;
+/* ======================================================== */
+/* 1. PUBLIC LANDING PAGE                                  */
+/* ======================================================== */
+.landing-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 48px; background: var(--card); border-bottom: 1px solid var(--line);
 }
-.topbar-inner{
-  display:flex; align-items:center; gap:14px;
-  padding:14px 26px;
+.brand-box { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.brand-logo-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, #2563EB, #1D4ED8);
+  display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700;
 }
-.hamburger{
-  display:none; background:none; border:1px solid var(--line);
-  width:36px; height:36px; border-radius:8px; align-items:center; justify-content:center;
-  cursor:pointer; color:var(--text); flex-shrink:0;
-}
-.topbar-titles{flex:1; min-width:0;}
-.topbar-eyebrow{font-size:12.5px; color:var(--text-muted); margin-bottom:1px;}
-.topbar-title{font-size:19px; font-weight:700;}
-.topbar-actions{display:flex; align-items:center; gap:10px; flex-shrink:0;}
-.icon-btn{
-  width:36px; height:36px; border-radius:9px; border:1px solid var(--line);
-  background:var(--card); display:flex; align-items:center; justify-content:center;
-  cursor:pointer; color:var(--text-muted); position:relative;
-}
-.icon-btn:hover{color:var(--text); border-color:var(--text-faint);}
-.icon-btn svg{width:17px; height:17px;}
-.icon-btn .dot{
-  position:absolute; top:6px; right:6px; width:7px; height:7px; border-radius:50%;
-  background:var(--red-strong); border:1.5px solid var(--card);
-}
-.profile-chip{
-  display:flex; align-items:center; gap:9px; padding:5px 12px 5px 5px;
-  border:1px solid var(--line); border-radius:99px; background:var(--card);
-}
-.profile-avatar{
-  width:26px; height:26px; border-radius:50%; background:var(--navy-800);
-  color:#fff; display:flex; align-items:center; justify-content:center;
-  font-size:11px; font-weight:700; font-family:var(--font-head);
-}
-.profile-chip span{font-size:13px; font-weight:600;}
+.brand-name { font-size: 20px; font-weight: 700; }
+.brand-tag { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
 
-.content{padding:24px 26px 60px; max-width:1240px; width:100%; margin:0 auto;}
-.view{display:none; animation:viewIn .25s ease;}
-.view.active{display:block;}
-@keyframes viewIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+.landing-links { display: flex; align-items: center; gap: 24px; }
+.landing-links a { text-decoration: none; color: var(--text-muted); font-size: 14px; font-weight: 500; }
+.landing-links a:hover { color: var(--blue-strong); }
 
-.section-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:34px 0 14px;}
-.section-head:first-child{margin-top:0;}
-.section-head h2{font-size:16px; font-weight:700;}
-.section-head .hint{font-size:12.5px; color:var(--text-muted);}
+.hero {
+  padding: 72px 24px 64px; text-align: center; max-width: 860px; margin: 0 auto;
+}
+.hero-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
+  background: var(--blue-bg); color: var(--blue-strong); border: 1px solid var(--blue-line);
+  border-radius: var(--radius-full); font-size: 12.5px; font-weight: 600; margin-bottom: 24px;
+}
+.hero h1 { font-size: 46px; line-height: 1.15; margin-bottom: 18px; }
+.hero h1 span { color: var(--blue-strong); }
+.hero p { font-size: 18px; color: var(--text-muted); line-height: 1.6; max-width: 680px; margin: 0 auto 32px; }
+.hero-cta { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
 
-/* ===================== STAT CARDS ===================== */
-.stat-grid{
-  display:grid; grid-template-columns:repeat(6, 1fr); gap:12px;
+.live-bar {
+  max-width: 900px; margin: 0 auto 60px; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius-md); padding: 18px 28px; display: flex; align-items: center;
+  justify-content: space-between; box-shadow: var(--shadow-sm); flex-wrap: wrap; gap: 16px;
 }
-.stat-card{
-  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-md);
-  padding:16px 16px 15px; box-shadow:var(--shadow-sm);
-}
-.stat-card .stat-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
-.stat-card .stat-label{font-size:12px; color:var(--text-muted); font-weight:600;}
-.stat-icon{width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center;}
-.stat-icon svg{width:14px; height:14px;}
-.stat-icon.i-total{background:var(--blue-bg); color:var(--blue-strong);}
-.stat-icon.i-avail{background:var(--green-bg); color:var(--green-strong);}
-.stat-icon.i-occ{background:var(--red-bg); color:var(--red-strong);}
-.stat-icon.i-maint{background:var(--amber-bg); color:var(--amber-strong);}
-.stat-icon.i-rate{background:var(--blue-bg); color:var(--blue-strong);}
-.stat-icon.i-rev{background:var(--navy-800); color:#fff;}
-.stat-value{font-family:var(--font-head); font-size:26px; font-weight:700; line-height:1; transition:opacity .15s;}
-.stat-sub{font-size:11.5px; color:var(--text-faint); margin-top:5px;}
+.live-bar-stat { display: flex; align-items: center; gap: 12px; }
+.live-indicator { width: 10px; height: 10px; border-radius: 50%; background: var(--green-strong); animation: pulse 1.8s infinite; }
+@keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.9); } 100% { opacity: 1; transform: scale(1); } }
 
-/* ===================== SLOT MAP ===================== */
-.legend{
-  display:flex; flex-wrap:wrap; gap:16px; align-items:center;
-  padding:11px 16px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius-md);
-  margin-bottom:16px; font-size:12.5px; color:var(--text-muted);
-}
-.legend-item{display:flex; align-items:center; gap:7px;}
-.legend-swatch{width:10px; height:10px; border-radius:3px;}
-.legend .sep{width:1px; height:14px; background:var(--line);}
+.landing-section { padding: 64px 24px; max-width: 1080px; margin: 0 auto; }
+.section-head { text-align: center; margin-bottom: 44px; }
+.section-head h2 { font-size: 30px; margin-bottom: 10px; }
+.section-head p { color: var(--text-muted); font-size: 16px; }
 
-.lot{
-  background:var(--navy-950);
-  border-radius:var(--radius-lg);
-  padding:20px;
-  position:relative;
-  overflow:hidden;
+.steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.step-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: 30px; position: relative;
 }
-.lot::before{
-  content:"";
-  position:absolute; inset:0;
-  background-image:repeating-linear-gradient(90deg, transparent 0 46px, rgba(255,255,255,.05) 46px 48px);
-  pointer-events:none;
+.step-num {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--blue-bg); color: var(--blue-strong);
+  font-family: var(--font-head); font-weight: 700; font-size: 16px; display: flex; align-items: center;
+  justify-content: center; margin-bottom: 16px;
 }
-.slot-grid{
-  display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;
-  position:relative; z-index:1;
-}
-.slot-card{
-  background:var(--card); border-radius:var(--radius-md);
-  padding:0; overflow:hidden; cursor:default;
-  box-shadow:var(--shadow-md);
-  border-top:4px solid var(--line);
-  transition:transform .16s ease, box-shadow .16s ease;
-  display:flex; flex-direction:column;
-}
-.slot-card.st-available{border-top-color:var(--green-strong);}
-.slot-card.st-booked{border-top-color:var(--red-strong);}
-.slot-card.st-maintenance{border-top-color:var(--amber-strong);}
-.slot-card:hover{transform:translateY(-2px); box-shadow:var(--shadow-lg);}
-.slot-card.selected{outline:2px solid var(--blue-strong); outline-offset:2px;}
+.step-card h3 { font-size: 18px; margin-bottom: 8px; }
+.step-card p { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
 
-.slot-head{
-  display:flex; align-items:center; justify-content:space-between;
-  padding:12px 14px 0;
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.feat-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: 24px;
 }
-.slot-id{font-family:var(--font-mono); font-weight:600; font-size:15px; letter-spacing:.02em;}
-.slot-status-pill{
-  display:inline-flex; align-items:center; gap:5px;
-  font-size:10.5px; font-weight:700; letter-spacing:.02em;
-  padding:3px 8px; border-radius:99px;
+.feat-icon {
+  width: 42px; height: 42px; border-radius: 10px; background: var(--surface);
+  display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 14px;
 }
-.slot-status-pill svg{width:10px; height:10px;}
-.st-available .slot-status-pill{background:var(--green-bg); color:var(--green);}
-.st-booked .slot-status-pill{background:var(--red-bg); color:var(--red);}
-.st-maintenance .slot-status-pill{background:var(--amber-bg); color:var(--amber);}
+.feat-card h4 { font-size: 16px; margin-bottom: 6px; }
+.feat-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
 
-.slot-body{padding:10px 14px 14px; flex:1; display:flex; flex-direction:column; gap:4px;}
-.slot-icon-row{
-  display:flex; align-items:center; justify-content:center;
-  height:44px; margin:2px 0 6px;
+.landing-footer {
+  margin-top: auto; background: var(--navy-950); color: #8F9BB3; padding: 40px 48px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px;
+  border-top: 1px solid rgba(255,255,255,.08); font-size: 13.5px;
 }
-.slot-icon-row svg{width:30px; height:30px;}
-.st-available .slot-icon-row svg{color:var(--green-line);}
-.st-booked .slot-icon-row svg{color:var(--red-strong);}
-.st-maintenance .slot-icon-row svg{color:var(--amber-line);}
+.admin-subtle-link { color: #5B6B8A; text-decoration: none; font-size: 12.5px; transition: color .2s; }
+.admin-subtle-link:hover { color: #A0B2D6; }
 
-.slot-detail-row{display:flex; justify-content:space-between; font-size:12px; gap:8px;}
-.slot-detail-row .k{color:var(--text-faint);}
-.slot-detail-row .v{font-weight:600; text-align:right;}
-.slot-empty-note{font-size:12px; color:var(--text-faint); text-align:center; padding:4px 0;}
+/* ======================================================== */
+/* 2. AUTHENTICATION PAGES (LOGIN / REGISTER / ADMIN LOGIN) */
+/* ======================================================== */
+.auth-wrapper {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 32px 16px; background: var(--surface);
+}
+.auth-box {
+  width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 36px 32px; box-shadow: var(--shadow-md);
+}
+.auth-head { text-align: center; margin-bottom: 28px; }
+.auth-head h2 { font-size: 24px; margin-bottom: 6px; }
+.auth-head p { font-size: 14px; color: var(--text-muted); }
+.auth-form { display: flex; flex-direction: column; gap: 18px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.form-group label { font-size: 13px; font-weight: 600; color: var(--text); }
+.form-group input, .form-group select {
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--card); color: var(--text); font-size: 14px; transition: border .16s ease;
+}
+.form-group input:focus { border-color: var(--blue-strong); outline: none; }
+.auth-hint { font-size: 12.5px; color: var(--text-muted); text-align: center; margin-top: 20px; }
+.auth-hint a { color: var(--blue-strong); text-decoration: none; font-weight: 600; }
+.auth-back { display: block; text-align: center; margin-top: 14px; font-size: 13px; color: var(--text-faint); text-decoration: none; }
+.auth-back:hover { color: var(--text-muted); }
 
-.slot-foot{padding:0 14px 14px;}
-.btn{
-  display:inline-flex; align-items:center; justify-content:center; gap:7px;
-  font-size:13px; font-weight:600; padding:9px 14px; border-radius:8px;
-  border:1px solid transparent; cursor:pointer; transition:filter .12s, transform .05s;
-  font-family:inherit;
+/* ======================================================== */
+/* 3. APP PORTAL LAYOUT (CUSTOMER & ADMIN)                 */
+/* ======================================================== */
+.portal-layout { display: flex; min-height: 100vh; }
+.portal-sidebar {
+  width: 250px; background: var(--navy-950); color: #C5CEE0; flex-shrink: 0;
+  display: flex; flex-direction: column; border-right: 1px solid rgba(255,255,255,.08);
 }
-.btn:active{transform:scale(.98);}
-.btn-block{width:100%;}
-.btn-primary{background:var(--navy-900); color:#fff;}
-.btn-primary:hover{filter:brightness(1.2);}
-.btn-primary:disabled{background:var(--line); color:var(--text-faint); cursor:not-allowed;}
-.btn-danger{background:var(--red-bg); color:var(--red);}
-.btn-danger:hover{filter:brightness(.96);}
-.btn-ghost{background:var(--card); color:var(--text); border-color:var(--line);}
-.btn-ghost:hover{border-color:var(--text-faint);}
-.btn-sm{padding:6px 11px; font-size:12.5px;}
-.btn svg{width:14px; height:14px;}
+.portal-brand {
+  padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.08);
+  display: flex; align-items: center; gap: 10px;
+}
+.portal-badge {
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: var(--radius-full);
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.portal-badge-customer { background: rgba(37,99,235,.2); color: #60A5FA; border: 1px solid rgba(37,99,235,.4); }
+.portal-badge-admin { background: rgba(220,38,38,.2); color: #F87171; border: 1px solid rgba(220,38,38,.4); }
 
-/* ===================== FORMS / MODAL ===================== */
-.modal-backdrop{
-  position:fixed; inset:0; background:rgba(10,14,24,.55);
-  display:flex; align-items:flex-end; justify-content:center;
-  z-index:100; opacity:0; transition:opacity .2s;
-  padding:env(safe-area-inset-top,0px) 14px calc(14px + env(safe-area-inset-bottom,0px));
+.portal-nav { padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.nav-link {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm);
+  color: #9AA7C2; text-decoration: none; font-size: 14px; font-weight: 500; cursor: pointer;
+  background: none; border: none; text-align: left; width: 100%; transition: all .16s ease;
 }
-@media(min-width:640px){ .modal-backdrop{align-items:center;} }
-.modal-backdrop.show{opacity:1;}
-.modal{
-  background:var(--card); border-radius:18px 18px 0 0; width:100%; max-width:440px;
-  max-height:88vh; overflow-y:auto; box-shadow:var(--shadow-lg);
-  transform:translateY(24px); transition:transform .22s cubic-bezier(.2,.9,.3,1);
-}
-@media(min-width:640px){ .modal{border-radius:var(--radius-lg); transform:translateY(10px) scale(.98);} }
-.modal-backdrop.show .modal{transform:none;}
-.modal-head{
-  display:flex; align-items:center; justify-content:space-between;
-  padding:18px 20px 12px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--card);
-}
-.modal-head h3{font-size:16px;}
-.modal-close{
-  width:30px; height:30px; border-radius:8px; border:none; background:var(--surface);
-  color:var(--text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center;
-}
-.modal-body{padding:18px 20px 20px;}
-
-.field{margin-bottom:15px;}
-.field label{display:block; font-size:12.5px; font-weight:600; color:var(--text-muted); margin-bottom:6px;}
-.field input, .field select{
-  width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px;
-  font-size:14px; font-family:inherit; background:var(--surface); color:var(--text);
-}
-.field input:focus, .field select:focus{border-color:var(--blue-strong); background:var(--card);}
-.field-error{font-size:11.5px; color:var(--red-strong); margin-top:5px; display:none;}
-.field.invalid input, .field.invalid select{border-color:var(--red-strong);}
-.field.invalid .field-error{display:block;}
-.field-static{
-  background:var(--surface); border-radius:8px; padding:9px 12px; font-size:14px; font-weight:600;
+.nav-link:hover { color: #fff; background: rgba(255,255,255,.06); }
+.nav-link.active { color: #fff; background: var(--blue-strong); font-weight: 600; }
+.portal-sidebar-footer {
+  padding: 16px 14px; border-top: 1px solid rgba(255,255,255,.08);
+  display: flex; align-items: center; justify-content: space-between; font-size: 13px;
 }
 
-.summary-box{
-  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md);
-  padding:14px 16px; margin:16px 0;
+.portal-main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+.portal-header {
+  height: 64px; background: var(--card); border-bottom: 1px solid var(--line);
+  padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
 }
-.summary-row{display:flex; justify-content:space-between; font-size:13px; padding:5px 0;}
-.summary-row .k{color:var(--text-muted);}
-.summary-row .v{font-weight:600;}
-.summary-row.total{border-top:1px dashed var(--line); margin-top:6px; padding-top:10px;}
-.summary-row.total .v{font-size:17px; font-family:var(--font-head); color:var(--navy-900);}
-:root[data-theme="dark"] .summary-row.total .v{color:#fff;}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .summary-row.total .v{color:#fff;}}
+.portal-content { padding: 32px; max-width: 1200px; width: 100%; margin: 0 auto; }
 
-/* ===================== BOOKING CARDS (My Booking) ===================== */
-.booking-list{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:14px;}
-.booking-card{
-  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-md);
-  padding:16px; box-shadow:var(--shadow-sm);
-}
-.booking-card-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
-.booking-slot-badge{
-  font-family:var(--font-mono); font-weight:700; font-size:15px;
-  background:var(--navy-900); color:#fff; padding:4px 10px; border-radius:7px;
-}
-.status-chip{
-  font-size:10.5px; font-weight:700; letter-spacing:.03em; padding:3px 9px; border-radius:99px;
-}
-.status-chip.active{background:var(--green-bg); color:var(--green);}
-.status-chip.cancelled{background:var(--red-bg); color:var(--red);}
-.booking-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; margin-bottom:14px;}
-.booking-field .k{font-size:11px; color:var(--text-faint); margin-bottom:2px;}
-.booking-field .v{font-size:13.5px; font-weight:600;}
-.booking-actions{display:flex; gap:8px;}
+/* Sub-view containers inside Customer / Admin portals */
+.subview { display: none; }
+.subview.active { display: block; animation: fadeIn .2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-.empty-state{
-  text-align:center; padding:50px 20px; background:var(--card); border:1px dashed var(--line);
-  border-radius:var(--radius-lg);
+/* ===================== KPI STATS CARDS ===================== */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 28px; }
+.kpi-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 6px;
 }
-.empty-state svg{width:40px; height:40px; color:var(--text-faint); margin-bottom:14px;}
-.empty-state h3{font-size:15px; margin-bottom:6px;}
-.empty-state p{font-size:13px; color:var(--text-muted); max-width:320px; margin:0 auto 16px;}
+.kpi-label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.kpi-value { font-size: 28px; font-weight: 700; font-family: var(--font-head); }
+.kpi-sub { font-size: 12px; color: var(--text-faint); }
 
-/* ===================== AI ASSISTANT ===================== */
-.ai-grid{display:grid; grid-template-columns:280px 1fr; gap:18px;}
-@media(max-width:860px){ .ai-grid{grid-template-columns:1fr;} }
-.ai-card{
-  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-lg);
-  padding:22px; box-shadow:var(--shadow-sm);
+/* ===================== PARKING SLOTS GRID ===================== */
+.slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin-top: 20px; }
+.slot-card {
+  background: var(--card); border: 2px solid var(--line); border-radius: var(--radius-md);
+  padding: 22px; display: flex; flex-direction: column; gap: 14px; position: relative;
+  transition: transform .16s ease, border-color .16s ease;
 }
-.gauge-wrap{display:flex; flex-direction:column; align-items:center; text-align:center;}
-.gauge{position:relative; width:170px; height:170px;}
-.gauge svg{transform:rotate(-90deg);}
-.gauge-track{fill:none; stroke:var(--line); stroke-width:12;}
-.gauge-fill{fill:none; stroke:var(--blue-strong); stroke-width:12; stroke-linecap:round; transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1), stroke .3s;}
-.gauge-center{
-  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
-}
-.gauge-center .num{font-family:var(--font-head); font-size:30px; font-weight:700;}
-.gauge-center .lbl{font-size:11px; color:var(--text-muted); margin-top:2px;}
-.traffic-badge{
-  margin-top:16px; display:inline-flex; align-items:center; gap:7px;
-  padding:6px 14px; border-radius:99px; font-size:12.5px; font-weight:700;
-}
-.traffic-badge svg{width:13px; height:13px;}
-.traffic-low{background:var(--green-bg); color:var(--green);}
-.traffic-mod{background:var(--amber-bg); color:var(--amber);}
-.traffic-peak{background:var(--red-bg); color:var(--red);}
-.ai-msg{font-size:13px; color:var(--text-muted); margin-top:10px; line-height:1.5;}
+.slot-card.status-AVAILABLE { border-color: var(--green-line); }
+.slot-card.status-BOOKED { border-color: var(--amber-line); }
+.slot-card.status-MAINTENANCE { border-color: var(--red-line); opacity: .85; }
 
-.ai-rec-head{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
-.ai-rec-icon{
-  width:38px; height:38px; border-radius:10px; background:var(--blue-bg); color:var(--blue-strong);
-  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+.slot-card-head { display: flex; align-items: center; justify-content: space-between; }
+.slot-id-badge { font-size: 22px; font-weight: 700; font-family: var(--font-head); }
+.slot-info-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); }
+.slot-info-val { font-weight: 600; color: var(--text); }
+
+/* ===================== TABLES ===================== */
+.table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+th { background: var(--card-subtle); padding: 12px 18px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--line); }
+td { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+
+/* ===================== MODALS ===================== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  backdrop-filter: blur(3px); z-index: 900; align-items: center; justify-content: center; padding: 16px;
 }
-.ai-rec-icon svg{width:19px; height:19px;}
-.ai-rec-title{font-size:14px; font-weight:700;}
-.ai-rec-sub{font-size:12px; color:var(--text-muted);}
-.ai-rec-slot{
-  display:flex; align-items:center; justify-content:space-between; gap:14px;
-  background:var(--blue-bg); border:1px solid var(--blue-line); border-radius:var(--radius-md);
-  padding:16px 18px; margin-bottom:14px;
+.modal-overlay.active { display: flex; }
+.modal-dialog {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  padding: 30px; width: 100%; max-width: 480px; box-shadow: var(--shadow-lg); animation: popIn .2s ease;
 }
-.ai-rec-slot .big{font-family:var(--font-head); font-size:28px; font-weight:700; color:var(--blue);}
-.ai-rec-slot .reason{font-size:12.5px; color:var(--text-muted); max-width:280px;}
-.ai-note-strip{
-  display:flex; align-items:center; gap:10px; padding:11px 14px;
-  background:var(--surface); border-radius:9px; font-size:12.5px; color:var(--text-muted);
-}
-.ai-note-strip svg{width:15px; height:15px; flex-shrink:0; color:var(--text-faint);}
-.ai-none{
-  padding:24px; text-align:center; background:var(--surface); border-radius:var(--radius-md);
-  color:var(--text-muted); font-size:13px;
+@keyframes popIn { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+
+/* Empty state */
+.empty-box {
+  padding: 48px 24px; text-align: center; color: var(--text-muted);
+  border: 1px dashed var(--line); border-radius: var(--radius-md); background: var(--card);
 }
 
-/* ===================== HISTORY TABLE ===================== */
-.toolbar{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;}
-.toolbar input, .toolbar select{
-  padding:9px 12px; border:1px solid var(--line); border-radius:8px; font-size:13px;
-  background:var(--card); color:var(--text); font-family:inherit;
+/* Theme switch */
+.theme-btn {
+  background: none; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 6px 10px; cursor: pointer; color: var(--text); font-size: 14px;
 }
-.toolbar input{flex:1; min-width:180px;}
-.table-wrap{
-  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-md);
-  overflow-x:auto; box-shadow:var(--shadow-sm);
-}
-table{width:100%; border-collapse:collapse; font-size:13px; min-width:680px;}
-thead th{
-  text-align:left; padding:11px 16px; font-size:11px; text-transform:uppercase; letter-spacing:.04em;
-  color:var(--text-faint); font-weight:700; border-bottom:1px solid var(--line); white-space:nowrap;
-}
-tbody td{padding:12px 16px; border-bottom:1px solid var(--line); white-space:nowrap;}
-tbody tr:last-child td{border-bottom:none;}
-tbody tr:hover{background:var(--surface);}
-.action-badge{font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:99px;}
-.action-badge.booked{background:var(--green-bg); color:var(--green);}
-.action-badge.cancelled{background:var(--red-bg); color:var(--red);}
-.action-badge.blocked{background:var(--amber-bg); color:var(--amber);}
-.action-badge.unblocked{background:var(--blue-bg); color:var(--blue);}
 
-/* ===================== ADMIN ===================== */
-.login-shell{
-  max-width:380px; margin:40px auto; background:var(--card); border:1px solid var(--line);
-  border-radius:var(--radius-lg); padding:30px; box-shadow:var(--shadow-md); text-align:center;
-}
-.login-shell .lock-icon{
-  width:48px; height:48px; border-radius:12px; background:var(--navy-900); color:#fff;
-  display:flex; align-items:center; justify-content:center; margin:0 auto 16px;
-}
-.login-shell .lock-icon svg{width:22px; height:22px;}
-.login-shell h2{font-size:18px; margin-bottom:4px;}
-.login-shell p{font-size:13px; color:var(--text-muted); margin-bottom:22px;}
-.login-form{text-align:left;}
-.demo-hint{font-size:11.5px; color:var(--text-faint); margin-top:14px;}
-
-.admin-topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
-.admin-pill{
-  display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700;
-  color:var(--green); background:var(--green-bg); padding:4px 10px; border-radius:99px;
-}
-.admin-pill svg{width:11px; height:11px;}
-
-.rev-hero{
-  background:var(--navy-950); color:#fff; border-radius:var(--radius-lg); padding:26px;
-  display:flex; flex-wrap:wrap; gap:26px; align-items:center; justify-content:space-between;
-  margin-bottom:16px;
-}
-.rev-hero .lbl{font-size:12.5px; color:#8B96B5; margin-bottom:6px;}
-.rev-hero .amt{font-family:var(--font-head); font-size:38px; font-weight:700;}
-.rev-mini{display:flex; gap:26px; flex-wrap:wrap;}
-.rev-mini div .n{font-family:var(--font-head); font-size:19px; font-weight:700;}
-.rev-mini div .l{font-size:11px; color:#8B96B5;}
-
-.maint-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px;}
-.maint-slot{
-  background:var(--card); border:1px solid var(--line); border-radius:9px; padding:12px;
-  display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center;
-}
-.maint-slot .id{font-family:var(--font-mono); font-weight:700; font-size:14px;}
-
-/* ===================== TOASTS ===================== */
-.toast-root{
-  position:fixed; bottom:calc(18px + env(safe-area-inset-bottom,0px)); right:18px; z-index:200;
-  display:flex; flex-direction:column; gap:9px; max-width:340px;
-}
-.toast{
-  background:var(--navy-950); color:#fff; padding:12px 14px; border-radius:10px;
-  display:flex; align-items:flex-start; gap:10px; box-shadow:var(--shadow-lg);
-  animation:toastIn .22s cubic-bezier(.2,.9,.3,1);
-  font-size:13px;
-}
-.toast.leaving{animation:toastOut .18s ease forwards;}
-@keyframes toastIn{from{opacity:0; transform:translateY(10px) scale(.97);} to{opacity:1; transform:none;}}
-@keyframes toastOut{to{opacity:0; transform:translateX(8px);}}
-.toast-icon{width:18px; height:18px; flex-shrink:0; margin-top:1px;}
-.toast.success .toast-icon{color:#4ADE80;}
-.toast.error .toast-icon{color:#F87171;}
-.toast.warning .toast-icon{color:#FBBF24;}
-.toast.info .toast-icon{color:#60A5FA;}
-.toast .msg b{display:block; margin-bottom:1px;}
-.toast .msg span{color:#AEB8D1; font-size:12px;}
-
-/* ===================== SETTINGS ===================== */
-.settings-card{
-  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-md);
-  padding:18px 20px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:14px;
-}
-.settings-card h4{font-size:13.5px; margin-bottom:2px;}
-.settings-card p{font-size:12px; color:var(--text-muted);}
-.switch{position:relative; width:42px; height:24px; flex-shrink:0;}
-.switch input{opacity:0; width:0; height:0;}
-.switch .track{position:absolute; inset:0; background:var(--line); border-radius:99px; cursor:pointer; transition:background .2s;}
-.switch .track::before{content:""; position:absolute; width:18px; height:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:transform .2s; box-shadow:var(--shadow-sm);}
-.switch input:checked + .track{background:var(--blue-strong);}
-.switch input:checked + .track::before{transform:translateX(18px);}
-
-/* ===================== RESPONSIVE ===================== */
-@media(max-width:1080px){
-  .stat-grid{grid-template-columns:repeat(3,1fr);}
-  .slot-grid{grid-template-columns:repeat(3,1fr);}
-}
-@media(max-width:860px){
-  .sidebar{transform:translateX(-100%);}
-  .sidebar.open{transform:translateX(0);}
-  .main{margin-left:0;}
-  .hamburger{display:flex;}
-  .topbar-title{font-size:17px;}
-}
-@media(max-width:640px){
-  .content{padding:16px 14px 50px;}
-  .stat-grid{grid-template-columns:repeat(2,1fr);}
-  .slot-grid{grid-template-columns:repeat(2,1fr);}
-  .booking-grid{grid-template-columns:1fr 1fr;}
-  .profile-chip span{display:none;}
-  .rev-hero .amt{font-size:30px;}
-  .table-wrap{border-radius:10px;}
-}
-@media(prefers-reduced-motion:reduce){
-  *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+@media (max-width: 768px) {
+  .landing-nav { padding: 16px 20px; }
+  .portal-layout { flex-direction: column; }
+  .portal-sidebar { width: 100%; }
+  .portal-content { padding: 20px 16px; }
+  .hero h1 { font-size: 32px; }
 }
 </style>
 </head>
 <body>
 
-<div class="app">
-  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-mark">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 3H14C17.3137 3 20 5.68629 20 9C20 12.3137 17.3137 15 14 15H10V21H6V3ZM10 7V11H14C15.1046 11 16 10.1046 16 9C16 7.89543 15.1046 7 14 7H10Z" fill="white"/></svg>
+<!-- Global Network Banner -->
+<div id="networkBanner" class="network-banner">
+  <span>⚠️ Cannot reach SmartPark backend at <code>/api</code>. Make sure the Spring Boot server is running.</span>
+  <button class="btn btn-secondary btn-sm" onclick="App.checkHealth()">Retry Connection</button>
+</div>
+
+<!-- Global Toasts -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- ======================================================== -->
+<!-- 1. PUBLIC LANDING VIEW (Entry: /)                        -->
+<!-- ======================================================== -->
+<div id="view-public" class="view-container">
+  <nav class="landing-nav">
+    <a href="/" class="brand-box" onclick="event.preventDefault(); Router.navigate('/');">
+      <div class="brand-logo-icon">P</div>
+      <div>
+        <div class="brand-name">SmartPark</div>
+        <div class="brand-tag">Campus Mobility</div>
       </div>
-      <div class="brand-text">
-        <h1>SmartPark</h1>
-        <span>Smart Parking Management</span>
+    </a>
+    <div class="landing-links">
+      <a href="#how" onclick="Router.scrollTo('how')">How It Works</a>
+      <a href="#features" onclick="Router.scrollTo('features')">Features</a>
+      <button class="theme-btn" onclick="App.toggleTheme()" title="Toggle Dark/Light">🌓</button>
+      <a href="/login" class="btn btn-secondary btn-sm" onclick="event.preventDefault(); Router.navigate('/login');">Customer Login</a>
+      <a href="/register" class="btn btn-primary btn-sm" onclick="event.preventDefault(); Router.navigate('/register');">Sign Up</a>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="hero-pill">⚡ Live Campus & City Parking Management</div>
+      <h1>Find & Reserve Parking <span>Without The Guesswork</span></h1>
+      <p>No more circling crowded campus lots. SmartPark provides guaranteed reservations, verified slot occupancy, and fair hourly pricing — backed by a robust single source of truth.</p>
+      <div class="hero-cta">
+        <a href="/register" class="btn btn-primary" onclick="event.preventDefault(); Router.navigate('/register');">Get Started Free</a>
+        <a href="/login" class="btn btn-secondary" onclick="event.preventDefault(); Router.navigate('/login');">Sign In to Dashboard</a>
+      </div>
+    </section>
+
+    <!-- Live Preview Bar -->
+    <div class="live-bar">
+      <div class="live-bar-stat">
+        <div class="live-indicator"></div>
+        <div>
+          <div style="font-size:13px; color:var(--text-muted);">Current Campus Availability</div>
+          <div style="font-size:16px; font-weight:700;"><span id="pubAvailCount">8</span> of 8 Slots Available Right Now</div>
+        </div>
+      </div>
+      <div style="font-size:14px; font-weight:600; color:var(--blue-strong);">
+        Fixed Rate: ₹30/hour • Instant Concurrency Lock
       </div>
     </div>
 
-    <nav class="nav" aria-label="Main navigation">
-      <div class="nav-group-label">Overview</div>
-      <button class="nav-item" data-view="dashboard">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M3 13H10V3H3V13ZM3 21H10V15H3V21ZM12 21H19V11H12V21ZM12 3V9H19V3H12Z" fill="currentColor"/></svg>
-        Dashboard
-      </button>
-      <button class="nav-item" data-view="slots">
-        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
-        Parking Slots
-      </button>
-      <button class="nav-item" data-view="book">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        Book Parking
-      </button>
-      <button class="nav-item" data-view="mybooking">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7C4 5.34315 5.34315 4 7 4H17C18.6569 4 20 5.34315 20 7V19L16.5 17L13 19L9.5 17L6 19V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 11H12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 7H12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        My Booking
-      </button>
-      <button class="nav-item" data-view="ai">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        Smart AI Assistant
-      </button>
-      <button class="nav-item" data-view="history">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M4 4V10H10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15C5.9 18.4 9.2 20.8 13 20.8C17.9 20.8 21.8 16.9 21.8 12C21.8 7.1 17.9 3.2 13 3.2C9.7 3.2 6.8 5 5.3 7.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13 7.5V12L16 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Booking History
-      </button>
-
-      <div class="nav-group-label">Management</div>
-      <button class="nav-item" data-view="admin" id="navAdmin">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L20 5.5V11C20 16 16.4 19.9 12 22C7.6 19.9 4 16 4 11V5.5L12 2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 12L11.3 13.8L14.8 10.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Admin
-        <span class="badge-dot"></span>
-      </button>
-      <button class="nav-item" data-view="settings">
-        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5C19.5 13 19.5 12.5 19.4 12L21 10.4L19.4 7.6L17.2 8.3C16.8 7.9 16.3 7.6 15.8 7.4L15.4 5.1H12.6L12.2 7.4C11.7 7.6 11.2 7.9 10.8 8.3L8.6 7.6L7 10.4L8.6 12C8.5 12.5 8.5 13 8.6 13.5L7 15.1L8.6 17.9L10.8 17.2C11.2 17.6 11.7 17.9 12.2 18.1L12.6 20.4H15.4L15.8 18.1C16.3 17.9 16.8 17.6 17.2 17.2L19.4 17.9L21 15.1L19.4 13.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-        Settings
-      </button>
-    </nav>
-
-    <div class="sidebar-foot">SmartPark v1.0 &middot; BCA Academic Project<br>8-slot facility &middot; ₹30/hr</div>
-  </aside>
-
-  <div class="main">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">
-          <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M3 6H21M3 12H21M3 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        </button>
-        <div class="topbar-titles">
-          <div class="topbar-eyebrow" id="greetingLine">Good evening</div>
-          <div class="topbar-title" id="pageTitle">Smart Parking Dashboard</div>
+    <!-- How It Works Section -->
+    <section id="how" class="landing-section">
+      <div class="section-head">
+        <h2>How SmartPark Works</h2>
+        <p>Three simple steps from discovery to confirmed campus parking.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Select Available Slot</h3>
+          <p>View the live parking map in real time. Choose from slots P1 through P8 or follow our rule-based nearest-slot recommendation.</p>
         </div>
-        <div class="topbar-actions">
-          <button class="icon-btn" id="clockBtn" title="Current time" aria-label="Current date and time">
-            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7V12L15.5 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          </button>
-          <button class="icon-btn" id="notifBtn" aria-label="Notifications">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M6 9C6 6.2 8.2 4 11 4H12C14.8 4 17 6.2 17 9V13.5L19 17H4L6 13.5V9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 17.5C9.5 18.6 10.4 19.5 11.5 19.5C12.6 19.5 13.5 18.6 13.5 17.5" stroke="currentColor" stroke-width="1.7"/></svg>
-            <span class="dot" id="notifDot" style="display:none;"></span>
-          </button>
-          <div class="profile-chip">
-            <div class="profile-avatar" id="profileInitial">G</div>
-            <span id="profileLabel">Guest User</span>
-          </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Confirm Duration & Fee</h3>
+          <p>Enter your vehicle registration and required duration. Fees are calculated automatically at standard ₹30 per hour with zero hidden charges.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Park with Peace of Mind</h3>
+          <p>Your slot is locked at the database level with pessimistic concurrency control, ensuring zero double-booking or lost reservations.</p>
         </div>
       </div>
-    </header>
+    </section>
 
-    <main class="content" id="content">
-
-      <!-- Backend connection warning / retry banner -->
-      <div id="backendBanner" style="display:none;margin-bottom:20px;padding:12px 18px;border-radius:12px;background:var(--red-bg);border:1px solid var(--red-line);color:var(--red-strong);font-size:13px;align-items:center;justify-content:space-between;box-shadow:var(--shadow-sm);">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8V13M12 16V16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <span id="backendBannerText">Unable to connect to SmartPark backend (http://localhost:8080/api). Check that the Spring Boot server is running.</span>
-        </div>
-        <button class="btn btn-danger btn-sm" id="backendBannerRetry" style="padding:5px 12px;font-size:12px;cursor:pointer;">Retry connection</button>
+    <!-- Features Section -->
+    <section id="features" class="landing-section">
+      <div class="section-head">
+        <h2>Platform Highlights</h2>
+        <p>Engineered for high reliability, multi-user isolation, and ease of use.</p>
       </div>
+      <div class="features-grid">
+        <div class="feat-card">
+          <div class="feat-icon">🔒</div>
+          <h4>Pessimistic Concurrency Lock</h4>
+          <p>Prevents simultaneous double-booking race conditions directly at the relational database layer.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">👤</div>
+          <h4>Individual Customer Accounts</h4>
+          <p>Complete data isolation. Each customer sees only their active bookings and personal audit trail.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🧠</div>
+          <h4>Smart Rule-Based Guidance</h4>
+          <p>Recommends optimal open parking positions based on current lot topology and occupancy pressure.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🛡️</div>
+          <h4>Dedicated Admin Control</h4>
+          <p>Separate administrative portal for capacity analytics, maintenance slot locking, and revenue audits.</p>
+        </div>
+      </div>
+    </section>
+  </main>
 
-      <!-- ============ DASHBOARD ============ -->
-      <section class="view active" id="view-dashboard">
-        <div class="stat-grid" id="statGrid"></div>
+  <footer class="landing-footer">
+    <div>
+      <strong>SmartPark</strong> — Campus Parking Automation System.
+      <div style="font-size:12px; margin-top:4px;">All rights reserved. Spring Boot &amp; Relational Persistence.</div>
+    </div>
+    <div>
+      <a href="/admin/login" class="admin-subtle-link" onclick="event.preventDefault(); Router.navigate('/admin/login');">
+        ⚙️ Administrator Access
+      </a>
+    </div>
+  </footer>
+</div>
 
-        <div class="section-head">
-          <h2>Live parking map</h2>
-          <span class="hint">Updates automatically as slots change</span>
-        </div>
-        <div class="legend">
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--green-strong)"></span>Available</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--red-strong)"></span>Booked</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--amber-strong)"></span>Maintenance</div>
-          <div class="sep"></div>
-          <span>Rate: ₹30 / hour</span>
-        </div>
-        <div class="lot"><div class="slot-grid" id="slotGridDashboard"></div></div>
-      </section>
-
-      <!-- ============ PARKING SLOTS ============ -->
-      <section class="view" id="view-slots">
-        <div class="legend">
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--green-strong)"></span>Available</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--red-strong)"></span>Booked</div>
-          <div class="legend-item"><span class="legend-swatch" style="background:var(--amber-strong)"></span>Maintenance</div>
-        </div>
-        <div class="lot"><div class="slot-grid" id="slotGridFull"></div></div>
-      </section>
-
-      <!-- ============ BOOK PARKING ============ -->
-      <section class="view" id="view-book">
-        <div class="section-head">
-          <h2>Available slots</h2>
-          <span class="hint">Tap a slot to start a booking</span>
-        </div>
-        <div id="bookAvailableWrap"></div>
-      </section>
-
-      <!-- ============ MY BOOKING ============ -->
-      <section class="view" id="view-mybooking">
-        <div class="section-head">
-          <h2>Your bookings this session</h2>
-        </div>
-        <div id="myBookingWrap"></div>
-      </section>
-
-      <!-- ============ AI ASSISTANT ============ -->
-      <section class="view" id="view-ai">
-        <div class="section-head">
-          <h2>Smart Parking AI Assistant</h2>
-          <span class="hint">Rule-based recommendation engine</span>
-        </div>
-        <div class="ai-grid">
-          <div class="ai-card gauge-wrap">
-            <div class="gauge">
-              <svg width="170" height="170" viewBox="0 0 170 170">
-                <circle class="gauge-track" cx="85" cy="85" r="72"/>
-                <circle class="gauge-fill" id="gaugeFill" cx="85" cy="85" r="72" stroke-dasharray="452.4" stroke-dashoffset="452.4"/>
-              </svg>
-              <div class="gauge-center">
-                <div class="num" id="gaugeNum">0%</div>
-                <div class="lbl">Occupancy</div>
-              </div>
-            </div>
-            <div class="traffic-badge" id="trafficBadge"></div>
-            <p class="ai-msg" id="trafficMsg"></p>
-          </div>
-
-          <div class="ai-card">
-            <div class="ai-rec-head">
-              <div class="ai-rec-icon">
-                <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="currentColor"/></svg>
-              </div>
-              <div>
-                <div class="ai-rec-title">Recommended slot</div>
-                <div class="ai-rec-sub">Based on current parking order, P1 → P8</div>
-              </div>
-            </div>
-            <div id="aiRecWrap"></div>
-            <div class="ai-note-strip">
-              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8V13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="16" r="0.9" fill="currentColor"/></svg>
-              This assistant applies fixed rules to current slot data — it does not use machine learning.
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ BOOKING HISTORY ============ -->
-      <section class="view" id="view-history">
-        <div class="section-head">
-          <h2>Booking history</h2>
-        </div>
-        <div class="toolbar">
-          <input type="text" id="historySearch" placeholder="Search by customer, vehicle or slot&hellip;">
-          <select id="historyStatusFilter">
-            <option value="">All actions</option>
-            <option value="BOOKED">Booked</option>
-            <option value="CANCELLED">Cancelled</option>
-            <option value="BLOCKED">Blocked</option>
-            <option value="UNBLOCKED">Unblocked</option>
-          </select>
-          <select id="historySlotFilter">
-            <option value="">All slots</option>
-          </select>
-        </div>
-        <div id="historyTableWrap"></div>
-      </section>
-
-      <!-- ============ ADMIN LOGIN ============ -->
-      <section class="view" id="view-admin-login">
-        <div class="login-shell">
-          <div class="lock-icon">
-            <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg>
-          </div>
-          <h2>Admin sign in</h2>
-          <p>Manage revenue, history and slot maintenance</p>
-          <form class="login-form" id="adminLoginForm">
-            <div class="field">
-              <label for="adminUsername">Username</label>
-              <input type="text" id="adminUsername" placeholder="admin" autocomplete="username">
-            </div>
-            <div class="field" id="adminPasswordField">
-              <label for="adminPassword">Password</label>
-              <input type="password" id="adminPassword" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="current-password">
-              <div class="field-error" id="adminPasswordError">Incorrect username or password.</div>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block">Sign in</button>
-          </form>
-          <p class="demo-hint">Academic demo build &mdash; credentials are for evaluation only.</p>
-        </div>
-      </section>
-
-      <!-- ============ ADMIN DASHBOARD ============ -->
-      <section class="view" id="view-admin">
-        <div class="admin-topbar">
-          <span class="admin-pill">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M4 11L9 16L20 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Signed in as admin
-          </span>
-          <button class="btn btn-ghost btn-sm" id="adminLogoutBtn">Log out</button>
-        </div>
-
-        <div class="rev-hero">
-          <div>
-            <div class="lbl">Total revenue</div>
-            <div class="amt" id="adminRevenueAmt">₹0</div>
-          </div>
-          <div class="rev-mini">
-            <div><div class="n" id="adminTotalBookings">0</div><div class="l">Total bookings</div></div>
-            <div><div class="n" id="adminCancelled">0</div><div class="l">Cancelled</div></div>
-            <div><div class="n" id="adminActive">0</div><div class="l">Active now</div></div>
-            <div><div class="n" id="adminAvg">₹0</div><div class="l">Avg. booking</div></div>
-          </div>
-        </div>
-
-        <div class="stat-grid" id="adminStatGrid" style="grid-template-columns:repeat(5,1fr);"></div>
-
-        <div class="section-head">
-          <h2>Maintenance management</h2>
-          <span class="hint">Block a slot to take it out of service</span>
-        </div>
-        <div class="maint-grid" id="maintGrid"></div>
-
-        <div class="section-head">
-          <h2>Booking history</h2>
-        </div>
-        <div id="adminHistoryWrap"></div>
-      </section>
-
-      <!-- ============ SETTINGS ============ -->
-      <section class="view" id="view-settings">
-        <div class="section-head"><h2>Preferences</h2></div>
-        <div class="settings-card">
-          <div>
-            <h4>Dark mode</h4>
-            <p>Overrides your system appearance for this session</p>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="themeToggle">
-            <span class="track"></span>
-          </label>
-        </div>
-        <div class="settings-card">
-          <div>
-            <h4>Booking confirmations</h4>
-            <p>Show a toast notification after each booking action</p>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="toastToggle" checked>
-            <span class="track"></span>
-          </label>
-        </div>
-        <div class="section-head"><h2>Facility</h2></div>
-        <div class="settings-card">
-          <div><h4>Reset demo data</h4><p>Clears all bookings, history and revenue for this browser</p></div>
-          <button class="btn btn-danger btn-sm" id="resetDataBtn">Reset</button>
-        </div>
-      </section>
-
-    </main>
+<!-- ======================================================== -->
+<!-- 2. CUSTOMER AUTHENTICATION: LOGIN                        -->
+<!-- ======================================================== -->
+<div id="view-customer-login" class="view-container auth-wrapper">
+  <div class="auth-box">
+    <div class="auth-head">
+      <div class="brand-logo-icon" style="margin: 0 auto 14px;">P</div>
+      <h2>Customer Sign In</h2>
+      <p>Access your parking dashboard and active bookings</p>
+    </div>
+    <form class="auth-form" onsubmit="Auth.handleCustomerLogin(event)">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="custLoginEmail" placeholder="e.g. rahul@gmail.com" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="custLoginPassword" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary" id="custLoginBtn">Sign In</button>
+    </form>
+    <div class="auth-hint">
+      Don't have an account? <a href="/register" onclick="event.preventDefault(); Router.navigate('/register');">Create Account</a>
+    </div>
+    <a href="/" class="auth-back" onclick="event.preventDefault(); Router.navigate('/');">← Back to Home</a>
   </div>
 </div>
 
-<div id="modalRoot"></div>
-<div class="toast-root" id="toastRoot"></div>
+<!-- ======================================================== -->
+<!-- 3. CUSTOMER AUTHENTICATION: REGISTER                     -->
+<!-- ======================================================== -->
+<div id="view-customer-register" class="view-container auth-wrapper">
+  <div class="auth-box">
+    <div class="auth-head">
+      <div class="brand-logo-icon" style="margin: 0 auto 14px;">P</div>
+      <h2>Create Customer Account</h2>
+      <p>Fast sign-up to start reserving campus parking slots</p>
+    </div>
+    <form class="auth-form" onsubmit="Auth.handleCustomerRegister(event)">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="custRegName" placeholder="e.g. Aarav Sharma" required minlength="2">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="custRegEmail" placeholder="e.g. aarav@campus.edu" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="custRegPassword" placeholder="Minimum 4 characters" required minlength="4">
+      </div>
+      <button type="submit" class="btn btn-primary" id="custRegBtn">Register &amp; Continue</button>
+    </form>
+    <div class="auth-hint">
+      Already registered? <a href="/login" onclick="event.preventDefault(); Router.navigate('/login');">Sign In</a>
+    </div>
+    <a href="/" class="auth-back" onclick="event.preventDefault(); Router.navigate('/');">← Back to Home</a>
+  </div>
+</div>
 
+<!-- ======================================================== -->
+<!-- 4. ADMIN AUTHENTICATION: LOGIN                           -->
+<!-- ======================================================== -->
+<div id="view-admin-login" class="view-container auth-wrapper">
+  <div class="auth-box" style="border-top: 4px solid var(--red-strong);">
+    <div class="auth-head">
+      <div class="brand-logo-icon" style="margin: 0 auto 14px; background: linear-gradient(135deg, #DC2626, #991B1B);">🛡️</div>
+      <h2>Administrator Portal</h2>
+      <p>Private credentials required to access management controls</p>
+    </div>
+    <form class="auth-form" onsubmit="Auth.handleAdminLogin(event)">
+      <div class="form-group">
+        <label>Admin Username / Email</label>
+        <input type="text" id="adminLoginUser" placeholder="admin" required>
+      </div>
+      <div class="form-group">
+        <label>Admin Password</label>
+        <input type="password" id="adminLoginPass" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-danger" id="adminLoginBtn">Authenticate as Admin</button>
+    </form>
+    <a href="/" class="auth-back" onclick="event.preventDefault(); Router.navigate('/');">← Back to Public Website</a>
+  </div>
+</div>
+
+<!-- ======================================================== -->
+<!-- 5. CUSTOMER AREA (/customer)                             -->
+<!-- ======================================================== -->
+<div id="view-customer-area" class="view-container portal-layout">
+  <!-- Customer Sidebar -->
+  <aside class="portal-sidebar">
+    <div class="portal-brand">
+      <div class="brand-logo-icon" style="width:32px; height:32px;">P</div>
+      <div>
+        <div style="font-weight:700; font-size:15px; color:#fff;">SmartPark</div>
+        <span class="portal-badge portal-badge-customer">Customer</span>
+      </div>
+    </div>
+    <nav class="portal-nav">
+      <button class="nav-link" data-subview="cust-dashboard" onclick="CustomerApp.nav('cust-dashboard', '/customer')">
+        📊 Dashboard
+      </button>
+      <button class="nav-link" data-subview="cust-parking" onclick="CustomerApp.nav('cust-parking', '/customer/parking')">
+        🅿️ Find &amp; Book
+      </button>
+      <button class="nav-link" data-subview="cust-bookings" onclick="CustomerApp.nav('cust-bookings', '/customer/bookings')">
+        🎫 My Bookings
+      </button>
+      <button class="nav-link" data-subview="cust-history" onclick="CustomerApp.nav('cust-history', '/customer/history')">
+        📜 My History
+      </button>
+      <button class="nav-link" data-subview="cust-profile" onclick="CustomerApp.nav('cust-profile', '/customer/profile')">
+        👤 My Profile
+      </button>
+    </nav>
+    <div class="portal-sidebar-footer">
+      <button class="theme-btn" onclick="App.toggleTheme()">🌓 Theme</button>
+      <button class="btn btn-secondary btn-sm" onclick="Auth.logoutCustomer()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Customer Main Content -->
+  <main class="portal-main">
+    <header class="portal-header">
+      <div style="font-size:14px; font-weight:600;" id="custGreeting">Welcome Back</div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span id="custUserNameBadge" style="font-size:13.5px; font-weight:500;">User</span>
+        <button class="btn btn-secondary btn-sm" onclick="CustomerApp.refreshCurrentView()">🔄 Refresh</button>
+      </div>
+    </header>
+
+    <div class="portal-content">
+      <!-- 5A. Customer Subview: Dashboard -->
+      <div id="subview-cust-dashboard" class="subview">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Active Bookings</span>
+            <div class="kpi-value" id="custKpiActive">0</div>
+            <span class="kpi-sub">Your currently held slots</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Available Slots</span>
+            <div class="kpi-value" id="custKpiAvail">0</div>
+            <span class="kpi-sub">Open parking on campus</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Standard Rate</span>
+            <div class="kpi-value">₹30</div>
+            <span class="kpi-sub">Per hour billing rate</span>
+          </div>
+        </div>
+
+        <!-- Smart Recommendation Card -->
+        <div class="card" style="margin-bottom:24px; border-left:4px solid var(--blue-strong);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--blue-strong); text-transform:uppercase;">Smart Rule-Based Recommendation</div>
+              <h3 id="custRecTitle" style="font-size:18px; margin:4px 0;">Finding best slot...</h3>
+              <p id="custRecMsg" style="font-size:13.5px; color:var(--text-muted);">Analyzing slot topology and traffic.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="custRecBtn" style="display:none;" onclick="CustomerApp.openBookingModal(CustomerApp.recommendedSlot)">
+              Reserve Recommended Slot
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Slot Grid Preview -->
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3>Campus Parking Slots</h3>
+          <button class="btn btn-secondary btn-sm" onclick="CustomerApp.nav('cust-parking', '/customer/parking')">View All Slots →</button>
+        </div>
+        <div id="custQuickSlotsGrid" class="slots-grid"></div>
+      </div>
+
+      <!-- 5B. Customer Subview: Find Parking -->
+      <div id="subview-cust-parking" class="subview">
+        <div style="margin-bottom:16px;">
+          <h2>Select an Available Slot</h2>
+          <p style="font-size:14px; color:var(--text-muted);">Choose any available parking slot to book for your vehicle.</p>
+        </div>
+        <div id="custFullSlotsGrid" class="slots-grid"></div>
+      </div>
+
+      <!-- 5C. Customer Subview: My Bookings -->
+      <div id="subview-cust-bookings" class="subview">
+        <div style="margin-bottom:20px;">
+          <h2>My Active Bookings</h2>
+          <p style="font-size:14px; color:var(--text-muted);">Currently reserved slots under your account.</p>
+        </div>
+        <div id="custActiveBookingsContainer"></div>
+      </div>
+
+      <!-- 5D. Customer Subview: My History -->
+      <div id="subview-cust-history" class="subview">
+        <div style="margin-bottom:20px;">
+          <h2>My Booking History</h2>
+          <p style="font-size:14px; color:var(--text-muted);">Your personal audit history of bookings and cancellations.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Slot</th>
+                <th>Action</th>
+                <th>Vehicle</th>
+                <th>Duration</th>
+                <th>Fee</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="custHistoryTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5E. Customer Subview: My Profile -->
+      <div id="subview-cust-profile" class="subview">
+        <div style="margin-bottom:20px;">
+          <h2>Customer Account Profile</h2>
+          <p style="font-size:14px; color:var(--text-muted);">Your registered identity on the SmartPark platform.</p>
+        </div>
+        <div class="card" style="max-width:560px;">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="form-group">
+              <label>Account ID</label>
+              <input type="text" id="profId" readonly>
+            </div>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="profName" readonly>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="text" id="profEmail" readonly>
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <input type="text" id="profRole" readonly>
+            </div>
+            <div class="form-group">
+              <label>Account Created</label>
+              <input type="text" id="profDate" readonly>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ======================================================== -->
+<!-- 6. ADMIN AREA (/admin)                                   -->
+<!-- ======================================================== -->
+<div id="view-admin-area" class="view-container portal-layout">
+  <!-- Admin Sidebar -->
+  <aside class="portal-sidebar" style="background:#090E1D;">
+    <div class="portal-brand">
+      <div class="brand-logo-icon" style="width:32px; height:32px; background:linear-gradient(135deg, #DC2626, #991B1B);">🛡️</div>
+      <div>
+        <div style="font-weight:700; font-size:15px; color:#fff;">SmartPark Admin</div>
+        <span class="portal-badge portal-badge-admin">Admin Console</span>
+      </div>
+    </div>
+    <nav class="portal-nav">
+      <button class="nav-link" data-subview="admin-dashboard" onclick="AdminApp.nav('admin-dashboard', '/admin/dashboard')">
+        📊 Overview
+      </button>
+      <button class="nav-link" data-subview="admin-slots" onclick="AdminApp.nav('admin-slots', '/admin/slots')">
+        🅿️ Slot Maintenance
+      </button>
+      <button class="nav-link" data-subview="admin-bookings" onclick="AdminApp.nav('admin-bookings', '/admin/bookings')">
+        🎫 All Active Bookings
+      </button>
+      <button class="nav-link" data-subview="admin-customers" onclick="AdminApp.nav('admin-customers', '/admin/customers')">
+        👥 Registered Customers
+      </button>
+      <button class="nav-link" data-subview="admin-revenue" onclick="AdminApp.nav('admin-revenue', '/admin/revenue')">
+        💰 Revenue Analytics
+      </button>
+    </nav>
+    <div class="portal-sidebar-footer">
+      <button class="theme-btn" onclick="App.toggleTheme()">🌓 Theme</button>
+      <button class="btn btn-secondary btn-sm" onclick="Auth.logoutAdmin()">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Admin Main Content -->
+  <main class="portal-main">
+    <header class="portal-header">
+      <div style="font-size:14px; font-weight:600;">Campus Parking Administration</div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="badge badge-booked">Admin Session Active</span>
+        <button class="btn btn-secondary btn-sm" onclick="AdminApp.refreshCurrentView()">🔄 Refresh</button>
+      </div>
+    </header>
+
+    <div class="portal-content">
+      <!-- 6A. Admin Subview: Overview / Dashboard -->
+      <div id="subview-admin-dashboard" class="subview">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Slots</span>
+            <div class="kpi-value" id="admKpiTotal">8</div>
+            <span class="kpi-sub">Total parking capacity</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Available Slots</span>
+            <div class="kpi-value" style="color:var(--green-strong);" id="admKpiAvail">0</div>
+            <span class="kpi-sub">Open for booking</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Occupied Slots</span>
+            <div class="kpi-value" style="color:var(--amber-strong);" id="admKpiOcc">0</div>
+            <span class="kpi-sub">Currently reserved</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Maintenance / Blocked</span>
+            <div class="kpi-value" style="color:var(--red-strong);" id="admKpiMaint">0</div>
+            <span class="kpi-sub">Under repair</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Revenue</span>
+            <div class="kpi-value" style="color:var(--blue-strong);" id="admKpiRev">₹0</div>
+            <span class="kpi-sub">Cumulative bookings value</span>
+          </div>
+        </div>
+
+        <div style="margin-top:28px;">
+          <h3>Live Slot Management Matrix</h3>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">Instant status and maintenance override for all slots.</p>
+          <div id="admSlotsMatrix" class="slots-grid"></div>
+        </div>
+      </div>
+
+      <!-- 6B. Admin Subview: Slot Maintenance -->
+      <div id="subview-admin-slots" class="subview">
+        <div style="margin-bottom:20px;">
+          <h2>Parking Slots &amp; Maintenance Control</h2>
+          <p style="font-size:14px; color:var(--text-muted);">Block slots for maintenance or unblock them to return them to active customer circulation.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Slot ID</th>
+                <th>Status</th>
+                <th>Current User</th>
+                <th>Vehicle</th>
+                <th>Duration</th>
+                <th>Fee</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admSlotsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6C. Admin Subview: All Bookings -->
+      <div id="subview-admin-bookings" class="subview">
+        <div style="margin-bottom:20px;">
+          <h2>All Active Slot Bookings</h2>
+          <p style="font-size:14px; color:var(--text-muted);">Real-time list of all currently occupied slots across campus.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Slot</th>
+                <th>Customer Name</th>
+                <th>Vehicle Number</th>
+                <th>Duration</th>
+                <th>Fee</th>
+                <th>Booked At</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admBookingsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6D. Admin Subview: Registered Customers -->
+      <div id="subview-admin-customers" class="subview">
+        <div style="margin-bottom:20px;">
+          <h2>Registered Customers</h2>
+          <p style="font-size:14px; color:var(--text-muted);">User directory for verified SmartPark customer accounts.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Full Name</th>
+                <th>Email Address</th>
+                <th>Role</th>
+                <th>Registered On</th>
+              </tr>
+            </thead>
+            <tbody id="admCustomersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6E. Admin Subview: Revenue Analytics -->
+      <div id="subview-admin-revenue" class="subview">
+        <div style="margin-bottom:20px;">
+          <h2>Revenue Analytics</h2>
+          <p style="font-size:14px; color:var(--text-muted);">Derived directly from immutable booking history records.</p>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Realized Revenue</span>
+            <div class="kpi-value" id="revTotal">₹0</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Bookings Completed</span>
+            <div class="kpi-value" id="revCount">0</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Active Bookings Value</span>
+            <div class="kpi-value" id="revActive">0</div>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Average Booking Value</span>
+            <div class="kpi-value" id="revAvg">₹0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ======================================================== -->
+<!-- MODAL: BOOKING DIALOG                                    -->
+<!-- ======================================================== -->
+<div id="bookingModal" class="modal-overlay">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <h3>Book Parking Slot <span id="modalSlotId" style="color:var(--blue-strong);">P1</span></h3>
+      <button class="btn btn-secondary btn-sm" onclick="CustomerApp.closeBookingModal()">✕</button>
+    </div>
+    <form onsubmit="CustomerApp.submitBooking(event)">
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="form-group">
+          <label>Customer Name</label>
+          <input type="text" id="bookCustName" readonly>
+        </div>
+        <div class="form-group">
+          <label>Vehicle Number</label>
+          <input type="text" id="bookVehicle" placeholder="e.g. KA-01-AB-1234" required pattern="[A-Za-z0-9\- ]+" minlength="4">
+        </div>
+        <div class="form-group">
+          <label>Duration (Hours)</label>
+          <select id="bookDuration" onchange="CustomerApp.updatePriceCalculation()">
+            <option value="1">1 Hour (₹30)</option>
+            <option value="2">2 Hours (₹60)</option>
+            <option value="3" selected>3 Hours (₹90)</option>
+            <option value="4">4 Hours (₹120)</option>
+            <option value="5">5 Hours (₹150)</option>
+            <option value="8">8 Hours (Full Day - ₹240)</option>
+            <option value="12">12 Hours (₹360)</option>
+            <option value="24">24 Hours (₹720)</option>
+          </select>
+        </div>
+        <div class="card" style="background:var(--card-subtle); padding:14px; text-align:center;">
+          <div style="font-size:12px; color:var(--text-muted);">Calculated Parking Fee</div>
+          <div style="font-size:24px; font-weight:700; color:var(--blue-strong);" id="bookCalculatedFee">₹90</div>
+          <div style="font-size:11.5px; color:var(--text-faint);">Rate: ₹30 per hour</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="CustomerApp.closeBookingModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="bookSubmitBtn">Confirm &amp; Reserve Slot</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ======================================================== -->
+<!-- MODAL: BOOKING CONFIRMATION RECEIPT                      -->
+<!-- ======================================================== -->
+<div id="receiptModal" class="modal-overlay">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <h3 style="color:var(--green-strong);">🎉 Booking Confirmed!</h3>
+      <button class="btn btn-secondary btn-sm" onclick="CustomerApp.closeReceiptModal()">✕</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px; font-size:14px;">
+      <p style="color:var(--text-muted);">Your slot has been secured and persisted in the database.</p>
+      <div class="card" style="background:var(--card-subtle); padding:16px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span>Parking Slot:</span>
+          <strong id="receiptSlotId" style="font-size:16px;">P1</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span>Vehicle:</span>
+          <strong id="receiptVehicle">-</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span>Duration:</span>
+          <strong id="receiptDuration">3 Hours</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span>Total Fee:</span>
+          <strong id="receiptFee" style="color:var(--blue-strong);">₹90</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span>Status:</span>
+          <span class="badge badge-booked">BOOKED</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="CustomerApp.closeReceiptModal(); CustomerApp.nav('cust-bookings', '/customer/bookings');">
+        View In My Bookings
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================== -->
+<!-- APPLICATION LOGIC (ROUTER, AUTH, SERVICES, UI)           -->
+<!-- ======================================================== -->
 <script>
-(function(){
-"use strict";
+const API_BASE = '/api';
 
-/* ===================== CONFIG & CONSTANTS ===================== */
-var RATE_PER_HOUR = 30;
-var TOTAL_SLOTS = 8;
-var API_BASE = window.SMARTPARK_API_URL || (window.location.origin && window.location.origin.startsWith("http") ? (window.location.origin + "/api") : "http://localhost:8080/api");
-var UI_STORAGE_KEY = "smartpark_ui_prefs";
-var ADMIN_TOKEN_KEY = "smartpark_admin_token";
-var SESSION_BOOKINGS_KEY = "smartpark_session_bookings";
-
-/* ===================== BACKEND STATUS BANNER ===================== */
-function setBackendStatus(isOnline, message){
-  var banner = $("#backendBanner");
-  if (!banner) return;
-  if (isOnline){
-    banner.style.display = "none";
-  } else {
-    banner.style.display = "flex";
-    if (message) {
-      var textEl = $("#backendBannerText");
-      if (textEl) textEl.textContent = message;
+/* ===================== CENTRAL REST CLIENT ===================== */
+const Api = {
+  async req(url, options = {}) {
+    const headers = options.headers || {};
+    if (!headers['Content-Type'] && !(options.body instanceof FormData) && options.method && options.method !== 'GET') {
+      headers['Content-Type'] = 'application/json';
     }
+
+    try {
+      const res = await fetch(url, { ...options, headers });
+      if (document.getElementById('networkBanner')) {
+        document.getElementById('networkBanner').classList.remove('visible');
+      }
+
+      if (res.status === 204) return null;
+
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await res.json() : await res.text();
+
+      if (!res.ok) {
+        const errorMsg = (data && data.message) ? data.message : (typeof data === 'string' ? data : `Error ${res.status}`);
+        const err = new Error(errorMsg);
+        err.status = res.status;
+        err.data = data;
+        throw err;
+      }
+      return data;
+    } catch (e) {
+      if (!e.status) {
+        // Network failure
+        if (document.getElementById('networkBanner')) {
+          document.getElementById('networkBanner').classList.add('visible');
+        }
+      }
+      throw e;
+    }
+  },
+
+  // Auth endpoints
+  register(body) { return this.req(`${API_BASE}/auth/register`, { method: 'POST', body: JSON.stringify(body) }); },
+  customerLogin(body) { return this.req(`${API_BASE}/auth/login`, { method: 'POST', body: JSON.stringify(body) }); },
+  adminLogin(body) { return this.req(`${API_BASE}/admin/login`, { method: 'POST', body: JSON.stringify(body) }); },
+  getMe(token) { return this.req(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } }); },
+  customerLogout(token) { return this.req(`${API_BASE}/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); },
+  adminLogout(token) { return this.req(`${API_BASE}/admin/logout`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); },
+
+  // Public / Shared
+  getPublicSlots() { return this.req(`${API_BASE}/slots`); },
+  getPublicStats() { return this.req(`${API_BASE}/dashboard/stats`); },
+  getRecommendation() { return this.req(`${API_BASE}/ai/recommendation`); },
+
+  // Customer isolated endpoints
+  getCustomerSlots(token) { return this.req(`${API_BASE}/customer/slots`, { headers: { Authorization: `Bearer ${token}` } }); },
+  getCustomerBookings(token) { return this.req(`${API_BASE}/customer/bookings`, { headers: { Authorization: `Bearer ${token}` } }); },
+  getCustomerHistory(token) { return this.req(`${API_BASE}/customer/history`, { headers: { Authorization: `Bearer ${token}` } }); },
+  customerBookSlot(slotId, body, token) {
+    return this.req(`${API_BASE}/customer/slots/${slotId}/book`, { method: 'POST', body: JSON.stringify(body), headers: { Authorization: `Bearer ${token}` } });
+  },
+  customerCancelSlot(slotId, token) {
+    return this.req(`${API_BASE}/customer/slots/${slotId}/cancel`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+  },
+
+  // Admin protected endpoints
+  getAdminRevenue(token) { return this.req(`${API_BASE}/admin/revenue`, { headers: { Authorization: `Bearer ${token}` } }); },
+  getAdminCustomers(token) { return this.req(`${API_BASE}/admin/customers`, { headers: { Authorization: `Bearer ${token}` } }); },
+  getAdminBookings(token) { return this.req(`${API_BASE}/admin/bookings`, { headers: { Authorization: `Bearer ${token}` } }); },
+  getAdminHistory(token) { return this.req(`${API_BASE}/admin/history`, { headers: { Authorization: `Bearer ${token}` } }); },
+  adminBlockSlot(slotId, token) {
+    return this.req(`${API_BASE}/admin/slots/${slotId}/block`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+  },
+  adminUnblockSlot(slotId, token) {
+    return this.req(`${API_BASE}/admin/slots/${slotId}/unblock`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+  },
+  adminCancelBooking(slotId, token) {
+    return this.req(`${API_BASE}/admin/slots/${slotId}/cancel`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
   }
-}
+};
 
-/* ===================== API LAYER ===================== */
-async function apiCall(endpoint, options){
-  options = options || {};
-  var method = options.method || "GET";
-  var url = API_BASE + (endpoint.charAt(0) === "/" ? endpoint : "/" + endpoint);
-  var headers = { "Accept": "application/json" };
-  if (options.token){
-    headers["Authorization"] = "Bearer " + options.token;
+/* ===================== SESSION MANAGEMENT ===================== */
+const Session = {
+  getCustomerToken() { return sessionStorage.getItem('sp_cust_token'); },
+  setCustomerToken(t) { sessionStorage.setItem('sp_cust_token', t); },
+  getCustomerUser() {
+    const raw = sessionStorage.getItem('sp_cust_user');
+    try { return raw ? JSON.parse(raw) : null; } catch(e) { return null; }
+  },
+  setCustomerUser(u) { sessionStorage.setItem('sp_cust_user', JSON.stringify(u)); },
+  clearCustomer() {
+    sessionStorage.removeItem('sp_cust_token');
+    sessionStorage.removeItem('sp_cust_user');
+  },
+
+  getAdminToken() { return sessionStorage.getItem('sp_admin_token'); },
+  setAdminToken(t) { sessionStorage.setItem('sp_admin_token', t); },
+  clearAdmin() {
+    sessionStorage.removeItem('sp_admin_token');
   }
-  if (options.body && typeof options.body === "object"){
-    headers["Content-Type"] = "application/json";
-  }
-  var fetchOpts = {
-    method: method,
-    headers: headers
-  };
-  if (options.body){
-    fetchOpts.body = typeof options.body === "string" ? options.body : JSON.stringify(options.body);
-  }
+};
 
-  var res;
-  try {
-    res = await fetch(url, fetchOpts);
-  } catch (err) {
-    setBackendStatus(false, "Cannot connect to SmartPark server at " + API_BASE + ". Check that the Spring Boot backend is running.");
-    var netError = new Error("Backend connection failed.");
-    netError.networkError = true;
-    throw netError;
-  }
+/* ===================== CLIENT-SIDE ROUTER ===================== */
+const Router = {
+  routes: {
+    '/': 'view-public',
+    '/login': 'view-customer-login',
+    '/register': 'view-customer-register',
+    '/admin/login': 'view-admin-login',
+    '/customer': 'view-customer-area',
+    '/customer/parking': 'view-customer-area',
+    '/customer/bookings': 'view-customer-area',
+    '/customer/history': 'view-customer-area',
+    '/customer/profile': 'view-customer-area',
+    '/admin': 'view-admin-area',
+    '/admin/dashboard': 'view-admin-area',
+    '/admin/slots': 'view-admin-area',
+    '/admin/bookings': 'view-admin-area',
+    '/admin/customers': 'view-admin-area',
+    '/admin/revenue': 'view-admin-area'
+  },
 
-  setBackendStatus(true);
+  currentPath: '/',
 
-  if (res.status === 204) return null;
+  init() {
+    window.addEventListener('popstate', () => this.handleRoute());
+    // Hash change fallback
+    window.addEventListener('hashchange', () => this.handleRoute());
+    this.handleRoute();
+  },
 
-  var isJson = (res.headers.get("content-type") || "").indexOf("application/json") !== -1;
-  var payload = isJson ? await res.json() : await res.text();
+  getPath() {
+    // Check hash route first for file:/// support
+    if (window.location.hash && window.location.hash.startsWith('#/')) {
+      return window.location.hash.substring(1);
+    }
+    const path = window.location.pathname || '/';
+    return path;
+  },
 
-  if (!res.ok){
-    var msg = "";
-    if (payload && typeof payload === "object"){
-      if (Array.isArray(payload.details) && payload.details.length > 0){
-        msg = payload.details.join(", ");
-      } else if (payload.message){
-        msg = payload.message;
-      } else if (payload.error){
-        msg = payload.error;
+  navigate(path) {
+    if (window.location.protocol === 'file:') {
+      window.location.hash = '#' + path;
+    } else {
+      window.history.pushState(null, '', path);
+      this.handleRoute();
+    }
+  },
+
+  scrollTo(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  },
+
+  handleRoute() {
+    let path = this.getPath();
+    if (!this.routes[path]) {
+      // Normalize
+      if (path.startsWith('/customer')) path = '/customer';
+      else if (path.startsWith('/admin') && path !== '/admin/login') path = '/admin/dashboard';
+      else path = '/';
+    }
+
+    // Auth Route Guards
+    if (path.startsWith('/customer')) {
+      if (!Session.getCustomerToken()) {
+        App.toast('Please sign in to access your customer dashboard.', 'info');
+        this.navigate('/login');
+        return;
       }
     }
-    if (!msg) msg = typeof payload === "string" && payload ? payload : ("Request failed (" + res.status + ")");
-    var error = new Error(msg);
-    error.status = res.status;
-    error.payload = payload;
-    throw error;
-  }
-  return payload;
-}
 
-var API = {
-  getSlots: function(){ return apiCall("/slots"); },
-  getSlot: function(id){ return apiCall("/slots/" + encodeURIComponent(id)); },
-  bookSlot: function(id, data){ return apiCall("/slots/" + encodeURIComponent(id) + "/book", { method:"POST", body:data }); },
-  cancelSlot: function(id){ return apiCall("/slots/" + encodeURIComponent(id) + "/cancel", { method:"POST" }); },
-  getDashboardStats: function(){ return apiCall("/dashboard/stats"); },
-  getRecommendation: function(){ return apiCall("/ai/recommendation"); },
-  getHistory: function(params){
-    params = params || {};
-    var q = [];
-    if (params.action) q.push("action=" + encodeURIComponent(params.action));
-    if (params.slotId) q.push("slotId=" + encodeURIComponent(params.slotId));
-    if (params.search) q.push("search=" + encodeURIComponent(params.search));
-    var qs = q.length ? ("?" + q.join("&")) : "";
-    return apiCall("/history" + qs);
+    if (path.startsWith('/admin') && path !== '/admin/login') {
+      if (!Session.getAdminToken()) {
+        App.toast('Administrator session required.', 'info');
+        this.navigate('/admin/login');
+        return;
+      }
+    }
+
+    if (path === '/login' || path === '/register') {
+      if (Session.getCustomerToken()) {
+        this.navigate('/customer');
+        return;
+      }
+    }
+
+    if (path === '/admin/login') {
+      if (Session.getAdminToken()) {
+        this.navigate('/admin/dashboard');
+        return;
+      }
+    }
+
+    this.currentPath = path;
+    const targetViewId = this.routes[path] || 'view-public';
+
+    // Toggle views
+    document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
+    const targetEl = document.getElementById(targetViewId);
+    if (targetEl) targetEl.classList.add('active');
+
+    // Trigger page-specific loads
+    if (targetViewId === 'view-public') {
+      App.loadPublicLanding();
+    } else if (targetViewId === 'view-customer-area') {
+      CustomerApp.handleRoute(path);
+    } else if (targetViewId === 'view-admin-area') {
+      AdminApp.handleRoute(path);
+    }
+  }
+};
+
+/* ===================== AUTH CONTROLLER ===================== */
+const Auth = {
+  async handleCustomerRegister(e) {
+    e.preventDefault();
+    const btn = document.getElementById('custRegBtn');
+    btn.disabled = true;
+    btn.innerText = 'Creating account...';
+
+    const name = document.getElementById('custRegName').value.trim();
+    const email = document.getElementById('custRegEmail').value.trim();
+    const password = document.getElementById('custRegPassword').value;
+
+    try {
+      const res = await Api.register({ name, email, password });
+      Session.setCustomerToken(res.token);
+      Session.setCustomerUser(res.user);
+      App.toast(`Welcome to SmartPark, ${res.user.name}!`, 'success');
+      Router.navigate('/customer');
+    } catch (err) {
+      App.toast(err.message || 'Registration failed.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Register & Continue';
+    }
   },
-  adminLogin: function(u, p){ return apiCall("/admin/login", { method:"POST", body:{ username:u, password:p } }); },
-  adminLogout: function(token){ return apiCall("/admin/logout", { method:"POST", token:token }); },
-  getAdminRevenue: function(token){ return apiCall("/admin/revenue", { method:"GET", token:token }); },
-  blockSlot: function(id, token){ return apiCall("/admin/slots/" + encodeURIComponent(id) + "/block", { method:"POST", token:token }); },
-  unblockSlot: function(id, token){ return apiCall("/admin/slots/" + encodeURIComponent(id) + "/unblock", { method:"POST", token:token }); }
+
+  async handleCustomerLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('custLoginBtn');
+    btn.disabled = true;
+    btn.innerText = 'Signing in...';
+
+    const email = document.getElementById('custLoginEmail').value.trim();
+    const password = document.getElementById('custLoginPassword').value;
+
+    try {
+      const res = await Api.customerLogin({ email, password });
+      Session.setCustomerToken(res.token);
+      Session.setCustomerUser(res.user);
+      App.toast(`Signed in as ${res.user.name}`, 'success');
+      Router.navigate('/customer');
+    } catch (err) {
+      App.toast(err.message || 'Invalid email or password.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Sign In';
+    }
+  },
+
+  async handleAdminLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('adminLoginBtn');
+    btn.disabled = true;
+    btn.innerText = 'Verifying...';
+
+    const username = document.getElementById('adminLoginUser').value.trim();
+    const password = document.getElementById('adminLoginPass').value;
+
+    try {
+      const res = await Api.adminLogin({ username, password });
+      Session.setAdminToken(res.token);
+      App.toast('Administrator session verified.', 'success');
+      Router.navigate('/admin/dashboard');
+    } catch (err) {
+      App.toast(err.message || 'Invalid administrator credentials.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Authenticate as Admin';
+    }
+  },
+
+  async logoutCustomer() {
+    const token = Session.getCustomerToken();
+    if (token) {
+      try { await Api.customerLogout(token); } catch(e) {}
+    }
+    Session.clearCustomer();
+    App.toast('Logged out successfully.', 'info');
+    Router.navigate('/');
+  },
+
+  async logoutAdmin() {
+    const token = Session.getAdminToken();
+    if (token) {
+      try { await Api.adminLogout(token); } catch(e) {}
+    }
+    Session.clearAdmin();
+    App.toast('Admin logged out.', 'info');
+    Router.navigate('/admin/login');
+  }
 };
 
-/* ===================== RUNTIME STATE ===================== */
-var state = {
-  slots: [],            // normalized {id, status, customer, vehicle, duration, fee, bookedAt, available}
-  stats: null,          // backend dashboard stats {totalSlots, available, occupied, maintenance, occupancyRate, totalRevenue, totalBookings}
-  recommendation: null, // backend AI recommendation {occupancyRate, trafficLevel, trafficMessage, recommendedSlotId, reason}
-  bookingHistory: [],   // backend history list
-  adminRevenue: null,   // backend admin revenue {totalRevenue, totalBookings, cancelledBookings, activeBookings, averageBookingAmount}
-  sessionBookings: [],  // session-scoped slot IDs booked in this browser session
-  adminToken: null,     // session-scoped admin token
-  isAdmin: false,
-  showToasts: true,
-  theme: "system",
-  activeView: "dashboard"
-};
-
-function defaultSlots(){
-  var arr = [];
-  for (var i = 1; i <= TOTAL_SLOTS; i++){
-    arr.push({ id: "P" + i, status: "available", customer:"", vehicle:"", duration:0, fee:0, bookedAt:null, available:true });
-  }
-  return arr;
-}
-state.slots = defaultSlots();
-
-/* ===================== CLIENT PREFS (NO BUSINESS STATE) ===================== */
-function loadClientPrefs(){
-  try {
-    var raw = localStorage.getItem(UI_STORAGE_KEY);
-    if (raw){
-      var parsed = JSON.parse(raw);
-      if (parsed.theme) state.theme = parsed.theme;
-      if (parsed.showToasts !== undefined) state.showToasts = parsed.showToasts;
-    }
-  } catch(e){}
-
-  try {
-    var token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
-    if (token){
-      state.adminToken = token;
-      state.isAdmin = true;
-    }
-    var b = sessionStorage.getItem(SESSION_BOOKINGS_KEY);
-    if (b){
-      var arr = JSON.parse(b);
-      if (Array.isArray(arr)) state.sessionBookings = arr;
-    }
-  } catch(e){}
-}
-
-function saveClientPrefs(){
-  try {
-    localStorage.setItem(UI_STORAGE_KEY, JSON.stringify({
-      theme: state.theme,
-      showToasts: state.showToasts
-    }));
-  } catch(e){}
-}
-
-function saveSessionBookings(){
-  try {
-    sessionStorage.setItem(SESSION_BOOKINGS_KEY, JSON.stringify(state.sessionBookings));
-  } catch(e){}
-}
-
-/* ===================== HELPERS ===================== */
-function $(sel, root){ return (root||document).querySelector(sel); }
-function $all(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
-function esc(str){
-  return String(str == null ? "" : str).replace(/[&<>"']/g, function(c){
-    return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c];
-  });
-}
-function fmtMoney(n){ return "₹" + Math.round(n || 0).toLocaleString("en-IN"); }
-
-function normalizeSlot(s){
-  var st = (s.status || "AVAILABLE").toLowerCase();
-  return {
-    id: s.id,
-    status: st,
-    rawStatus: s.status,
-    customer: s.customerName || "",
-    vehicle: s.vehicleNumber || "",
-    duration: s.durationHours != null ? s.durationHours : 0,
-    fee: s.fee != null ? s.fee : 0,
-    bookedAt: s.bookedAt ? formatTimestamp(s.bookedAt) : null,
-    available: s.available !== undefined ? s.available : (st === "available")
-  };
-}
-
-function formatTimestamp(ts){
-  if (!ts) return "";
-  try {
-    var d = new Date(ts);
-    if (isNaN(d.getTime())) return String(ts);
-    return d.toLocaleString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-  } catch(e){
-    return String(ts);
-  }
-}
-
-function findSlot(id){
-  for (var i = 0; i < state.slots.length; i++){
-    if (state.slots[i].id === id) return state.slots[i];
-  }
-  return null;
-}
-
-function slotIsAvailable(s){
-  return s.status === "available";
-}
-
-function occupancyCount(){
-  if (state.stats){
-    return {
-      available: state.stats.available,
-      booked: state.stats.occupied,
-      maintenance: state.stats.maintenance,
-      total: state.stats.totalSlots
-    };
-  }
-  var booked = 0, maint = 0;
-  state.slots.forEach(function(s){
-    if (s.status === "booked") booked++;
-    if (s.status === "maintenance") maint++;
-  });
-  return { booked: booked, maintenance: maint, available: TOTAL_SLOTS - booked - maint, total: TOTAL_SLOTS };
-}
-
-function occupancyPercent(){
-  if (state.stats && state.stats.occupancyRate != null) return state.stats.occupancyRate;
-  var c = occupancyCount();
-  return c.total > 0 ? (((c.booked + c.maintenance) / c.total) * 100) : 0;
-}
-
-function trafficStatus(pct){
-  if (pct >= 75) return { level:"PEAK RUSH", cls:"traffic-peak", msg:"Parking is filling quickly. Consider booking a slot now." };
-  if (pct >= 40) return { level:"MODERATE TRAFFIC", cls:"traffic-mod", msg:"Parking availability is currently moderate." };
-  return { level:"LOW TRAFFIC", cls:"traffic-low", msg:"Plenty of convenient parking spaces are currently available." };
-}
-
-function recommendSlot(){
-  if (state.recommendation && state.recommendation.recommendedSlotId){
-    return findSlot(state.recommendation.recommendedSlotId);
-  }
-  for (var i = 0; i < state.slots.length; i++){
-    if (state.slots[i].status === "available") return state.slots[i];
-  }
-  return null;
-}
-
-/* ===================== TOASTS ===================== */
-var ICONS = {
-  success: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/><path d="M8 12.5L10.8 15.2L16 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  error: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/><path d="M9 9L15 15M15 9L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  warning: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none"><path d="M12 3L22 20H2L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5V14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="0.9" fill="currentColor"/></svg>',
-  info: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/><path d="M12 8V13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16" r="0.9" fill="currentColor"/></svg>'
-};
-
-function toast(type, title, msg){
-  if (!state.showToasts) return;
-  var root = $("#toastRoot");
-  if (!root) return;
-  var el = document.createElement("div");
-  el.className = "toast " + type;
-  el.innerHTML = (ICONS[type]||ICONS.info) + '<div class="msg"><b>' + esc(title) + '</b>' + (msg ? '<span>'+esc(msg)+'</span>' : '') + '</div>';
-  root.appendChild(el);
-  setTimeout(function(){
-    el.classList.add("leaving");
-    setTimeout(function(){ el.remove(); }, 200);
-  }, 3800);
-}
-
-/* ===================== VIEW ROUTING ===================== */
-var VIEW_TITLES = {
-  dashboard: { eyebrow:"", title:"Smart Parking Dashboard" },
-  slots: { eyebrow:"Live map", title:"Parking Slots" },
-  book: { eyebrow:"Reserve a space", title:"Book Parking" },
-  mybooking: { eyebrow:"Your reservations", title:"My Booking" },
-  ai: { eyebrow:"Assistant", title:"Smart AI Assistant" },
-  history: { eyebrow:"Records", title:"Booking History" },
-  "admin-login": { eyebrow:"Management", title:"Admin Sign In" },
-  admin: { eyebrow:"Management", title:"Admin Dashboard" },
-  settings: { eyebrow:"", title:"Settings" }
-};
-
-function greeting(){
-  var h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
-}
-
-function goto(viewKey){
-  var actualKey = viewKey;
-  if (viewKey === "admin" && !state.isAdmin) actualKey = "admin-login";
-
-  state.activeView = actualKey;
-
-  $all(".view").forEach(function(v){ v.classList.remove("active"); });
-  var target = $("#view-" + actualKey);
-  if (target) target.classList.add("active");
-
-  $all(".nav-item").forEach(function(n){
-    n.classList.toggle("active", n.getAttribute("data-view") === viewKey);
-  });
-
-  var meta = VIEW_TITLES[actualKey] || VIEW_TITLES.dashboard;
-  $("#pageTitle").textContent = meta.title;
-  $("#greetingLine").textContent = actualKey === "dashboard" ? (greeting() + " \uD83D\uDC4B") : meta.eyebrow;
-
-  render();
-  window.scrollTo({ top:0, behavior:"instant" in window ? "instant":"auto" });
-  closeSidebar();
-
-  // Fresh data on switching views
-  refreshData(true);
-}
-
-$all(".nav-item[data-view]").forEach(function(btn){
-  btn.addEventListener("click", function(){ goto(btn.getAttribute("data-view")); });
-});
-
-/* ===================== SIDEBAR (mobile) ===================== */
-function openSidebar(){ $("#sidebar").classList.add("open"); $("#sidebarBackdrop").classList.add("show"); }
-function closeSidebar(){ $("#sidebar").classList.remove("open"); $("#sidebarBackdrop").classList.remove("show"); }
-$("#hamburgerBtn").addEventListener("click", openSidebar);
-$("#sidebarBackdrop").addEventListener("click", closeSidebar);
-
-/* ===================== CLOCK ===================== */
-function tickClock(){
-  var d = new Date();
-  $("#clockBtn").setAttribute("title", d.toLocaleString("en-IN", { weekday:"short", day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }));
-}
-tickClock();
-setInterval(tickClock, 30000);
-
-/* ===================== RENDER: STAT CARDS ===================== */
-function statCardsHTML(idPrefix){
-  var total = state.stats ? state.stats.totalSlots : TOTAL_SLOTS;
-  var avail = state.stats ? state.stats.available : state.slots.filter(function(s){return s.status === "available";}).length;
-  var occ = state.stats ? state.stats.occupied : state.slots.filter(function(s){return s.status === "booked";}).length;
-  var maint = state.stats ? state.stats.maintenance : state.slots.filter(function(s){return s.status === "maintenance";}).length;
-  var pct = state.stats ? state.stats.occupancyRate : (total > 0 ? ((occ + maint) / total * 100) : 0);
-  var rev = state.stats ? state.stats.totalRevenue : (state.adminRevenue ? state.adminRevenue.totalRevenue : 0);
-  var totalBookings = state.stats ? state.stats.totalBookings : (state.adminRevenue ? state.adminRevenue.totalBookings : 0);
-
-  var traffic = trafficStatus(pct);
-
-  var cards = [
-    { id:"total", label:"Total Slots", value:total, sub:"Facility capacity", icon:"i-total", svg:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>' },
-    { id:"avail", label:"Available", value:avail, sub:avail+" ready to book", icon:"i-avail", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
-    { id:"occ", label:"Occupied", value:occ, sub:occ+" in use", icon:"i-occ", svg:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M17 10H19.5L21 13V16H17" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="17.5" r="1.6" fill="currentColor"/><circle cx="16.5" cy="17.5" r="1.6" fill="currentColor"/></svg>' },
-    { id:"maint", label:"Maintenance", value:maint, sub:maint > 0 ? (maint+" out of service") : "All operational", icon:"i-maint", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 1 5.4-5.4L14.7 6.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' },
-    { id:"rate", label:"Occupancy Rate", value: Math.round(pct)+"%", sub:traffic.level, icon:"i-rate", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 20V13M10 20V8M16 20V4M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' },
-    { id:"rev", label:"Total Revenue", value: fmtMoney(rev), sub:totalBookings+" bookings total", icon:"i-rev", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 2V22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 6.5C17 4.6 14.8 3 12 3C9.2 3 7 4.6 7 6.5C7 8.4 9.2 9.5 12 10C14.8 10.5 17 11.6 17 13.5C17 15.4 14.8 17 12 17C9.2 17 7 15.4 7 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' }
-  ];
-  return cards.map(function(c){
-    return '<div class="stat-card"><div class="stat-top"><span class="stat-label">'+c.label+'</span><span class="stat-icon '+c.icon+'">'+c.svg+'</span></div><div class="stat-value" id="'+idPrefix+'-'+c.id+'">'+c.value+'</div><div class="stat-sub">'+c.sub+'</div></div>';
-  }).join("");
-}
-
-/* ===================== RENDER: SLOT CARDS ===================== */
-var ICON_CAR = '<svg viewBox="0 0 24 24" fill="none"><path d="M4 16V11L6 6H18L20 11V16" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 16H21.5V19H2.5V16Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></svg>';
-var ICON_BLOCKED = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M6 6L18 18" stroke="currentColor" stroke-width="1.6"/></svg>';
-var ICON_WRENCH = '<svg viewBox="0 0 24 24" fill="none"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 1 5.4-5.4L14.7 6.3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-function slotCardHTML(s, opts){
-  opts = opts || {};
-  var statusLabel = { available:"AVAILABLE", booked:"BOOKED", maintenance:"MAINTENANCE" }[s.status] || "AVAILABLE";
-  var pillIcon = s.status === "available" ? ICON_CHECK : (s.status === "booked" ? ICON_CAR : ICON_WRENCH);
-  var body = "";
-  if (s.status === "available"){
-    body = '<div class="slot-icon-row">'+ICON_CAR+'</div><div class="slot-empty-note">Ready for a new booking</div>';
-  } else if (s.status === "booked"){
-    body = '<div class="slot-detail-row"><span class="k">Vehicle</span><span class="v">'+esc(s.vehicle)+'</span></div>'
-         + '<div class="slot-detail-row"><span class="k">Customer</span><span class="v">'+esc(s.customer)+'</span></div>'
-         + '<div class="slot-detail-row"><span class="k">Duration</span><span class="v">'+s.duration+' hr'+(s.duration>1?'s':'')+'</span></div>'
-         + '<div class="slot-detail-row"><span class="k">Fee</span><span class="v">'+fmtMoney(s.fee)+'</span></div>';
-  } else {
-    body = '<div class="slot-icon-row">'+ICON_BLOCKED+'</div><div class="slot-empty-note">Currently under maintenance</div>';
-  }
-  var footer = "";
-  if (opts.showActions !== false){
-    if (s.status === "available"){
-      footer = '<div class="slot-foot"><button class="btn btn-primary btn-block" data-book="'+s.id+'">Book now</button></div>';
-    } else if (s.status === "booked" && opts.allowCancel){
-      footer = '<div class="slot-foot"><button class="btn btn-danger btn-block" data-cancel="'+s.id+'">Cancel booking</button></div>';
-    }
-  }
-  return '<div class="slot-card st-'+s.status+'" data-slot="'+s.id+'">'
-    + '<div class="slot-head"><span class="slot-id">'+s.id+'</span><span class="slot-status-pill">'+pillIcon+statusLabel+'</span></div>'
-    + '<div class="slot-body">'+body+'</div>'
-    + footer
-    + '</div>';
-}
-
-function renderSlotGrids(){
-  var full = state.slots.map(function(s){ return slotCardHTML(s, { showActions:true, allowCancel:false }); }).join("");
-  var dashWrap = $("#slotGridDashboard");
-  var fullWrap = $("#slotGridFull");
-  if (dashWrap) dashWrap.innerHTML = full || '<div class="empty-state">Loading parking slots...</div>';
-  if (fullWrap) fullWrap.innerHTML = full || '<div class="empty-state">Loading parking slots...</div>';
-
-  var avail = state.slots.filter(slotIsAvailable);
-  var availWrap = $("#bookAvailableWrap");
-  if (availWrap){
-    if (avail.length === 0){
-      availWrap.innerHTML = emptyStateHTML("No slots available right now", "All slots are currently booked or under maintenance. Check back shortly or view the live map.", null);
-    } else {
-      availWrap.innerHTML = '<div class="slot-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">'
-        + avail.map(function(s){ return slotCardHTML(s, { showActions:true }); }).join("") + '</div>';
-    }
-  }
-}
-
-function emptyStateHTML(title, msg, cta){
-  return '<div class="empty-state">'
-    + '<svg viewBox="0 0 24 24" fill="none"><path d="M4 7C4 5.34 5.34 4 7 4H17C18.66 4 20 5.34 20 7V19L16.5 17L13 19L9.5 17L6 19V15" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'
-    + '<h3>'+esc(title)+'</h3><p>'+esc(msg)+'</p>'
-    + (cta ? '<button class="btn btn-primary" id="emptyStateCta">'+esc(cta)+'</button>' : '')
-    + '</div>';
-}
-
-/* ===================== RENDER: MY BOOKING ===================== */
-function renderMyBooking(){
-  var wrap = $("#myBookingWrap");
-  if (!wrap) return;
-
-  var active = state.sessionBookings
-    .map(findSlot)
-    .filter(function(s){ return s && s.status === "booked"; });
-
-  if (active.length === 0){
-    wrap.innerHTML = emptyStateHTML("No active reservations in this session", "You don't currently have an active parking booking. Reserve an available space to see it here.", "Book a parking slot");
-    var cta = $("#emptyStateCta");
-    if (cta) cta.addEventListener("click", function(){ goto("book"); });
-    return;
-  }
-
-  wrap.innerHTML = '<div class="booking-list">' + active.map(function(s){
-    return '<div class="booking-card">'
-      + '<div class="booking-card-top"><span class="booking-slot-badge">'+s.id+'</span><span class="status-chip active">ACTIVE</span></div>'
-      + '<div class="booking-grid">'
-      +   '<div class="booking-field"><div class="k">Vehicle</div><div class="v">'+esc(s.vehicle)+'</div></div>'
-      +   '<div class="booking-field"><div class="k">Customer</div><div class="v">'+esc(s.customer)+'</div></div>'
-      +   '<div class="booking-field"><div class="k">Duration</div><div class="v">'+s.duration+' hr'+(s.duration>1?'s':'')+'</div></div>'
-      +   '<div class="booking-field"><div class="k">Amount</div><div class="v">'+fmtMoney(s.fee)+'</div></div>'
-      + '</div>'
-      + '<div class="booking-actions">'
-      +   '<button class="btn btn-ghost btn-sm" data-view-details="'+s.id+'">View details</button>'
-      +   '<button class="btn btn-danger btn-sm" data-cancel="'+s.id+'">Cancel booking</button>'
-      + '</div></div>';
-  }).join("") + '</div>';
-}
-
-/* ===================== RENDER: AI ASSISTANT ===================== */
-var GAUGE_CIRC = 2 * Math.PI * 72;
-function renderAI(){
-  var pct = state.recommendation ? state.recommendation.occupancyRate : (state.stats ? state.stats.occupancyRate : occupancyPercent());
-  var level = state.recommendation ? state.recommendation.trafficLevel : trafficStatus(pct).level;
-  var msg = state.recommendation ? state.recommendation.trafficMessage : trafficStatus(pct).msg;
-  var recSlotId = state.recommendation ? state.recommendation.recommendedSlotId : (recommendSlot() ? recommendSlot().id : null);
-  var reason = state.recommendation ? state.recommendation.reason : "Closest available slot based on current parking order.";
-
-  var offset = GAUGE_CIRC - (Math.min(pct, 100) / 100) * GAUGE_CIRC;
-  var fillColor = pct >= 75 ? "var(--red-strong)" : (pct >= 40 ? "var(--amber-strong)" : "var(--green-strong)");
-  var cls = pct >= 75 ? "traffic-peak" : (pct >= 40 ? "traffic-mod" : "traffic-low");
-
-  var gaugeFill = $("#gaugeFill");
-  if (gaugeFill){
-    gaugeFill.style.strokeDashoffset = offset;
-    gaugeFill.style.stroke = fillColor;
-  }
-  var gaugeNum = $("#gaugeNum");
-  if (gaugeNum) gaugeNum.textContent = Math.round(pct) + "%";
-
-  var badge = $("#trafficBadge");
-  if (badge){
-    badge.className = "traffic-badge " + cls;
-    var tIcon = level === "PEAK RUSH"
-      ? '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2L22 20H2L12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
-      : (level === "MODERATE TRAFFIC"
-        ? '<svg viewBox="0 0 24 24" fill="none"><path d="M12 4V14M12 17.5V17.51" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
-        : '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-    badge.innerHTML = tIcon + level;
-  }
-  var trafficMsgEl = $("#trafficMsg");
-  if (trafficMsgEl) trafficMsgEl.textContent = msg;
-
-  var aiRecWrap = $("#aiRecWrap");
-  if (aiRecWrap){
-    if (recSlotId){
-      aiRecWrap.innerHTML = '<div class="ai-rec-slot"><div class="big">' + recSlotId + '</div><div class="reason">' + esc(reason) + '</div></div>'
-        + '<button class="btn btn-primary btn-block" id="aiBookRecBtn" data-rec-id="' + recSlotId + '">Book recommended slot (' + recSlotId + ')</button>';
-    } else {
-      aiRecWrap.innerHTML = '<div class="ai-none">' + esc(reason) + '</div>';
-    }
-  }
-}
-
-/* ===================== RENDER: HISTORY ===================== */
-function historyRows(filtered){
-  if (!filtered || filtered.length === 0){
-    return '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none"><path d="M4 4V10H10" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 15C5.9 18.4 9.2 20.8 13 20.8C17.9 20.8 21.8 16.9 21.8 12C21.8 7.1 17.9 3.2 13 3.2" stroke="currentColor" stroke-width="1.6"/></svg><h3>No booking history yet</h3><p>Bookings, cancellations, and maintenance actions appear here live from the backend database.</p></div>';
-  }
-  var clsMap = { BOOKED:"booked", CANCELLED:"cancelled", BLOCKED:"blocked", UNBLOCKED:"unblocked" };
-  var rows = filtered.map(function(h){
-    var act = h.action || "BOOKED";
-    var cls = clsMap[act] || "booked";
-    var slot = h.slotId || h.slot || "";
-    var cust = h.customerName || h.customer || "";
-    var veh = h.vehicleNumber || h.vehicle || "";
-    var dur = h.durationHours != null ? h.durationHours : (h.duration || 0);
-    var fee = h.fee != null ? h.fee : 0;
-    var durTxt = dur > 0 ? (dur + ' hr' + (dur > 1 ? 's' : '')) : '&mdash;';
-    var feeTxt = fee > 0 ? fmtMoney(fee) : '&mdash;';
-    var timeTxt = formatTimestamp(h.timestamp);
-    var statusTxt = h.status || act;
-    return '<tr><td>'+esc(timeTxt)+'</td><td><span class="action-badge '+cls+'">'+esc(act)+'</span></td><td>'+esc(slot)+'</td><td>'+(cust ? esc(cust) : '&mdash;')+'</td><td>'+(veh ? esc(veh) : '&mdash;')+'</td><td>'+durTxt+'</td><td>'+feeTxt+'</td><td>'+esc(statusTxt)+'</td></tr>';
-  }).join("");
-  return '<div class="table-wrap"><table><thead><tr><th>Date/Time</th><th>Action</th><th>Slot</th><th>Customer</th><th>Vehicle</th><th>Duration</th><th>Fee</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-}
-
-function renderHistory(){
-  var slotFilterSel = $("#historySlotFilter");
-  if (slotFilterSel && slotFilterSel.options.length <= 1){
-    state.slots.forEach(function(s){
-      var o = document.createElement("option"); o.value = s.id; o.textContent = s.id;
-      slotFilterSel.appendChild(o);
-    });
-  }
-
-  var wrap = $("#historyTableWrap");
-  if (!wrap) return;
-
-  var q = ($("#historySearch") ? $("#historySearch").value : "").toLowerCase().trim();
-  var actionF = $("#historyStatusFilter") ? $("#historyStatusFilter").value : "";
-  var slotF = $("#historySlotFilter") ? $("#historySlotFilter").value : "";
-
-  var filtered = state.bookingHistory.filter(function(h){
-    var act = h.action || "";
-    var slot = h.slotId || h.slot || "";
-    var cust = (h.customerName || h.customer || "").toLowerCase();
-    var veh = (h.vehicleNumber || h.vehicle || "").toLowerCase();
-    if (actionF && act !== actionF) return false;
-    if (slotF && slot !== slotF) return false;
-    if (q && cust.indexOf(q) === -1 && veh.indexOf(q) === -1 && slot.toLowerCase().indexOf(q) === -1) return false;
-    return true;
-  });
-
-  wrap.innerHTML = historyRows(filtered);
-}
-
-/* ===================== RENDER: ADMIN ===================== */
-function renderAdmin(){
-  if (!state.isAdmin) return;
-  var rev = state.adminRevenue;
-  var totalRev = rev ? rev.totalRevenue : (state.stats ? state.stats.totalRevenue : 0);
-  var totalBookings = rev ? rev.totalBookings : (state.stats ? state.stats.totalBookings : 0);
-  var cancelled = rev ? rev.cancelledBookings : 0;
-  var active = rev ? rev.activeBookings : (state.stats ? state.stats.occupied : 0);
-  var avg = rev ? rev.averageBookingAmount : (totalBookings > 0 ? totalRev / totalBookings : 0);
-
-  var revEl = $("#adminRevenueAmt"); if (revEl) revEl.textContent = fmtMoney(totalRev);
-  var tbEl = $("#adminTotalBookings"); if (tbEl) tbEl.textContent = totalBookings;
-  var canEl = $("#adminCancelled"); if (canEl) canEl.textContent = cancelled;
-  var actEl = $("#adminActive"); if (actEl) actEl.textContent = active;
-  var avgEl = $("#adminAvg"); if (avgEl) avgEl.textContent = fmtMoney(avg);
-
-  var statGrid = $("#adminStatGrid");
-  if (statGrid) statGrid.innerHTML = statCardsHTML("admin");
-
-  var maintGrid = $("#maintGrid");
-  if (maintGrid){
-    maintGrid.innerHTML = state.slots.map(function(s){
-      var isMaint = s.status === "maintenance";
-      var isBooked = s.status === "booked";
-      var btn = isMaint
-        ? '<button class="btn btn-ghost btn-sm btn-block" data-unblock="'+s.id+'">Unblock slot</button>'
-        : '<button class="btn btn-ghost btn-sm btn-block" data-block="'+s.id+'" '+(isBooked?'disabled title="Active booking must be cancelled first"':'')+'>Block slot</button>';
-      var pillCls = isMaint ? "amber" : (isBooked ? "red" : "green");
-      return '<div class="maint-slot"><div class="id">'+s.id+'</div><span class="slot-status-pill" style="background:var(--'+pillCls+'-bg);color:var(--'+pillCls+');">'
-        + (isMaint?ICON_WRENCH:(isBooked?ICON_CAR:ICON_CHECK)) + s.status.toUpperCase() + '</span>' + btn + '</div>';
-    }).join("");
-  }
-
-  var adminHist = $("#adminHistoryWrap");
-  if (adminHist) adminHist.innerHTML = historyRows(state.bookingHistory);
-}
-
-/* ===================== MASTER RENDER ===================== */
-function render(){
-  var statGrid = $("#statGrid");
-  if (statGrid) statGrid.innerHTML = statCardsHTML("dash");
-  renderSlotGrids();
-  renderMyBooking();
-  renderAI();
-  renderHistory();
-  if (state.isAdmin) renderAdmin();
-  var notifDot = $("#notifDot");
-  if (notifDot) notifDot.style.display = occupancyPercent() >= 75 ? "block" : "none";
-  saveClientPrefs();
-}
-
-/* ===================== DATA SYNC ===================== */
-async function refreshData(silent){
-  try {
-    var pSlots = API.getSlots();
-    var pStats = API.getDashboardStats().catch(function(){ return null; });
-    var pRec = API.getRecommendation().catch(function(){ return null; });
-    var pHist = API.getHistory().catch(function(){ return null; });
-
-    var pRev = null;
-    if (state.isAdmin && state.adminToken){
-      pRev = API.getAdminRevenue(state.adminToken).catch(function(err){
-        if (err.status === 401) handleAdminLogout(true);
-        return null;
-      });
-    }
-
-    var resSlots = await pSlots;
-    var resStats = await pStats;
-    var resRec = await pRec;
-    var resHist = await pHist;
-    var resRev = pRev ? await pRev : null;
-
-    if (Array.isArray(resSlots)){
-      state.slots = resSlots.map(normalizeSlot);
-    }
-    if (resStats) state.stats = resStats;
-    if (resRec) state.recommendation = resRec;
-    if (Array.isArray(resHist)) state.bookingHistory = resHist;
-    if (resRev) state.adminRevenue = resRev;
-
-    render();
-  } catch(err) {
-    if (!silent){
-      toast("error", "Connection error", err.message || "Unable to sync with parking server.");
-    }
-  }
-}
-
-/* ===================== ADMIN SESSION LOGIC ===================== */
-function handleAdminLoginSuccess(token){
-  state.adminToken = token;
-  state.isAdmin = true;
-  try { sessionStorage.setItem(ADMIN_TOKEN_KEY, token); } catch(e){}
-  updateAdminUI();
-  goto("admin");
-  refreshData(true);
-  toast("success", "Welcome back", "Signed in to the admin dashboard.");
-}
-
-function handleAdminLogout(expired){
-  if (state.adminToken){
-    API.adminLogout(state.adminToken).catch(function(){});
-  }
-  state.adminToken = null;
-  state.isAdmin = false;
-  state.adminRevenue = null;
-  try { sessionStorage.removeItem(ADMIN_TOKEN_KEY); } catch(e){}
-  updateAdminUI();
-  goto(expired ? "admin-login" : "dashboard");
-  if (expired){
-    toast("warning", "Session expired", "Admin session expired. Please log in again.");
-  } else {
-    toast("info", "Signed out", "You have left the admin dashboard.");
-  }
-  render();
-}
-
-function updateAdminUI(){
-  var profileInitial = $("#profileInitial");
-  var profileLabel = $("#profileLabel");
-  if (state.isAdmin){
-    if (profileInitial) profileInitial.textContent = "A";
-    if (profileLabel) profileLabel.textContent = "Admin";
-  } else {
-    if (profileInitial) profileInitial.textContent = "G";
-    if (profileLabel) profileLabel.textContent = "Guest User";
-  }
-}
-
-/* ===================== MAINTENANCE (ADMIN) ===================== */
-async function blockSlot(id){
-  if (!state.isAdmin || !state.adminToken){
-    toast("error", "Unauthorized", "Please sign in as admin first.");
-    goto("admin-login");
-    return;
-  }
-  var slot = findSlot(id);
-  if (slot && slot.status === "booked"){
-    toast("warning", "Cannot block " + id, "Slot has an active booking. Cancel it first.");
-    return;
-  }
-  try {
-    await API.blockSlot(id, state.adminToken);
-    toast("warning", "Slot " + id + " blocked", "Marked as maintenance.");
-    await refreshData(true);
-  } catch(err){
-    if (err.status === 401){
-      handleAdminLogout(true);
-    } else {
-      toast("error", "Action failed", err.message || "Failed to block slot.");
-    }
-  }
-}
-
-async function unblockSlot(id){
-  if (!state.isAdmin || !state.adminToken){
-    toast("error", "Unauthorized", "Please sign in as admin first.");
-    goto("admin-login");
-    return;
-  }
-  try {
-    await API.unblockSlot(id, state.adminToken);
-    toast("info", "Slot " + id + " unblocked", "It is available again.");
-    await refreshData(true);
-  } catch(err){
-    if (err.status === 401){
-      handleAdminLogout(true);
-    } else {
-      toast("error", "Action failed", err.message || "Failed to unblock slot.");
-    }
-  }
-}
-
-/* ===================== MODALS ===================== */
-function openModal(html){
-  var backdrop = document.createElement("div");
-  backdrop.className = "modal-backdrop";
-  backdrop.innerHTML = html;
-  var root = document.getElementById("modalRoot") || document.body;
-  root.appendChild(backdrop);
-  requestAnimationFrame(function(){ backdrop.classList.add("show"); });
-  backdrop.addEventListener("click", function(e){ if (e.target === backdrop) closeModal(backdrop); });
-  return backdrop;
-}
-
-function closeModal(backdrop){
-  backdrop.classList.remove("show");
-  setTimeout(function(){ backdrop.remove(); }, 200);
-}
-
-function openBookingModal(slotId){
-  var slot = findSlot(slotId);
-  if (!slot || slot.status !== "available"){
-    toast("error", "Slot unavailable", "Slot " + slotId + " is no longer available.");
-    return;
-  }
-  var html =
-    '<div class="modal">'
-    + '<div class="modal-head"><h3>Book parking &mdash; ' + slot.id + '</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
-    + '<div class="modal-body">'
-    +   '<div class="field"><label>Parking slot</label><div class="field-static">' + slot.id + ' (₹' + RATE_PER_HOUR + ' / hour)</div></div>'
-    +   '<div class="field" id="f-customer"><label for="in-customer">Customer name</label><input id="in-customer" type="text" placeholder="e.g. Rahul Sharma" autocomplete="name"><div class="field-error">Customer name cannot be empty.</div></div>'
-    +   '<div class="field" id="f-vehicle"><label for="in-vehicle">Vehicle number</label><input id="in-vehicle" type="text" placeholder="e.g. DL-01-AB-1234" autocomplete="off"><div class="field-error">Vehicle number cannot be empty.</div></div>'
-    +   '<div class="field" id="f-duration"><label for="in-duration">Parking duration</label><select id="in-duration">'
-    +     '<option value="">Select duration</option>'
-    +     [1,2,3,4,5,6,8,12,24].map(function(h){ return '<option value="'+h+'">'+h+(h===1?' hour':' hours')+'</option>'; }).join("")
-    +   '</select><div class="field-error">Select a parking duration.</div></div>'
-    +   '<div class="summary-box">'
-    +     '<div class="summary-row"><span class="k">Rate</span><span class="v">₹' + RATE_PER_HOUR + ' / hour</span></div>'
-    +     '<div class="summary-row total"><span class="k">Total amount</span><span class="v" id="liveTotal">₹0</span></div>'
-    +   '</div>'
-    +   '<button class="btn btn-primary btn-block" id="confirmBookingBtn">Continue to confirm</button>'
-    + '</div></div>';
-
-  var backdrop = openModal(html);
-  var durSel = $("#in-duration", backdrop);
-  durSel.addEventListener("change", function(){
-    var h = parseInt(durSel.value || "0", 10);
-    $("#liveTotal", backdrop).textContent = fmtMoney(h * RATE_PER_HOUR);
-  });
-  $("[data-close]", backdrop).addEventListener("click", function(){ closeModal(backdrop); });
-
-  $("#confirmBookingBtn", backdrop).addEventListener("click", function(){
-    var name = $("#in-customer", backdrop).value.trim();
-    var vehicle = $("#in-vehicle", backdrop).value.trim();
-    var duration = parseInt(durSel.value || "0", 10);
-
-    var valid = true;
-    $("#f-customer", backdrop).classList.toggle("invalid", !name); if (!name) valid = false;
-    $("#f-vehicle", backdrop).classList.toggle("invalid", !vehicle); if (!vehicle) valid = false;
-    $("#f-duration", backdrop).classList.toggle("invalid", !(duration > 0)); if (!(duration > 0)) valid = false;
-    if (!valid) return;
-
-    var fresh = findSlot(slotId);
-    if (!fresh || fresh.status !== "available"){
-      toast("error", "Slot unavailable", "Slot " + slotId + " is no longer available.");
-      closeModal(backdrop);
-      refreshData(true);
+/* ===================== CUSTOMER APP CONTROLLER ===================== */
+const CustomerApp = {
+  currentSubview: 'cust-dashboard',
+  selectedSlot: null,
+  recommendedSlot: null,
+
+  handleRoute(path) {
+    if (path === '/customer/parking') this.nav('cust-parking', null);
+    else if (path === '/customer/bookings') this.nav('cust-bookings', null);
+    else if (path === '/customer/history') this.nav('cust-history', null);
+    else if (path === '/customer/profile') this.nav('cust-profile', null);
+    else this.nav('cust-dashboard', null);
+  },
+
+  nav(subviewId, path) {
+    this.currentSubview = subviewId;
+    if (path && Router.currentPath !== path) {
+      Router.navigate(path);
       return;
     }
 
-    closeModal(backdrop);
-    openConfirmModal(slotId, name, vehicle, duration);
-  });
-}
+    // Toggle subview containers
+    document.querySelectorAll('#view-customer-area .subview').forEach(el => el.classList.remove('active'));
+    const target = document.getElementById(`subview-${subviewId}`);
+    if (target) target.classList.add('active');
 
-function openConfirmModal(slotId, name, vehicle, duration){
-  var fee = duration * RATE_PER_HOUR;
-  var html =
-    '<div class="modal">'
-    + '<div class="modal-head"><h3>Confirm reservation</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
-    + '<div class="modal-body">'
-    +   '<div class="summary-box">'
-    +     '<div class="summary-row"><span class="k">Parking slot</span><span class="v">' + slotId + '</span></div>'
-    +     '<div class="summary-row"><span class="k">Customer</span><span class="v">' + esc(name) + '</span></div>'
-    +     '<div class="summary-row"><span class="k">Vehicle</span><span class="v">' + esc(vehicle) + '</span></div>'
-    +     '<div class="summary-row"><span class="k">Duration</span><span class="v">' + duration + ' hour' + (duration>1?'s':'') + '</span></div>'
-    +     '<div class="summary-row"><span class="k">Rate</span><span class="v">₹' + RATE_PER_HOUR + ' / hour</span></div>'
-    +     '<div class="summary-row total"><span class="k">Total</span><span class="v">' + fmtMoney(fee) + '</span></div>'
-    +   '</div>'
-    +   '<button class="btn btn-primary btn-block" id="finalConfirmBtn">Confirm booking</button>'
-    +   '<button class="btn btn-ghost btn-block" data-close style="margin-top:8px;">Go back</button>'
-    + '</div></div>';
+    // Update active nav link
+    document.querySelectorAll('#view-customer-area .nav-link').forEach(el => {
+      el.classList.toggle('active', el.dataset.subview === subviewId);
+    });
 
-  var backdrop = openModal(html);
-  $all("[data-close]", backdrop).forEach(function(b){ b.addEventListener("click", function(){ closeModal(backdrop); }); });
-
-  $("#finalConfirmBtn", backdrop).addEventListener("click", async function(){
-    var btn = $("#finalConfirmBtn", backdrop);
-    btn.disabled = true;
-    btn.textContent = "Reserving slot...";
-
-    try {
-      await API.bookSlot(slotId, {
-        customerName: name,
-        vehicleNumber: vehicle,
-        durationHours: duration
-      });
-
-      if (state.sessionBookings.indexOf(slotId) === -1){
-        state.sessionBookings.push(slotId);
-        saveSessionBookings();
-      }
-
-      closeModal(backdrop);
-      await refreshData(true);
-      toast("success", "Booking confirmed!", "Slot " + slotId + " reserved successfully (" + fmtMoney(fee) + ").");
-    } catch(err){
-      btn.disabled = false;
-      btn.textContent = "Confirm booking";
-      toast("error", "Booking rejected", err.message || "Unable to reserve slot.");
-      if (err.status === 409 || err.status === 404){
-        closeModal(backdrop);
-        refreshData(true);
-      }
+    // Populate user info in header
+    const user = Session.getCustomerUser();
+    if (user) {
+      document.getElementById('custGreeting').innerText = `Hello, ${user.name}`;
+      document.getElementById('custUserNameBadge').innerText = user.email;
     }
-  });
-}
 
-function openDetailsModal(slotId){
-  var s = findSlot(slotId);
-  if (!s || s.status !== "booked") return;
-  var html =
-    '<div class="modal">'
-    + '<div class="modal-head"><h3>Booking details</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
-    + '<div class="modal-body">'
-    +   '<div class="summary-box">'
-    +     '<div class="summary-row"><span class="k">Slot</span><span class="v">' + s.id + '</span></div>'
-    +     '<div class="summary-row"><span class="k">Customer</span><span class="v">' + esc(s.customer) + '</span></div>'
-    +     '<div class="summary-row"><span class="k">Vehicle</span><span class="v">' + esc(s.vehicle) + '</span></div>'
-    +     '<div class="summary-row"><span class="k">Duration</span><span class="v">' + s.duration + ' hour' + (s.duration>1?'s':'') + '</span></div>'
-    +     '<div class="summary-row"><span class="k">Booked at</span><span class="v">' + esc(s.bookedAt||'&mdash;') + '</span></div>'
-    +     '<div class="summary-row total"><span class="k">Amount</span><span class="v">' + fmtMoney(s.fee) + '</span></div>'
-    +   '</div>'
-    +   '<button class="btn btn-danger btn-block" data-cancel="' + s.id + '" id="detailsCancelBtn">Cancel booking</button>'
-    + '</div></div>';
+    this.refreshCurrentView();
+  },
 
-  var backdrop = openModal(html);
-  $("[data-close]", backdrop).addEventListener("click", function(){ closeModal(backdrop); });
-  $("#detailsCancelBtn", backdrop).addEventListener("click", function(){ closeModal(backdrop); openCancelModal(s.id); });
-}
-
-function openCancelModal(slotId){
-  var s = findSlot(slotId);
-  if (!s || s.status !== "booked"){
-    toast("warning", "Nothing to cancel", "Slot " + slotId + " does not have an active booking.");
-    return;
-  }
-  var html =
-    '<div class="modal">'
-    + '<div class="modal-head"><h3>Cancel parking booking?</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
-    + '<div class="modal-body">'
-    +   '<div class="summary-box">'
-    +     '<div class="summary-row"><span class="k">Slot</span><span class="v">' + s.id + '</span></div>'
-    +     '<div class="summary-row"><span class="k">Customer</span><span class="v">' + esc(s.customer) + '</span></div>'
-    +     '<div class="summary-row"><span class="k">Vehicle</span><span class="v">' + esc(s.vehicle) + '</span></div>'
-    +     '<div class="summary-row"><span class="k">Amount</span><span class="v">' + fmtMoney(s.fee) + '</span></div>'
-    +   '</div>'
-    +   '<button class="btn btn-danger btn-block" id="doCancelBtn">Yes, cancel booking</button>'
-    +   '<button class="btn btn-ghost btn-block" data-close style="margin-top:8px;">Keep booking</button>'
-    + '</div></div>';
-
-  var backdrop = openModal(html);
-  $all("[data-close]", backdrop).forEach(function(b){ b.addEventListener("click", function(){ closeModal(backdrop); }); });
-
-  $("#doCancelBtn", backdrop).addEventListener("click", async function(){
-    var btn = $("#doCancelBtn", backdrop);
-    btn.disabled = true;
-    btn.textContent = "Cancelling...";
-
-    try {
-      await API.cancelSlot(slotId);
-      var idx = state.sessionBookings.indexOf(slotId);
-      if (idx !== -1){
-        state.sessionBookings.splice(idx, 1);
-        saveSessionBookings();
-      }
-      closeModal(backdrop);
-      await refreshData(true);
-      toast("success", "Booking cancelled", "Slot " + slotId + " is now available.");
-    } catch(err){
-      btn.disabled = false;
-      btn.textContent = "Yes, cancel booking";
-      toast("error", "Cancellation failed", err.message || "Failed to cancel booking.");
-      if (err.status === 409 || err.status === 404){
-        closeModal(backdrop);
-        refreshData(true);
-      }
+  refreshCurrentView() {
+    switch (this.currentSubview) {
+      case 'cust-dashboard':
+        this.loadDashboard();
+        break;
+      case 'cust-parking':
+        this.loadParkingSlots();
+        break;
+      case 'cust-bookings':
+        this.loadActiveBookings();
+        break;
+      case 'cust-history':
+        this.loadHistory();
+        break;
+      case 'cust-profile':
+        this.loadProfile();
+        break;
     }
-  });
-}
+  },
 
-/* ===================== EVENT DELEGATION ===================== */
-document.addEventListener("click", function(e){
-  var bookBtn = e.target.closest("[data-book]");
-  if (bookBtn){ openBookingModal(bookBtn.getAttribute("data-book")); return; }
-
-  var cancelBtn = e.target.closest("[data-cancel]");
-  if (cancelBtn){ openCancelModal(cancelBtn.getAttribute("data-cancel")); return; }
-
-  var blockBtn = e.target.closest("[data-block]");
-  if (blockBtn && !blockBtn.disabled){ blockSlot(blockBtn.getAttribute("data-block")); return; }
-
-  var unblockBtn = e.target.closest("[data-unblock]");
-  if (unblockBtn){ unblockSlot(unblockBtn.getAttribute("data-unblock")); return; }
-
-  var detailsBtn = e.target.closest("[data-view-details]");
-  if (detailsBtn){ openDetailsModal(detailsBtn.getAttribute("data-view-details")); return; }
-
-  var recBtn = e.target.closest("#aiBookRecBtn");
-  if (recBtn){
-    var targetId = recBtn.getAttribute("data-rec-id") || (recommendSlot() ? recommendSlot().id : null);
-    if (targetId) openBookingModal(targetId);
-    return;
-  }
-});
-
-/* ===================== HISTORY FILTERS ===================== */
-var historyDebounceTimer = null;
-function triggerHistoryQuery(){
-  clearTimeout(historyDebounceTimer);
-  historyDebounceTimer = setTimeout(async function(){
-    var actionF = $("#historyStatusFilter") ? $("#historyStatusFilter").value : "";
-    var slotF = $("#historySlotFilter") ? $("#historySlotFilter").value : "";
-    var q = $("#historySearch") ? ($("#historySearch").value || "").trim() : "";
-
+  async loadDashboard() {
+    const token = Session.getCustomerToken();
     try {
-      var filtered = await API.getHistory({ action: actionF, slotId: slotF, search: q });
-      var wrap = $("#historyTableWrap");
-      if (wrap) wrap.innerHTML = historyRows(filtered || []);
-    } catch(e){
-      renderHistory();
+      const [slots, bookings, rec] = await Promise.all([
+        Api.getCustomerSlots(token),
+        Api.getCustomerBookings(token),
+        Api.getRecommendation()
+      ]);
+
+      const avail = slots.filter(s => s.status === 'AVAILABLE').length;
+      document.getElementById('custKpiActive').innerText = bookings.length;
+      document.getElementById('custKpiAvail').innerText = avail;
+
+      // Recommendation card
+      if (rec && rec.recommendedSlotId) {
+        this.recommendedSlot = rec.recommendedSlotId;
+        document.getElementById('custRecTitle').innerText = `Recommended: Slot ${rec.recommendedSlotId} (${rec.trafficLevel})`;
+        document.getElementById('custRecMsg').innerText = rec.reason;
+        document.getElementById('custRecBtn').style.display = 'inline-flex';
+      } else {
+        document.getElementById('custRecTitle').innerText = 'No Recommended Slots Available';
+        document.getElementById('custRecMsg').innerText = 'All parking spaces are currently occupied or in maintenance.';
+        document.getElementById('custRecBtn').style.display = 'none';
+      }
+
+      // Quick slot preview
+      this.renderSlotsGrid(slots, 'custQuickSlotsGrid');
+    } catch (e) {
+      App.toast('Failed to load dashboard data: ' + e.message, 'error');
     }
-  }, 250);
-}
+  },
 
-var hSearch = $("#historySearch"); if (hSearch) hSearch.addEventListener("input", triggerHistoryQuery);
-var hStatus = $("#historyStatusFilter"); if (hStatus) hStatus.addEventListener("change", triggerHistoryQuery);
-var hSlot = $("#historySlotFilter"); if (hSlot) hSlot.addEventListener("change", triggerHistoryQuery);
+  async loadParkingSlots() {
+    const token = Session.getCustomerToken();
+    try {
+      const slots = await Api.getCustomerSlots(token);
+      this.renderSlotsGrid(slots, 'custFullSlotsGrid');
+    } catch (e) {
+      App.toast('Failed to load parking slots: ' + e.message, 'error');
+    }
+  },
 
-/* ===================== ADMIN LOGIN FORM ===================== */
-var loginForm = $("#adminLoginForm");
-if (loginForm){
-  loginForm.addEventListener("submit", async function(e){
+  renderSlotsGrid(slots, containerId) {
+    const cont = document.getElementById(containerId);
+    if (!cont) return;
+    cont.innerHTML = slots.map(s => {
+      const isAvail = s.status === 'AVAILABLE';
+      const isMaint = s.status === 'MAINTENANCE';
+      const badgeClass = isAvail ? 'badge-available' : (isMaint ? 'badge-maintenance' : 'badge-booked');
+      const actionBtn = isAvail
+        ? `<button class="btn btn-primary btn-sm" onclick="CustomerApp.openBookingModal('${s.id}')">Book This Slot</button>`
+        : `<button class="btn btn-secondary btn-sm" disabled>${isMaint ? 'Under Maintenance' : 'Occupied'}</button>`;
+
+      return `
+        <div class="slot-card status-${s.status}">
+          <div class="slot-card-head">
+            <span class="slot-id-badge">${s.id}</span>
+            <span class="badge ${badgeClass}">${s.status}</span>
+          </div>
+          <div class="slot-info-row">
+            <span>Rate</span>
+            <span class="slot-info-val">₹30 / hr</span>
+          </div>
+          <div class="slot-info-row">
+            <span>Availability</span>
+            <span class="slot-info-val">${isAvail ? 'Open for Reservation' : (isMaint ? 'Blocked' : 'Reserved')}</span>
+          </div>
+          <div style="margin-top:auto; padding-top:10px;">
+            ${actionBtn}
+          </div>
+        </div>
+      `;
+    }).join('');
+  },
+
+  async loadActiveBookings() {
+    const token = Session.getCustomerToken();
+    const cont = document.getElementById('custActiveBookingsContainer');
+    try {
+      const bookings = await Api.getCustomerBookings(token);
+      if (!bookings || bookings.length === 0) {
+        cont.innerHTML = `
+          <div class="empty-box">
+            <div style="font-size:32px; margin-bottom:12px;">🅿️</div>
+            <h3>No Active Bookings</h3>
+            <p style="margin-bottom:16px;">You have no active slot reservations right now.</p>
+            <button class="btn btn-primary" onclick="CustomerApp.nav('cust-parking', '/customer/parking')">Find Available Parking</button>
+          </div>
+        `;
+        return;
+      }
+
+      cont.innerHTML = `
+        <div class="slots-grid">
+          ${bookings.map(b => `
+            <div class="card" style="border-left:4px solid var(--amber-strong);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span style="font-size:22px; font-weight:700; font-family:var(--font-head);">${b.id}</span>
+                <span class="badge badge-booked">ACTIVE BOOKING</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px; font-size:13.5px; margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--text-muted);">Vehicle:</span>
+                  <strong>${b.vehicleNumber || 'N/A'}</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--text-muted);">Duration:</span>
+                  <strong>${b.durationHours} Hours</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--text-muted);">Total Fee:</span>
+                  <strong style="color:var(--blue-strong);">₹${b.fee}</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                  <span style="color:var(--text-muted);">Booked At:</span>
+                  <span>${b.bookedAt ? new Date(b.bookedAt).toLocaleTimeString() : 'Recent'}</span>
+                </div>
+              </div>
+              <button class="btn btn-danger-outline btn-sm" style="width:100%;" onclick="CustomerApp.cancelBooking('${b.id}')">
+                Cancel Reservation
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } catch (e) {
+      cont.innerHTML = `<div class="empty-box" style="color:var(--red-strong);">Failed to load bookings: ${e.message}</div>`;
+    }
+  },
+
+  async cancelBooking(slotId) {
+    if (!confirm(`Are you sure you want to cancel your booking for slot ${slotId}?`)) return;
+    const token = Session.getCustomerToken();
+    try {
+      await Api.customerCancelSlot(slotId, token);
+      App.toast(`Slot ${slotId} booking cancelled. Slot returned to available.`, 'success');
+      this.refreshCurrentView();
+    } catch (e) {
+      App.toast(e.message || 'Failed to cancel booking.', 'error');
+    }
+  },
+
+  async loadHistory() {
+    const token = Session.getCustomerToken();
+    const tbody = document.getElementById('custHistoryTbody');
+    try {
+      const history = await Api.getCustomerHistory(token);
+      if (!history || history.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:32px; color:var(--text-muted);">No history entries found under your account.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = history.map(h => {
+        const badgeClass = h.action === 'BOOKED' ? 'badge-available' : (h.action === 'CANCELLED' ? 'badge-maintenance' : 'badge-booked');
+        return `
+          <tr>
+            <td><strong>${h.slotId}</strong></td>
+            <td><span class="badge ${badgeClass}">${h.action}</span></td>
+            <td>${h.vehicleNumber || '-'}</td>
+            <td>${h.durationHours ? h.durationHours + ' hrs' : '-'}</td>
+            <td>${h.fee ? '₹' + h.fee : '-'}</td>
+            <td>${h.timestamp ? new Date(h.timestamp).toLocaleString() : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--red-strong); text-align:center;">Failed to load history: ${e.message}</td></tr>`;
+    }
+  },
+
+  async loadProfile() {
+    const user = Session.getCustomerUser();
+    if (user) {
+      document.getElementById('profId').value = user.id || 'N/A';
+      document.getElementById('profName').value = user.name || '';
+      document.getElementById('profEmail').value = user.email || '';
+      document.getElementById('profRole').value = user.role || 'CUSTOMER';
+      document.getElementById('profDate').value = user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Active Member';
+    }
+  },
+
+  openBookingModal(slotId) {
+    this.selectedSlot = slotId;
+    document.getElementById('modalSlotId').innerText = slotId;
+    const user = Session.getCustomerUser();
+    document.getElementById('bookCustName').value = user ? user.name : '';
+    document.getElementById('bookVehicle').value = '';
+    document.getElementById('bookDuration').value = '3';
+    this.updatePriceCalculation();
+    document.getElementById('bookingModal').classList.add('active');
+  },
+
+  closeBookingModal() {
+    document.getElementById('bookingModal').classList.remove('active');
+  },
+
+  updatePriceCalculation() {
+    const hours = parseInt(document.getElementById('bookDuration').value, 10) || 1;
+    const fee = hours * 30;
+    document.getElementById('bookCalculatedFee').innerText = `₹${fee}`;
+  },
+
+  async submitBooking(e) {
     e.preventDefault();
-    var u = $("#adminUsername").value.trim();
-    var p = $("#adminPassword").value;
-    var submitBtn = $('button[type="submit"]', this);
-    if (submitBtn){ submitBtn.disabled = true; submitBtn.textContent = "Signing in..."; }
+    const btn = document.getElementById('bookSubmitBtn');
+    btn.disabled = true;
+    btn.innerText = 'Reserving...';
+
+    const user = Session.getCustomerUser();
+    const vehicleNumber = document.getElementById('bookVehicle').value.trim();
+    const durationHours = parseInt(document.getElementById('bookDuration').value, 10);
+    const token = Session.getCustomerToken();
 
     try {
-      var res = await API.adminLogin(u, p);
-      $("#adminPasswordField").classList.remove("invalid");
-      handleAdminLoginSuccess(res.token);
-    } catch(err){
-      $("#adminPasswordField").classList.add("invalid");
-      toast("error", "Sign-in failed", err.message || "Incorrect username or password.");
+      const res = await Api.customerBookSlot(this.selectedSlot, {
+        customerName: user ? user.name : 'Customer',
+        vehicleNumber: vehicleNumber,
+        durationHours: durationHours
+      }, token);
+
+      this.closeBookingModal();
+
+      // Show receipt modal
+      document.getElementById('receiptSlotId').innerText = res.id;
+      document.getElementById('receiptVehicle').innerText = res.vehicleNumber;
+      document.getElementById('receiptDuration').innerText = `${res.durationHours} Hours`;
+      document.getElementById('receiptFee').innerText = `₹${res.fee}`;
+      document.getElementById('receiptModal').classList.add('active');
+
+      App.toast(`Slot ${res.id} booked successfully for ₹${res.fee}!`, 'success');
+      this.refreshCurrentView();
+    } catch (err) {
+      App.toast(err.message || 'Booking failed. Slot may no longer be available.', 'error');
     } finally {
-      if (submitBtn){ submitBtn.disabled = false; submitBtn.textContent = "Sign in to dashboard"; }
+      btn.disabled = false;
+      btn.innerText = 'Confirm & Reserve Slot';
     }
-  });
-}
+  },
 
-var logoutBtn = $("#adminLogoutBtn");
-if (logoutBtn){
-  logoutBtn.addEventListener("click", function(){
-    handleAdminLogout(false);
-  });
-}
+  closeReceiptModal() {
+    document.getElementById('receiptModal').classList.remove('active');
+  }
+};
 
-/* ===================== RETRY BANNER ===================== */
-var bannerRetry = $("#backendBannerRetry");
-if (bannerRetry){
-  bannerRetry.addEventListener("click", function(){
-    refreshData(false);
-  });
-}
+/* ===================== ADMIN APP CONTROLLER ===================== */
+const AdminApp = {
+  currentSubview: 'admin-dashboard',
 
-/* ===================== SETTINGS ===================== */
-function applyTheme(){
-  if (state.theme === "dark") document.documentElement.setAttribute("data-theme","dark");
-  else if (state.theme === "light") document.documentElement.setAttribute("data-theme","light");
-  else document.documentElement.removeAttribute("data-theme");
-  var themeToggle = $("#themeToggle");
-  if (themeToggle) themeToggle.checked = state.theme === "dark";
-}
+  handleRoute(path) {
+    if (path === '/admin/slots') this.nav('admin-slots', null);
+    else if (path === '/admin/bookings') this.nav('admin-bookings', null);
+    else if (path === '/admin/customers') this.nav('admin-customers', null);
+    else if (path === '/admin/revenue') this.nav('admin-revenue', null);
+    else this.nav('admin-dashboard', null);
+  },
 
-var themeToggleEl = $("#themeToggle");
-if (themeToggleEl){
-  themeToggleEl.addEventListener("change", function(){
-    state.theme = this.checked ? "dark" : "system";
-    applyTheme();
-    saveClientPrefs();
-  });
-}
+  nav(subviewId, path) {
+    this.currentSubview = subviewId;
+    if (path && Router.currentPath !== path) {
+      Router.navigate(path);
+      return;
+    }
 
-var toastToggleEl = $("#toastToggle");
-if (toastToggleEl){
-  toastToggleEl.addEventListener("change", function(){
-    state.showToasts = this.checked;
-    saveClientPrefs();
-  });
-}
+    document.querySelectorAll('#view-admin-area .subview').forEach(el => el.classList.remove('active'));
+    const target = document.getElementById(`subview-${subviewId}`);
+    if (target) target.classList.add('active');
 
-var resetDataBtn = $("#resetDataBtn");
-if (resetDataBtn){
-  resetDataBtn.addEventListener("click", function(){
-    if (!confirm("Clear your session reservations and reload from backend database?")) return;
-    state.sessionBookings = [];
-    saveSessionBookings();
-    refreshData(false);
-    toast("info", "Session refreshed", "Reloaded live data from database.");
-  });
-}
+    document.querySelectorAll('#view-admin-area .nav-link').forEach(el => {
+      el.classList.toggle('active', el.dataset.subview === subviewId);
+    });
 
-/* ===================== INIT ===================== */
-loadClientPrefs();
-var toastToggle = $("#toastToggle");
-if (toastToggle) toastToggle.checked = state.showToasts;
-updateAdminUI();
-applyTheme();
-render();
-goto("dashboard");
+    this.refreshCurrentView();
+  },
 
-// Initial live data fetch
-refreshData(true);
+  refreshCurrentView() {
+    switch (this.currentSubview) {
+      case 'admin-dashboard':
+        this.loadDashboard();
+        break;
+      case 'admin-slots':
+        this.loadSlots();
+        break;
+      case 'admin-bookings':
+        this.loadBookings();
+        break;
+      case 'admin-customers':
+        this.loadCustomers();
+        break;
+      case 'admin-revenue':
+        this.loadRevenue();
+        break;
+    }
+  },
 
-// Periodic live sync every 10 seconds for multi-browser consistency
-setInterval(function(){
-  refreshData(true);
-}, 10000);
+  async loadDashboard() {
+    const token = Session.getAdminToken();
+    try {
+      const [slots, stats] = await Promise.all([
+        Api.getPublicSlots(),
+        Api.getPublicStats()
+      ]);
 
-// Window focus sync
-window.addEventListener("focus", function(){
-  refreshData(true);
-});
+      document.getElementById('admKpiTotal').innerText = stats.totalSlots;
+      document.getElementById('admKpiAvail').innerText = stats.available;
+      document.getElementById('admKpiOcc').innerText = stats.occupied;
+      document.getElementById('admKpiMaint').innerText = stats.maintenance;
+      document.getElementById('admKpiRev').innerText = `₹${stats.totalRevenue}`;
 
-})();
+      // Live matrix
+      const matrix = document.getElementById('admSlotsMatrix');
+      matrix.innerHTML = slots.map(s => {
+        const isAvail = s.status === 'AVAILABLE';
+        const isMaint = s.status === 'MAINTENANCE';
+        let actionBtn = '';
+        if (isAvail) {
+          actionBtn = `<button class="btn btn-danger-outline btn-sm" onclick="AdminApp.blockSlot('${s.id}')">Block for Repair</button>`;
+        } else if (isMaint) {
+          actionBtn = `<button class="btn btn-secondary btn-sm" onclick="AdminApp.unblockSlot('${s.id}')">Unblock Slot</button>`;
+        } else {
+          actionBtn = `<button class="btn btn-danger btn-sm" onclick="AdminApp.cancelBooking('${s.id}')">Admin Cancel</button>`;
+        }
+
+        return `
+          <div class="slot-card status-${s.status}">
+            <div class="slot-card-head">
+              <span class="slot-id-badge">${s.id}</span>
+              <span class="badge ${isAvail ? 'badge-available' : (isMaint ? 'badge-maintenance' : 'badge-booked')}">${s.status}</span>
+            </div>
+            <div class="slot-info-row">
+              <span>Customer</span>
+              <span class="slot-info-val">${s.customerName || '-'}</span>
+            </div>
+            <div class="slot-info-row">
+              <span>Vehicle</span>
+              <span class="slot-info-val">${s.vehicleNumber || '-'}</span>
+            </div>
+            <div style="margin-top:auto; padding-top:10px;">
+              ${actionBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch (e) {
+      App.toast('Failed to load admin stats: ' + e.message, 'error');
+    }
+  },
+
+  async loadSlots() {
+    const token = Session.getAdminToken();
+    try {
+      const slots = await Api.getPublicSlots();
+      const tbody = document.getElementById('admSlotsTableBody');
+      tbody.innerHTML = slots.map(s => {
+        const isAvail = s.status === 'AVAILABLE';
+        const isMaint = s.status === 'MAINTENANCE';
+        let btn = '';
+        if (isAvail) {
+          btn = `<button class="btn btn-danger-outline btn-sm" onclick="AdminApp.blockSlot('${s.id}')">Block Slot</button>`;
+        } else if (isMaint) {
+          btn = `<button class="btn btn-secondary btn-sm" onclick="AdminApp.unblockSlot('${s.id}')">Unblock Slot</button>`;
+        } else {
+          btn = `<button class="btn btn-danger btn-sm" onclick="AdminApp.cancelBooking('${s.id}')">Cancel Booking</button>`;
+        }
+
+        return `
+          <tr>
+            <td><strong>${s.id}</strong></td>
+            <td><span class="badge ${isAvail ? 'badge-available' : (isMaint ? 'badge-maintenance' : 'badge-booked')}">${s.status}</span></td>
+            <td>${s.customerName || '-'}</td>
+            <td>${s.vehicleNumber || '-'}</td>
+            <td>${s.durationHours ? s.durationHours + ' hrs' : '-'}</td>
+            <td>${s.fee ? '₹' + s.fee : '-'}</td>
+            <td>${btn}</td>
+          </tr>
+        `;
+      }).join('');
+    } catch (e) {
+      App.toast('Failed to load slots: ' + e.message, 'error');
+    }
+  },
+
+  async blockSlot(slotId) {
+    if (!confirm(`Block slot ${slotId} for maintenance? Customers will not be able to book it.`)) return;
+    const token = Session.getAdminToken();
+    try {
+      await Api.adminBlockSlot(slotId, token);
+      App.toast(`Slot ${slotId} is now set to MAINTENANCE.`, 'success');
+      this.refreshCurrentView();
+    } catch (e) {
+      App.toast(e.message || 'Failed to block slot.', 'error');
+    }
+  },
+
+  async unblockSlot(slotId) {
+    const token = Session.getAdminToken();
+    try {
+      await Api.adminUnblockSlot(slotId, token);
+      App.toast(`Slot ${slotId} unblocked and returned to AVAILABLE.`, 'success');
+      this.refreshCurrentView();
+    } catch (e) {
+      App.toast(e.message || 'Failed to unblock slot.', 'error');
+    }
+  },
+
+  async cancelBooking(slotId) {
+    if (!confirm(`Admin override: Cancel active booking on slot ${slotId}?`)) return;
+    const token = Session.getAdminToken();
+    try {
+      await Api.adminCancelBooking(slotId, token);
+      App.toast(`Booking on slot ${slotId} cancelled by admin.`, 'success');
+      this.refreshCurrentView();
+    } catch (e) {
+      App.toast(e.message || 'Failed to cancel booking.', 'error');
+    }
+  },
+
+  async loadBookings() {
+    const token = Session.getAdminToken();
+    const tbody = document.getElementById('admBookingsTableBody');
+    try {
+      const bookings = await Api.getAdminBookings(token);
+      if (!bookings || bookings.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">No active bookings across campus.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = bookings.map(b => `
+        <tr>
+          <td><strong>${b.id}</strong></td>
+          <td>${b.customerName || '-'}</td>
+          <td>${b.vehicleNumber || '-'}</td>
+          <td>${b.durationHours} hrs</td>
+          <td>₹${b.fee}</td>
+          <td>${b.bookedAt ? new Date(b.bookedAt).toLocaleTimeString() : 'Active'}</td>
+          <td>
+            <button class="btn btn-danger-outline btn-sm" onclick="AdminApp.cancelBooking('${b.id}')">Cancel</button>
+          </td>
+        </tr>
+      `).join('');
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="7" style="color:var(--red-strong); text-align:center;">Failed to load bookings: ${e.message}</td></tr>`;
+    }
+  },
+
+  async loadCustomers() {
+    const token = Session.getAdminToken();
+    const tbody = document.getElementById('admCustomersTableBody');
+    try {
+      const customers = await Api.getAdminCustomers(token);
+      if (!customers || customers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--text-muted);">No registered customers yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = customers.map(c => `
+        <tr>
+          <td>#${c.id}</td>
+          <td><strong>${c.name}</strong></td>
+          <td>${c.email}</td>
+          <td><span class="badge badge-available">${c.role}</span></td>
+          <td>${c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '-'}</td>
+        </tr>
+      `).join('');
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="5" style="color:var(--red-strong); text-align:center;">Failed to load customers: ${e.message}</td></tr>`;
+    }
+  },
+
+  async loadRevenue() {
+    const token = Session.getAdminToken();
+    try {
+      const rev = await Api.getAdminRevenue(token);
+      document.getElementById('revTotal').innerText = `₹${rev.totalRevenue}`;
+      document.getElementById('revCount').innerText = rev.totalBookings;
+      document.getElementById('revActive').innerText = rev.activeBookings;
+      document.getElementById('revAvg').innerText = `₹${Math.round(rev.averageBookingValue)}`;
+    } catch (e) {
+      App.toast('Failed to load revenue analytics: ' + e.message, 'error');
+    }
+  }
+};
+
+/* ===================== GENERAL APP HELPERS ===================== */
+const App = {
+  init() {
+    this.initTheme();
+    Router.init();
+  },
+
+  async checkHealth() {
+    try {
+      await Api.getPublicStats();
+      if (document.getElementById('networkBanner')) {
+        document.getElementById('networkBanner').classList.remove('visible');
+      }
+      this.toast('Connected to SmartPark server.', 'success');
+      Router.handleRoute();
+    } catch (e) {
+      this.toast('Backend is still unreachable. Please verify server status.', 'error');
+    }
+  },
+
+  async loadPublicLanding() {
+    try {
+      const stats = await Api.getPublicStats();
+      const el = document.getElementById('pubAvailCount');
+      if (el) el.innerText = stats.available;
+    } catch (e) {}
+  },
+
+  toast(msg, type = 'info') {
+    const cont = document.getElementById('toastContainer');
+    if (!cont) return;
+    const t = document.createElement('div');
+    t.className = `toast toast-${type}`;
+    t.innerText = msg;
+    cont.appendChild(t);
+    setTimeout(() => {
+      t.style.opacity = '0';
+      t.style.transform = 'translateY(8px)';
+      setTimeout(() => t.remove(), 250);
+    }, 3500);
+  },
+
+  initTheme() {
+    const saved = localStorage.getItem('sp_theme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+  },
+
+  toggleTheme() {
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', cur);
+    localStorage.setItem('sp_theme', cur);
+  }
+};
+
+// Start application
+document.addEventListener('DOMContentLoaded', () => App.init());
 </script>
 </body>
 </html>

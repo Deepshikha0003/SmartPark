@@ -67,6 +67,11 @@ public class ParkingService {
 
     @Transactional
     public ParkingSlot bookSlot(String slotId, BookingRequest request) {
+        return bookSlot(slotId, request, null);
+    }
+
+    @Transactional
+    public ParkingSlot bookSlot(String slotId, BookingRequest request, Long userId) {
         ParkingSlot slot = getSlotForUpdate(slotId);
 
         if (slot.getStatus() == SlotStatus.MAINTENANCE) {
@@ -85,7 +90,10 @@ public class ParkingService {
         double fee = request.getDurationHours() * ratePerHour;
 
         slot.setStatus(SlotStatus.BOOKED);
-        slot.setCustomerName(request.getCustomerName().trim());
+        slot.setUserId(userId);
+        String custName = (request.getCustomerName() != null && !request.getCustomerName().isBlank())
+                ? request.getCustomerName().trim() : "Customer";
+        slot.setCustomerName(custName);
         slot.setVehicleNumber(request.getVehicleNumber().trim());
         slot.setDurationHours(request.getDurationHours());
         slot.setFee(fee);
@@ -93,7 +101,7 @@ public class ParkingService {
         slotRepository.save(slot);
 
         historyRepository.save(new BookingHistory(
-                slot.getId(), HistoryAction.BOOKED, slot.getCustomerName(),
+                userId, slot.getId(), HistoryAction.BOOKED, slot.getCustomerName(),
                 slot.getVehicleNumber(), slot.getDurationHours(), fee));
 
         return slot;
@@ -101,14 +109,23 @@ public class ParkingService {
 
     @Transactional
     public ParkingSlot cancelBooking(String slotId) {
+        return cancelBooking(slotId, null);
+    }
+
+    @Transactional
+    public ParkingSlot cancelBooking(String slotId, Long requestingUserId) {
         ParkingSlot slot = getSlotForUpdate(slotId);
 
         if (slot.getStatus() != SlotStatus.BOOKED) {
             throw new SlotUnavailableException("Slot " + slotId + " does not have an active booking.");
         }
 
+        if (requestingUserId != null && slot.getUserId() != null && !slot.getUserId().equals(requestingUserId)) {
+            throw new com.smartpark.exception.UnauthorizedException("You can only cancel your own bookings.");
+        }
+
         historyRepository.save(new BookingHistory(
-                slot.getId(), HistoryAction.CANCELLED, slot.getCustomerName(),
+                slot.getUserId(), slot.getId(), HistoryAction.CANCELLED, slot.getCustomerName(),
                 slot.getVehicleNumber(), slot.getDurationHours(), slot.getFee()));
 
         slot.setStatus(SlotStatus.AVAILABLE);
@@ -116,6 +133,16 @@ public class ParkingService {
         slotRepository.save(slot);
 
         return slot;
+    }
+
+    public List<ParkingSlot> getCustomerActiveBookings(Long userId) {
+        if (userId == null) return List.of();
+        return slotRepository.findByUserId(userId);
+    }
+
+    public List<BookingHistory> getCustomerHistory(Long userId) {
+        if (userId == null) return List.of();
+        return historyRepository.findByUserIdOrderByTimestampDesc(userId);
     }
 
     @Transactional

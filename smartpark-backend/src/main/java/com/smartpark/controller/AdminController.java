@@ -3,12 +3,20 @@ package com.smartpark.controller;
 import com.smartpark.dto.AdminLoginRequest;
 import com.smartpark.dto.AdminLoginResponse;
 import com.smartpark.dto.RevenueDetailResponse;
+import com.smartpark.dto.UserResponse;
+import com.smartpark.model.BookingHistory;
+import com.smartpark.model.HistoryAction;
 import com.smartpark.model.ParkingSlot;
+import com.smartpark.model.SlotStatus;
+import com.smartpark.model.UserRole;
+import com.smartpark.repository.UserRepository;
 import com.smartpark.service.AdminAuthService;
 import com.smartpark.service.ParkingService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -16,10 +24,12 @@ public class AdminController {
 
     private final AdminAuthService adminAuthService;
     private final ParkingService parkingService;
+    private final UserRepository userRepository;
 
-    public AdminController(AdminAuthService adminAuthService, ParkingService parkingService) {
+    public AdminController(AdminAuthService adminAuthService, ParkingService parkingService, UserRepository userRepository) {
         this.adminAuthService = adminAuthService;
         this.parkingService = parkingService;
+        this.userRepository = userRepository;
     }
 
     /** POST /api/admin/login - public. Returns a bearer token on success. */
@@ -43,6 +53,31 @@ public class AdminController {
         return parkingService.getRevenueDetail();
     }
 
+    /** GET /api/admin/customers - protected. List of registered customers. */
+    @GetMapping("/customers")
+    public List<UserResponse> getCustomers() {
+        return userRepository.findByRole(UserRole.CUSTOMER).stream()
+                .map(UserResponse::fromUser)
+                .toList();
+    }
+
+    /** GET /api/admin/bookings - protected. List of all active slot bookings. */
+    @GetMapping("/bookings")
+    public List<ParkingSlot> getActiveBookings() {
+        return parkingService.getAllSlots().stream()
+                .filter(s -> s.getStatus() == SlotStatus.BOOKED)
+                .toList();
+    }
+
+    /** GET /api/admin/history - protected. Full audit trail. */
+    @GetMapping("/history")
+    public List<BookingHistory> getHistory(
+            @RequestParam(required = false) HistoryAction action,
+            @RequestParam(required = false) String slotId,
+            @RequestParam(required = false) String search) {
+        return parkingService.getHistory(action, slotId, search);
+    }
+
     /** POST /api/admin/slots/{id}/block - protected. Fails if the slot has an active booking. */
     @PostMapping("/slots/{id}/block")
     public ParkingSlot blockSlot(@PathVariable String id) {
@@ -53,5 +88,11 @@ public class AdminController {
     @PostMapping("/slots/{id}/unblock")
     public ParkingSlot unblockSlot(@PathVariable String id) {
         return parkingService.unblockSlot(id.toUpperCase());
+    }
+
+    /** POST /api/admin/slots/{id}/cancel - protected. Admin override cancel. */
+    @PostMapping("/slots/{id}/cancel")
+    public ParkingSlot adminCancelBooking(@PathVariable String id) {
+        return parkingService.cancelBooking(id.toUpperCase(), null);
     }
 }

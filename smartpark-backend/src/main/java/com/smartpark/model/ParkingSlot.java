@@ -28,6 +28,9 @@ public class ParkingSlot {
     @Column(nullable = false, length = 20)
     private SlotStatus status = SlotStatus.AVAILABLE;
 
+    @Column(name = "user_id")
+    private Long userId;
+
     @Column(name = "customer_name")
     private String customerName;
 
@@ -57,6 +60,7 @@ public class ParkingSlot {
 
     /** Clears booking details when a slot is cancelled or reset to available. */
     public void clearBookingDetails() {
+        this.userId = null;
         this.customerName = null;
         this.vehicleNumber = null;
         this.durationHours = null;
@@ -120,5 +124,13 @@ public class ParkingSlot {
 
     public void setBookedAt(LocalDateTime bookedAt) {
         this.bookedAt = bookedAt;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 }
