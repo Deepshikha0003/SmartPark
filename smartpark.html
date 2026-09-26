@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartPark — Smart Parking Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ===================== TOKENS ===================== */
+:root{
+  --navy-950:#0A1122;
+  --navy-900:#0E1626;
+  --navy-800:#152036;
+  --navy-700:#1E2C4A;
+  --surface:#F5F6F9;
+  --card:#FFFFFF;
+  --line:#E3E6ED;
+  --text:#101828;
+  --text-muted:#667085;
+  --text-faint:#98A2B3;
+
+  --green:#15803D;
+  --green-strong:#16A34A;
+  --green-bg:#EAF7EE;
+  --green-line:#BFE6CB;
+
+  --red:#B42318;
+  --red-strong:#DC2626;
+  --red-bg:#FDEDEC;
+  --red-line:#F3C6C2;
+
+  --amber:#B45309;
+  --amber-strong:#D97706;
+  --amber-bg:#FEF6E9;
+  --amber-line:#F3DBA9;
+
+  --blue:#1D4ED8;
+  --blue-strong:#2563EB;
+  --blue-bg:#EEF3FF;
+  --blue-line:#C7D7FB;
+
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --shadow-sm:0 1px 2px rgba(16,24,40,.06);
+  --shadow-md:0 4px 14px rgba(16,24,40,.08);
+  --shadow-lg:0 16px 40px rgba(16,24,40,.16);
+
+  --font-head:'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-body:'Inter', 'Segoe UI', sans-serif;
+  --font-mono:'Roboto Mono', monospace;
+
+  color-scheme: light;
+}
+:root:not([data-theme="light"]) {
+  @media (prefers-color-scheme: dark){
+    --surface:#0B1120;
+    --card:#111A2E;
+    --line:#233047;
+    --text:#EDF1F7;
+    --text-muted:#93A0B8;
+    --text-faint:#5E6B85;
+    --green-bg:#0F2A1C; --green-line:#1E4A30; --green-strong:#3BC066;
+    --red-bg:#301616; --red-line:#5A2424; --red-strong:#F0554C;
+    --amber-bg:#2E2110; --amber-line:#54401C; --amber-strong:#E5A03C;
+    --blue-bg:#141F3A; --blue-line:#28407A; --blue-strong:#5A87F5;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+    --shadow-md:0 4px 14px rgba(0,0,0,.45);
+    --shadow-lg:0 16px 40px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  --surface:#0B1120;
+  --card:#111A2E;
+  --line:#233047;
+  --text:#EDF1F7;
+  --text-muted:#93A0B8;
+  --text-faint:#5E6B85;
+  --green-bg:#0F2A1C; --green-line:#1E4A30; --green-strong:#3BC066;
+  --red-bg:#301616; --red-line:#5A2424; --red-strong:#F0554C;
+  --amber-bg:#2E2110; --amber-line:#54401C; --amber-strong:#E5A03C;
+  --blue-bg:#141F3A; --blue-line:#28407A; --blue-strong:#5A87F5;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 4px 14px rgba(0,0,0,.45);
+  --shadow-lg:0 16px 40px rgba(0,0,0,.55);
+}
+
+*{box-sizing:border-box;}
+html,body{height:100%;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  background:var(--surface);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{font-family:var(--font-head); margin:0; letter-spacing:-0.01em;}
+p{margin:0;}
+button{font-family:inherit;}
+::selection{background:var(--blue-line);}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+:focus-visible{outline:2px solid var(--blue-strong); outline-offset:2px; border-radius:4px;}
+
+/* ===================== LAYOUT ===================== */
+.app{display:flex; min-height:100vh; min-height:100dvh;}
+
+.sidebar{
+  width:248px; flex-shrink:0;
+  background:var(--navy-950);
+  color:#C7D0E4;
+  display:flex; flex-direction:column;
+  position:fixed; top:0; left:0; bottom:0;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  z-index:60;
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+}
+.brand{
+  display:flex; align-items:center; gap:11px;
+  padding:22px 20px 18px 22px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.brand-mark{
+  width:34px; height:34px; border-radius:9px;
+  background:linear-gradient(155deg, #2E63EB, #1B3F9E);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.brand-mark svg{width:19px; height:19px;}
+.brand-text h1{font-size:17px; color:#fff; font-weight:700;}
+.brand-text span{font-size:11px; color:#8390AD; display:block; margin-top:1px;}
+
+.nav{flex:1; padding:14px 12px; overflow-y:auto;}
+.nav-group-label{
+  font-size:10.5px; font-weight:600; color:#5B6785;
+  text-transform:uppercase; letter-spacing:.06em;
+  padding:14px 10px 6px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:11px;
+  width:100%; padding:9px 10px; margin:1px 0;
+  background:none; border:none; color:#B4BFD9;
+  border-radius:8px; font-size:14px; font-weight:500;
+  cursor:pointer; text-align:left;
+  transition:background .15s, color .15s;
+}
+.nav-item svg{width:17px; height:17px; flex-shrink:0; opacity:.85;}
+.nav-item:hover{background:rgba(255,255,255,.06); color:#fff;}
+.nav-item.active{background:#1B3358; color:#fff;}
+.nav-item.active svg{opacity:1;}
+.nav-item .badge-dot{
+  margin-left:auto; width:7px; height:7px; border-radius:50%;
+  background:var(--red-strong); display:none;
+}
+.nav-item.has-alert .badge-dot{display:block;}
+
+.sidebar-foot{
+  padding:14px 16px; border-top:1px solid rgba(255,255,255,.08);
+  font-size:11.5px; color:#5B6785; line-height:1.5;
+}
+
+.sidebar-backdrop{
+  display:none; position:fixed; inset:0; background:rgba(9,13,24,.55);
+  z-index:55; opacity:0; transition:opacity .2s;
+}
+.sidebar-backdrop.show{display:block; opacity:1;}
+
+.main{flex:1; margin-left:248px; min-width:0; display:flex; flex-direction:column;}
+
+.topbar{
+  position:sticky; top:0; padding-top:env(safe-area-inset-top,0px);
+  background:color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+  z-index:40;
+}
+.topbar-inner{
+  display:flex; align-items:center; gap:14px;
+  padding:14px 26px;
+}
+.hamburger{
+  display:none; background:none; border:1px solid var(--line);
+  width:36px; height:36px; border-radius:8px; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--text); flex-shrink:0;
+}
+.topbar-titles{flex:1; min-width:0;}
+.topbar-eyebrow{font-size:12.5px; color:var(--text-muted); margin-bottom:1px;}
+.topbar-title{font-size:19px; font-weight:700;}
+.topbar-actions{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+.icon-btn{
+  width:36px; height:36px; border-radius:9px; border:1px solid var(--line);
+  background:var(--card); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--text-muted); position:relative;
+}
+.icon-btn:hover{color:var(--text); border-color:var(--text-faint);}
+.icon-btn svg{width:17px; height:17px;}
+.icon-btn .dot{
+  position:absolute; top:6px; right:6px; width:7px; height:7px; border-radius:50%;
+  background:var(--red-strong); border:1.5px solid var(--card);
+}
+.profile-chip{
+  display:flex; align-items:center; gap:9px; padding:5px 12px 5px 5px;
+  border:1px solid var(--line); border-radius:99px; background:var(--card);
+}
+.profile-avatar{
+  width:26px; height:26px; border-radius:50%; background:var(--navy-800);
+  color:#fff; display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; font-family:var(--font-head);
+}
+.profile-chip span{font-size:13px; font-weight:600;}
+
+.content{padding:24px 26px 60px; max-width:1240px; width:100%; margin:0 auto;}
+.view{display:none; animation:viewIn .25s ease;}
+.view.active{display:block;}
+@keyframes viewIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+.section-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:34px 0 14px;}
+.section-head:first-child{margin-top:0;}
+.section-head h2{font-size:16px; font-weight:700;}
+.section-head .hint{font-size:12.5px; color:var(--text-muted);}
+
+/* ===================== STAT CARDS ===================== */
+.stat-grid{
+  display:grid; grid-template-columns:repeat(6, 1fr); gap:12px;
+}
+.stat-card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-md);
+  padding:16px 16px 15px; box-shadow:var(--shadow-sm);
+}
+.stat-card .stat-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+.stat-card .stat-label{font-size:12px; color:var(--text-muted); font-weight:600;}
+.stat-icon{width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center;}
+.stat-icon svg{width:14px; height:14px;}
+.stat-icon.i-total{background:var(--blue-bg); color:var(--blue-strong);}
+.stat-icon.i-avail{background:var(--green-bg); color:var(--green-strong);}
+.stat-icon.i-occ{background:var(--red-bg); color:var(--red-strong);}
+.stat-icon.i-maint{background:var(--amber-bg); color:var(--amber-strong);}
+.stat-icon.i-rate{background:var(--blue-bg); color:var(--blue-strong);}
+.stat-icon.i-rev{background:var(--navy-800); color:#fff;}
+.stat-value{font-family:var(--font-head); font-size:26px; font-weight:700; line-height:1; transition:opacity .15s;}
+.stat-sub{font-size:11.5px; color:var(--text-faint); margin-top:5px;}
+
+/* ===================== SLOT MAP ===================== */
+.legend{
+  display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+  padding:11px 16px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius-md);
+  margin-bottom:16px; font-size:12.5px; color:var(--text-muted);
+}
+.legend-item{display:flex; align-items:center; gap:7px;}
+.legend-swatch{width:10px; height:10px; border-radius:3px;}
+.legend .sep{width:1px; height:14px; background:var(--line);}
+
+.lot{
+  background:var(--navy-950);
+  border-radius:var(--radius-lg);
+  padding:20px;
+  position:relative;
+  overflow:hidden;
+}
+.lot::before{
+  content:"";
+  position:absolute; inset:0;
+  background-image:repeating-linear-gradient(90deg, transparent 0 46px, rgba(255,255,255,.05) 46px 48px);
+  pointer-events:none;
+}
+.slot-grid{
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;
+  position:relative; z-index:1;
+}
+.slot-card{
+  background:var(--card); border-radius:var(--radius-md);
+  padding:0; overflow:hidden; cursor:default;
+  box-shadow:var(--shadow-md);
+  border-top:4px solid var(--line);
+  transition:transform .16s ease, box-shadow .16s ease;
+  display:flex; flex-direction:column;
+}
+.slot-card.st-available{border-top-color:var(--green-strong);}
+.slot-card.st-booked{border-top-color:var(--red-strong);}
+.slot-card.st-maintenance{border-top-color:var(--amber-strong);}
+.slot-card:hover{transform:translateY(-2px); box-shadow:var(--shadow-lg);}
+.slot-card.selected{outline:2px solid var(--blue-strong); outline-offset:2px;}
+
+.slot-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 14px 0;
+}
+.slot-id{font-family:var(--font-mono); font-weight:600; font-size:15px; letter-spacing:.02em;}
+.slot-status-pill{
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:10.5px; font-weight:700; letter-spacing:.02em;
+  padding:3px 8px; border-radius:99px;
+}
+.slot-status-pill svg{width:10px; height:10px;}
+.st-available .slot-status-pill{background:var(--green-bg); color:var(--green);}
+.st-booked .slot-status-pill{background:var(--red-bg); color:var(--red);}
+.st-maintenance .slot-status-pill{background:var(--amber-bg); color:var(--amber);}
+
+.slot-body{padding:10px 14px 14px; flex:1; display:flex; flex-direction:column; gap:4px;}
+.slot-icon-row{
+  display:flex; align-items:center; justify-content:center;
+  height:44px; margin:2px 0 6px;
+}
+.slot-icon-row svg{width:30px; height:30px;}
+.st-available .slot-icon-row svg{color:var(--green-line);}
+.st-booked .slot-icon-row svg{color:var(--red-strong);}
+.st-maintenance .slot-icon-row svg{color:var(--amber-line);}
+
+.slot-detail-row{display:flex; justify-content:space-between; font-size:12px; gap:8px;}
+.slot-detail-row .k{color:var(--text-faint);}
+.slot-detail-row .v{font-weight:600; text-align:right;}
+.slot-empty-note{font-size:12px; color:var(--text-faint); text-align:center; padding:4px 0;}
+
+.slot-foot{padding:0 14px 14px;}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  font-size:13px; font-weight:600; padding:9px 14px; border-radius:8px;
+  border:1px solid transparent; cursor:pointer; transition:filter .12s, transform .05s;
+  font-family:inherit;
+}
+.btn:active{transform:scale(.98);}
+.btn-block{width:100%;}
+.btn-primary{background:var(--navy-900); color:#fff;}
+.btn-primary:hover{filter:brightness(1.2);}
+.btn-primary:disabled{background:var(--line); color:var(--text-faint); cursor:not-allowed;}
+.btn-danger{background:var(--red-bg); color:var(--red);}
+.btn-danger:hover{filter:brightness(.96);}
+.btn-ghost{background:var(--card); color:var(--text); border-color:var(--line);}
+.btn-ghost:hover{border-color:var(--text-faint);}
+.btn-sm{padding:6px 11px; font-size:12.5px;}
+.btn svg{width:14px; height:14px;}
+
+/* ===================== FORMS / MODAL ===================== */
+.modal-backdrop{
+  position:fixed; inset:0; background:rgba(10,14,24,.55);
+  display:flex; align-items:flex-end; justify-content:center;
+  z-index:100; opacity:0; transition:opacity .2s;
+  padding:env(safe-area-inset-top,0px) 14px calc(14px + env(safe-area-inset-bottom,0px));
+}
+@media(min-width:640px){ .modal-backdrop{align-items:center;} }
+.modal-backdrop.show{opacity:1;}
+.modal{
+  background:var(--card); border-radius:18px 18px 0 0; width:100%; max-width:440px;
+  max-height:88vh; overflow-y:auto; box-shadow:var(--shadow-lg);
+  transform:translateY(24px); transition:transform .22s cubic-bezier(.2,.9,.3,1);
+}
+@media(min-width:640px){ .modal{border-radius:var(--radius-lg); transform:translateY(10px) scale(.98);} }
+.modal-backdrop.show .modal{transform:none;}
+.modal-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 20px 12px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--card);
+}
+.modal-head h3{font-size:16px;}
+.modal-close{
+  width:30px; height:30px; border-radius:8px; border:none; background:var(--surface);
+  color:var(--text-muted); cursor:pointer; display:flex; align-items:center; justify-content:center;
+}
+.modal-body{padding:18px 20px 20px;}
+
+.field{margin-bottom:15px;}
+.field label{display:block; font-size:12.5px; font-weight:600; color:var(--text-muted); margin-bottom:6px;}
+.field input, .field select{
+  width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px;
+  font-size:14px; font-family:inherit; background:var(--surface); color:var(--text);
+}
+.field input:focus, .field select:focus{border-color:var(--blue-strong); background:var(--card);}
+.field-error{font-size:11.5px; color:var(--red-strong); margin-top:5px; display:none;}
+.field.invalid input, .field.invalid select{border-color:var(--red-strong);}
+.field.invalid .field-error{display:block;}
+.field-static{
+  background:var(--surface); border-radius:8px; padding:9px 12px; font-size:14px; font-weight:600;
+}
+
+.summary-box{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md);
+  padding:14px 16px; margin:16px 0;
+}
+.summary-row{display:flex; justify-content:space-between; font-size:13px; padding:5px 0;}
+.summary-row .k{color:var(--text-muted);}
+.summary-row .v{font-weight:600;}
+.summary-row.total{border-top:1px dashed var(--line); margin-top:6px; padding-top:10px;}
+.summary-row.total .v{font-size:17px; font-family:var(--font-head); color:var(--navy-900);}
+:root[data-theme="dark"] .summary-row.total .v{color:#fff;}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .summary-row.total .v{color:#fff;}}
+
+/* ===================== BOOKING CARDS (My Booking) ===================== */
+.booking-list{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:14px;}
+.booking-card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-md);
+  padding:16px; box-shadow:var(--shadow-sm);
+}
+.booking-card-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+.booking-slot-badge{
+  font-family:var(--font-mono); font-weight:700; font-size:15px;
+  background:var(--navy-900); color:#fff; padding:4px 10px; border-radius:7px;
+}
+.status-chip{
+  font-size:10.5px; font-weight:700; letter-spacing:.03em; padding:3px 9px; border-radius:99px;
+}
+.status-chip.active{background:var(--green-bg); color:var(--green);}
+.status-chip.cancelled{background:var(--red-bg); color:var(--red);}
+.booking-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; margin-bottom:14px;}
+.booking-field .k{font-size:11px; color:var(--text-faint); margin-bottom:2px;}
+.booking-field .v{font-size:13.5px; font-weight:600;}
+.booking-actions{display:flex; gap:8px;}
+
+.empty-state{
+  text-align:center; padding:50px 20px; background:var(--card); border:1px dashed var(--line);
+  border-radius:var(--radius-lg);
+}
+.empty-state svg{width:40px; height:40px; color:var(--text-faint); margin-bottom:14px;}
+.empty-state h3{font-size:15px; margin-bottom:6px;}
+.empty-state p{font-size:13px; color:var(--text-muted); max-width:320px; margin:0 auto 16px;}
+
+/* ===================== AI ASSISTANT ===================== */
+.ai-grid{display:grid; grid-template-columns:280px 1fr; gap:18px;}
+@media(max-width:860px){ .ai-grid{grid-template-columns:1fr;} }
+.ai-card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-lg);
+  padding:22px; box-shadow:var(--shadow-sm);
+}
+.gauge-wrap{display:flex; flex-direction:column; align-items:center; text-align:center;}
+.gauge{position:relative; width:170px; height:170px;}
+.gauge svg{transform:rotate(-90deg);}
+.gauge-track{fill:none; stroke:var(--line); stroke-width:12;}
+.gauge-fill{fill:none; stroke:var(--blue-strong); stroke-width:12; stroke-linecap:round; transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1), stroke .3s;}
+.gauge-center{
+  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.gauge-center .num{font-family:var(--font-head); font-size:30px; font-weight:700;}
+.gauge-center .lbl{font-size:11px; color:var(--text-muted); margin-top:2px;}
+.traffic-badge{
+  margin-top:16px; display:inline-flex; align-items:center; gap:7px;
+  padding:6px 14px; border-radius:99px; font-size:12.5px; font-weight:700;
+}
+.traffic-badge svg{width:13px; height:13px;}
+.traffic-low{background:var(--green-bg); color:var(--green);}
+.traffic-mod{background:var(--amber-bg); color:var(--amber);}
+.traffic-peak{background:var(--red-bg); color:var(--red);}
+.ai-msg{font-size:13px; color:var(--text-muted); margin-top:10px; line-height:1.5;}
+
+.ai-rec-head{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+.ai-rec-icon{
+  width:38px; height:38px; border-radius:10px; background:var(--blue-bg); color:var(--blue-strong);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.ai-rec-icon svg{width:19px; height:19px;}
+.ai-rec-title{font-size:14px; font-weight:700;}
+.ai-rec-sub{font-size:12px; color:var(--text-muted);}
+.ai-rec-slot{
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  background:var(--blue-bg); border:1px solid var(--blue-line); border-radius:var(--radius-md);
+  padding:16px 18px; margin-bottom:14px;
+}
+.ai-rec-slot .big{font-family:var(--font-head); font-size:28px; font-weight:700; color:var(--blue);}
+.ai-rec-slot .reason{font-size:12.5px; color:var(--text-muted); max-width:280px;}
+.ai-note-strip{
+  display:flex; align-items:center; gap:10px; padding:11px 14px;
+  background:var(--surface); border-radius:9px; font-size:12.5px; color:var(--text-muted);
+}
+.ai-note-strip svg{width:15px; height:15px; flex-shrink:0; color:var(--text-faint);}
+.ai-none{
+  padding:24px; text-align:center; background:var(--surface); border-radius:var(--radius-md);
+  color:var(--text-muted); font-size:13px;
+}
+
+/* ===================== HISTORY TABLE ===================== */
+.toolbar{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;}
+.toolbar input, .toolbar select{
+  padding:9px 12px; border:1px solid var(--line); border-radius:8px; font-size:13px;
+  background:var(--card); color:var(--text); font-family:inherit;
+}
+.toolbar input{flex:1; min-width:180px;}
+.table-wrap{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-md);
+  overflow-x:auto; box-shadow:var(--shadow-sm);
+}
+table{width:100%; border-collapse:collapse; font-size:13px; min-width:680px;}
+thead th{
+  text-align:left; padding:11px 16px; font-size:11px; text-transform:uppercase; letter-spacing:.04em;
+  color:var(--text-faint); font-weight:700; border-bottom:1px solid var(--line); white-space:nowrap;
+}
+tbody td{padding:12px 16px; border-bottom:1px solid var(--line); white-space:nowrap;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--surface);}
+.action-badge{font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:99px;}
+.action-badge.booked{background:var(--green-bg); color:var(--green);}
+.action-badge.cancelled{background:var(--red-bg); color:var(--red);}
+.action-badge.blocked{background:var(--amber-bg); color:var(--amber);}
+.action-badge.unblocked{background:var(--blue-bg); color:var(--blue);}
+
+/* ===================== ADMIN ===================== */
+.login-shell{
+  max-width:380px; margin:40px auto; background:var(--card); border:1px solid var(--line);
+  border-radius:var(--radius-lg); padding:30px; box-shadow:var(--shadow-md); text-align:center;
+}
+.login-shell .lock-icon{
+  width:48px; height:48px; border-radius:12px; background:var(--navy-900); color:#fff;
+  display:flex; align-items:center; justify-content:center; margin:0 auto 16px;
+}
+.login-shell .lock-icon svg{width:22px; height:22px;}
+.login-shell h2{font-size:18px; margin-bottom:4px;}
+.login-shell p{font-size:13px; color:var(--text-muted); margin-bottom:22px;}
+.login-form{text-align:left;}
+.demo-hint{font-size:11.5px; color:var(--text-faint); margin-top:14px;}
+
+.admin-topbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
+.admin-pill{
+  display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700;
+  color:var(--green); background:var(--green-bg); padding:4px 10px; border-radius:99px;
+}
+.admin-pill svg{width:11px; height:11px;}
+
+.rev-hero{
+  background:var(--navy-950); color:#fff; border-radius:var(--radius-lg); padding:26px;
+  display:flex; flex-wrap:wrap; gap:26px; align-items:center; justify-content:space-between;
+  margin-bottom:16px;
+}
+.rev-hero .lbl{font-size:12.5px; color:#8B96B5; margin-bottom:6px;}
+.rev-hero .amt{font-family:var(--font-head); font-size:38px; font-weight:700;}
+.rev-mini{display:flex; gap:26px; flex-wrap:wrap;}
+.rev-mini div .n{font-family:var(--font-head); font-size:19px; font-weight:700;}
+.rev-mini div .l{font-size:11px; color:#8B96B5;}
+
+.maint-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px;}
+.maint-slot{
+  background:var(--card); border:1px solid var(--line); border-radius:9px; padding:12px;
+  display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center;
+}
+.maint-slot .id{font-family:var(--font-mono); font-weight:700; font-size:14px;}
+
+/* ===================== TOASTS ===================== */
+.toast-root{
+  position:fixed; bottom:calc(18px + env(safe-area-inset-bottom,0px)); right:18px; z-index:200;
+  display:flex; flex-direction:column; gap:9px; max-width:340px;
+}
+.toast{
+  background:var(--navy-950); color:#fff; padding:12px 14px; border-radius:10px;
+  display:flex; align-items:flex-start; gap:10px; box-shadow:var(--shadow-lg);
+  animation:toastIn .22s cubic-bezier(.2,.9,.3,1);
+  font-size:13px;
+}
+.toast.leaving{animation:toastOut .18s ease forwards;}
+@keyframes toastIn{from{opacity:0; transform:translateY(10px) scale(.97);} to{opacity:1; transform:none;}}
+@keyframes toastOut{to{opacity:0; transform:translateX(8px);}}
+.toast-icon{width:18px; height:18px; flex-shrink:0; margin-top:1px;}
+.toast.success .toast-icon{color:#4ADE80;}
+.toast.error .toast-icon{color:#F87171;}
+.toast.warning .toast-icon{color:#FBBF24;}
+.toast.info .toast-icon{color:#60A5FA;}
+.toast .msg b{display:block; margin-bottom:1px;}
+.toast .msg span{color:#AEB8D1; font-size:12px;}
+
+/* ===================== SETTINGS ===================== */
+.settings-card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius-md);
+  padding:18px 20px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:14px;
+}
+.settings-card h4{font-size:13.5px; margin-bottom:2px;}
+.settings-card p{font-size:12px; color:var(--text-muted);}
+.switch{position:relative; width:42px; height:24px; flex-shrink:0;}
+.switch input{opacity:0; width:0; height:0;}
+.switch .track{position:absolute; inset:0; background:var(--line); border-radius:99px; cursor:pointer; transition:background .2s;}
+.switch .track::before{content:""; position:absolute; width:18px; height:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:transform .2s; box-shadow:var(--shadow-sm);}
+.switch input:checked + .track{background:var(--blue-strong);}
+.switch input:checked + .track::before{transform:translateX(18px);}
+
+/* ===================== RESPONSIVE ===================== */
+@media(max-width:1080px){
+  .stat-grid{grid-template-columns:repeat(3,1fr);}
+  .slot-grid{grid-template-columns:repeat(3,1fr);}
+}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .hamburger{display:flex;}
+  .topbar-title{font-size:17px;}
+}
+@media(max-width:640px){
+  .content{padding:16px 14px 50px;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .slot-grid{grid-template-columns:repeat(2,1fr);}
+  .booking-grid{grid-template-columns:1fr 1fr;}
+  .profile-chip span{display:none;}
+  .rev-hero .amt{font-size:30px;}
+  .table-wrap{border-radius:10px;}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 3H14C17.3137 3 20 5.68629 20 9C20 12.3137 17.3137 15 14 15H10V21H6V3ZM10 7V11H14C15.1046 11 16 10.1046 16 9C16 7.89543 15.1046 7 14 7H10Z" fill="white"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>SmartPark</h1>
+        <span>Smart Parking Management</span>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Main navigation">
+      <div class="nav-group-label">Overview</div>
+      <button class="nav-item" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 13H10V3H3V13ZM3 21H10V15H3V21ZM12 21H19V11H12V21ZM12 3V9H19V3H12Z" fill="currentColor"/></svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-view="slots">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+        Parking Slots
+      </button>
+      <button class="nav-item" data-view="book">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Book Parking
+      </button>
+      <button class="nav-item" data-view="mybooking">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7C4 5.34315 5.34315 4 7 4H17C18.6569 4 20 5.34315 20 7V19L16.5 17L13 19L9.5 17L6 19V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 11H12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 7H12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        My Booking
+      </button>
+      <button class="nav-item" data-view="ai">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        Smart AI Assistant
+      </button>
+      <button class="nav-item" data-view="history">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 4V10H10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15C5.9 18.4 9.2 20.8 13 20.8C17.9 20.8 21.8 16.9 21.8 12C21.8 7.1 17.9 3.2 13 3.2C9.7 3.2 6.8 5 5.3 7.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13 7.5V12L16 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Booking History
+      </button>
+
+      <div class="nav-group-label">Management</div>
+      <button class="nav-item" data-view="admin" id="navAdmin">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L20 5.5V11C20 16 16.4 19.9 12 22C7.6 19.9 4 16 4 11V5.5L12 2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 12L11.3 13.8L14.8 10.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Admin
+        <span class="badge-dot"></span>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5C19.5 13 19.5 12.5 19.4 12L21 10.4L19.4 7.6L17.2 8.3C16.8 7.9 16.3 7.6 15.8 7.4L15.4 5.1H12.6L12.2 7.4C11.7 7.6 11.2 7.9 10.8 8.3L8.6 7.6L7 10.4L8.6 12C8.5 12.5 8.5 13 8.6 13.5L7 15.1L8.6 17.9L10.8 17.2C11.2 17.6 11.7 17.9 12.2 18.1L12.6 20.4H15.4L15.8 18.1C16.3 17.9 16.8 17.6 17.2 17.2L19.4 17.9L21 15.1L19.4 13.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        Settings
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">SmartPark v1.0 &middot; BCA Academic Project<br>8-slot facility &middot; ₹30/hr</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M3 6H21M3 12H21M3 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="topbar-titles">
+          <div class="topbar-eyebrow" id="greetingLine">Good evening</div>
+          <div class="topbar-title" id="pageTitle">Smart Parking Dashboard</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="clockBtn" title="Current time" aria-label="Current date and time">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7V12L15.5 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+          <button class="icon-btn" id="notifBtn" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6 9C6 6.2 8.2 4 11 4H12C14.8 4 17 6.2 17 9V13.5L19 17H4L6 13.5V9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 17.5C9.5 18.6 10.4 19.5 11.5 19.5C12.6 19.5 13.5 18.6 13.5 17.5" stroke="currentColor" stroke-width="1.7"/></svg>
+            <span class="dot" id="notifDot" style="display:none;"></span>
+          </button>
+          <div class="profile-chip">
+            <div class="profile-avatar" id="profileInitial">G</div>
+            <span id="profileLabel">Guest User</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="view active" id="view-dashboard">
+        <div class="stat-grid" id="statGrid"></div>
+
+        <div class="section-head">
+          <h2>Live parking map</h2>
+          <span class="hint">Updates automatically as slots change</span>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--green-strong)"></span>Available</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--red-strong)"></span>Booked</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--amber-strong)"></span>Maintenance</div>
+          <div class="sep"></div>
+          <span>Rate: ₹30 / hour</span>
+        </div>
+        <div class="lot"><div class="slot-grid" id="slotGridDashboard"></div></div>
+      </section>
+
+      <!-- ============ PARKING SLOTS ============ -->
+      <section class="view" id="view-slots">
+        <div class="legend">
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--green-strong)"></span>Available</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--red-strong)"></span>Booked</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--amber-strong)"></span>Maintenance</div>
+        </div>
+        <div class="lot"><div class="slot-grid" id="slotGridFull"></div></div>
+      </section>
+
+      <!-- ============ BOOK PARKING ============ -->
+      <section class="view" id="view-book">
+        <div class="section-head">
+          <h2>Available slots</h2>
+          <span class="hint">Tap a slot to start a booking</span>
+        </div>
+        <div id="bookAvailableWrap"></div>
+      </section>
+
+      <!-- ============ MY BOOKING ============ -->
+      <section class="view" id="view-mybooking">
+        <div class="section-head">
+          <h2>Your bookings this session</h2>
+        </div>
+        <div id="myBookingWrap"></div>
+      </section>
+
+      <!-- ============ AI ASSISTANT ============ -->
+      <section class="view" id="view-ai">
+        <div class="section-head">
+          <h2>Smart Parking AI Assistant</h2>
+          <span class="hint">Rule-based recommendation engine</span>
+        </div>
+        <div class="ai-grid">
+          <div class="ai-card gauge-wrap">
+            <div class="gauge">
+              <svg width="170" height="170" viewBox="0 0 170 170">
+                <circle class="gauge-track" cx="85" cy="85" r="72"/>
+                <circle class="gauge-fill" id="gaugeFill" cx="85" cy="85" r="72" stroke-dasharray="452.4" stroke-dashoffset="452.4"/>
+              </svg>
+              <div class="gauge-center">
+                <div class="num" id="gaugeNum">0%</div>
+                <div class="lbl">Occupancy</div>
+              </div>
+            </div>
+            <div class="traffic-badge" id="trafficBadge"></div>
+            <p class="ai-msg" id="trafficMsg"></p>
+          </div>
+
+          <div class="ai-card">
+            <div class="ai-rec-head">
+              <div class="ai-rec-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="currentColor"/></svg>
+              </div>
+              <div>
+                <div class="ai-rec-title">Recommended slot</div>
+                <div class="ai-rec-sub">Based on current parking order, P1 → P8</div>
+              </div>
+            </div>
+            <div id="aiRecWrap"></div>
+            <div class="ai-note-strip">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8V13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="16" r="0.9" fill="currentColor"/></svg>
+              This assistant applies fixed rules to current slot data — it does not use machine learning.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ BOOKING HISTORY ============ -->
+      <section class="view" id="view-history">
+        <div class="section-head">
+          <h2>Booking history</h2>
+        </div>
+        <div class="toolbar">
+          <input type="text" id="historySearch" placeholder="Search by customer, vehicle or slot&hellip;">
+          <select id="historyStatusFilter">
+            <option value="">All actions</option>
+            <option value="BOOKED">Booked</option>
+            <option value="CANCELLED">Cancelled</option>
+            <option value="BLOCKED">Blocked</option>
+            <option value="UNBLOCKED">Unblocked</option>
+          </select>
+          <select id="historySlotFilter">
+            <option value="">All slots</option>
+          </select>
+        </div>
+        <div id="historyTableWrap"></div>
+      </section>
+
+      <!-- ============ ADMIN LOGIN ============ -->
+      <section class="view" id="view-admin-login">
+        <div class="login-shell">
+          <div class="lock-icon">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7C8 4.8 9.8 3 12 3C14.2 3 16 4.8 16 7V10" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg>
+          </div>
+          <h2>Admin sign in</h2>
+          <p>Manage revenue, history and slot maintenance</p>
+          <form class="login-form" id="adminLoginForm">
+            <div class="field">
+              <label for="adminUsername">Username</label>
+              <input type="text" id="adminUsername" placeholder="admin" autocomplete="username">
+            </div>
+            <div class="field" id="adminPasswordField">
+              <label for="adminPassword">Password</label>
+              <input type="password" id="adminPassword" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="current-password">
+              <div class="field-error" id="adminPasswordError">Incorrect username or password.</div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+          </form>
+          <p class="demo-hint">Academic demo build &mdash; credentials are for evaluation only.</p>
+        </div>
+      </section>
+
+      <!-- ============ ADMIN DASHBOARD ============ -->
+      <section class="view" id="view-admin">
+        <div class="admin-topbar">
+          <span class="admin-pill">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 11L9 16L20 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Signed in as admin
+          </span>
+          <button class="btn btn-ghost btn-sm" id="adminLogoutBtn">Log out</button>
+        </div>
+
+        <div class="rev-hero">
+          <div>
+            <div class="lbl">Total revenue</div>
+            <div class="amt" id="adminRevenueAmt">₹0</div>
+          </div>
+          <div class="rev-mini">
+            <div><div class="n" id="adminTotalBookings">0</div><div class="l">Total bookings</div></div>
+            <div><div class="n" id="adminCancelled">0</div><div class="l">Cancelled</div></div>
+            <div><div class="n" id="adminActive">0</div><div class="l">Active now</div></div>
+            <div><div class="n" id="adminAvg">₹0</div><div class="l">Avg. booking</div></div>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="adminStatGrid" style="grid-template-columns:repeat(5,1fr);"></div>
+
+        <div class="section-head">
+          <h2>Maintenance management</h2>
+          <span class="hint">Block a slot to take it out of service</span>
+        </div>
+        <div class="maint-grid" id="maintGrid"></div>
+
+        <div class="section-head">
+          <h2>Booking history</h2>
+        </div>
+        <div id="adminHistoryWrap"></div>
+      </section>
+
+      <!-- ============ SETTINGS ============ -->
+      <section class="view" id="view-settings">
+        <div class="section-head"><h2>Preferences</h2></div>
+        <div class="settings-card">
+          <div>
+            <h4>Dark mode</h4>
+            <p>Overrides your system appearance for this session</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="themeToggle">
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="settings-card">
+          <div>
+            <h4>Booking confirmations</h4>
+            <p>Show a toast notification after each booking action</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toastToggle" checked>
+            <span class="track"></span>
+          </label>
+        </div>
+        <div class="section-head"><h2>Facility</h2></div>
+        <div class="settings-card">
+          <div><h4>Reset demo data</h4><p>Clears all bookings, history and revenue for this browser</p></div>
+          <button class="btn btn-danger btn-sm" id="resetDataBtn">Reset</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div class="toast-root" id="toastRoot"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===================== CONSTANTS (business rules) ===================== */
+var TOTAL_SLOTS = 8;
+var RATE_PER_HOUR = 30;
+var ADMIN_USERNAME = "admin";
+var ADMIN_PASSWORD = "admin123";
+var STORAGE_KEY = "smartpark_state_v1";
+
+/* ===================== STATE ===================== */
+var state = {
+  slots: [],            // {id, status: 'available'|'booked'|'maintenance', customer, vehicle, duration, fee, bookedAt}
+  bookingHistory: [],    // {id, action, slot, customer, vehicle, duration, fee, status, timestamp}
+  totalRevenue: 0,
+  sessionBookings: [],   // slot ids booked THIS session (for "My Booking")
+  isAdmin: false,
+  showToasts: true,
+  theme: "system"
+};
+
+function defaultSlots(){
+  var arr = [];
+  for (var i = 1; i <= TOTAL_SLOTS; i++){
+    arr.push({ id: "P" + i, status: "available", customer:"", vehicle:"", duration:0, fee:0, bookedAt:null });
+  }
+  return arr;
+}
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw){
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.slots) && parsed.slots.length === TOTAL_SLOTS){
+        state.slots = parsed.slots;
+        state.bookingHistory = parsed.bookingHistory || [];
+        state.totalRevenue = parsed.totalRevenue || 0;
+        state.sessionBookings = []; // session-scoped, don't restore across reload
+        state.showToasts = parsed.showToasts !== false;
+        state.theme = parsed.theme || "system";
+        return;
+      }
+    }
+  }catch(e){ /* storage unavailable, fall back to defaults */ }
+  state.slots = defaultSlots();
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      slots: state.slots,
+      bookingHistory: state.bookingHistory,
+      totalRevenue: state.totalRevenue,
+      showToasts: state.showToasts,
+      theme: state.theme
+    }));
+  }catch(e){ /* ignore persistence errors */ }
+}
+
+loadState();
+
+/* ===================== HELPERS ===================== */
+function $(sel, root){ return (root||document).querySelector(sel); }
+function $all(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+function esc(str){
+  return String(str == null ? "" : str).replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c];
+  });
+}
+function fmtMoney(n){ return "₹" + Math.round(n).toLocaleString("en-IN"); }
+function findSlot(id){
+  for (var i=0;i<state.slots.length;i++){ if (state.slots[i].id === id) return state.slots[i]; }
+  return null;
+}
+function slotIsAvailable(slot){
+  return slot.status === "available";
+}
+
+function occupancyCount(){
+  var booked=0, maint=0;
+  state.slots.forEach(function(s){
+    if (s.status === "booked") booked++;
+    if (s.status === "maintenance") maint++;
+  });
+  return { booked: booked, maintenance: maint, available: TOTAL_SLOTS - booked - maint };
+}
+function occupancyPercent(){
+  var c = occupancyCount();
+  return ((c.booked + c.maintenance) / TOTAL_SLOTS) * 100;
+}
+function trafficStatus(pct){
+  if (pct >= 75) return { level:"PEAK RUSH", cls:"traffic-peak", msg:"Parking is filling quickly. Consider booking a slot now." };
+  if (pct >= 40) return { level:"MODERATE TRAFFIC", cls:"traffic-mod", msg:"Parking availability is currently moderate." };
+  return { level:"LOW TRAFFIC", cls:"traffic-low", msg:"Plenty of convenient parking spaces are currently available." };
+}
+function recommendSlot(){
+  for (var i=0;i<state.slots.length;i++){
+    if (state.slots[i].status === "available") return state.slots[i];
+  }
+  return null;
+}
+function uid(){ return "b" + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-4); }
+function nowStamp(){
+  var d = new Date();
+  return d.toLocaleString("en-IN", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" });
+}
+
+/* ===================== TOASTS ===================== */
+var ICONS = {
+  success: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/><path d="M8 12.5L10.8 15.2L16 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  error: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/><path d="M9 9L15 15M15 9L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  warning: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none"><path d="M12 3L22 20H2L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5V14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="0.9" fill="currentColor"/></svg>',
+  info: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/><path d="M12 8V13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16" r="0.9" fill="currentColor"/></svg>'
+};
+function toast(type, title, msg){
+  if (!state.showToasts) return;
+  var root = $("#toastRoot");
+  var el = document.createElement("div");
+  el.className = "toast " + type;
+  el.innerHTML = (ICONS[type]||ICONS.info) + '<div class="msg"><b>' + esc(title) + '</b>' + (msg ? '<span>'+esc(msg)+'</span>' : '') + '</div>';
+  root.appendChild(el);
+  setTimeout(function(){
+    el.classList.add("leaving");
+    setTimeout(function(){ el.remove(); }, 200);
+  }, 3800);
+}
+
+/* ===================== VIEW ROUTING ===================== */
+var VIEW_TITLES = {
+  dashboard: { eyebrow:"", title:"Smart Parking Dashboard" },
+  slots: { eyebrow:"Live map", title:"Parking Slots" },
+  book: { eyebrow:"Reserve a space", title:"Book Parking" },
+  mybooking: { eyebrow:"Your reservations", title:"My Booking" },
+  ai: { eyebrow:"Assistant", title:"Smart AI Assistant" },
+  history: { eyebrow:"Records", title:"Booking History" },
+  "admin-login": { eyebrow:"Management", title:"Admin Sign In" },
+  admin: { eyebrow:"Management", title:"Admin Dashboard" },
+  settings: { eyebrow:"", title:"Settings" }
+};
+
+function greeting(){
+  var h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function goto(viewKey){
+  var actualKey = viewKey;
+  if (viewKey === "admin" && !state.isAdmin) actualKey = "admin-login";
+
+  $all(".view").forEach(function(v){ v.classList.remove("active"); });
+  var target = $("#view-" + actualKey);
+  if (target) target.classList.add("active");
+
+  $all(".nav-item").forEach(function(n){
+    n.classList.toggle("active", n.getAttribute("data-view") === viewKey);
+  });
+
+  var meta = VIEW_TITLES[actualKey] || VIEW_TITLES.dashboard;
+  $("#pageTitle").textContent = meta.title;
+  $("#greetingLine").textContent = actualKey === "dashboard" ? (greeting() + " \uD83D\uDC4B") : meta.eyebrow;
+
+  if (actualKey === "book" && window.location.hash !== "#book") {}
+  render();
+  window.scrollTo({ top:0, behavior:"instant" in window ? "instant":"auto" });
+  closeSidebar();
+}
+
+$all(".nav-item[data-view]").forEach(function(btn){
+  btn.addEventListener("click", function(){ goto(btn.getAttribute("data-view")); });
+});
+
+/* ===================== SIDEBAR (mobile) ===================== */
+function openSidebar(){ $("#sidebar").classList.add("open"); $("#sidebarBackdrop").classList.add("show"); }
+function closeSidebar(){ $("#sidebar").classList.remove("open"); $("#sidebarBackdrop").classList.remove("show"); }
+$("#hamburgerBtn").addEventListener("click", openSidebar);
+$("#sidebarBackdrop").addEventListener("click", closeSidebar);
+
+/* ===================== CLOCK ===================== */
+function tickClock(){
+  var d = new Date();
+  $("#clockBtn").setAttribute("title", d.toLocaleString("en-IN", { weekday:"short", day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" }));
+}
+tickClock();
+setInterval(tickClock, 30000);
+
+/* ===================== RENDER: STAT CARDS ===================== */
+function statCardsHTML(idPrefix){
+  var c = occupancyCount();
+  var pct = occupancyPercent();
+  var cards = [
+    { id:"total", label:"Total Slots", value:TOTAL_SLOTS, sub:"Facility capacity", icon:"i-total", svg:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>' },
+    { id:"avail", label:"Available", value:c.available, sub:c.available+" ready to book", icon:"i-avail", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    { id:"occ", label:"Occupied", value:c.booked, sub:c.booked+" in use", icon:"i-occ", svg:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="7" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M17 10H19.5L21 13V16H17" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="17.5" r="1.6" fill="currentColor"/><circle cx="16.5" cy="17.5" r="1.6" fill="currentColor"/></svg>' },
+    { id:"maint", label:"Maintenance", value:c.maintenance, sub:"Out of service", icon:"i-maint", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 1 5.4-5.4L14.7 6.3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' },
+    { id:"rate", label:"Occupancy Rate", value: Math.round(pct)+"%", sub:trafficStatus(pct).level, icon:"i-rate", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 20V13M10 20V8M16 20V4M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' },
+    { id:"rev", label:"Total Revenue", value: fmtMoney(state.totalRevenue), sub:state.bookingHistory.filter(function(h){return h.action==="BOOKED";}).length+" bookings total", icon:"i-rev", svg:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 2V22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 6.5C17 4.6 14.8 3 12 3C9.2 3 7 4.6 7 6.5C7 8.4 9.2 9.5 12 10C14.8 10.5 17 11.6 17 13.5C17 15.4 14.8 17 12 17C9.2 17 7 15.4 7 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>' }
+  ];
+  return cards.map(function(c){
+    return '<div class="stat-card"><div class="stat-top"><span class="stat-label">'+c.label+'</span><span class="stat-icon '+c.icon+'">'+c.svg+'</span></div><div class="stat-value" id="'+idPrefix+'-'+c.id+'">'+c.value+'</div><div class="stat-sub">'+c.sub+'</div></div>';
+  }).join("");
+}
+
+/* ===================== RENDER: SLOT CARDS ===================== */
+var ICON_CAR = '<svg viewBox="0 0 24 24" fill="none"><path d="M4 16V11L6 6H18L20 11V16" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 16H21.5V19H2.5V16Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7" cy="19" r="1.6" fill="currentColor"/><circle cx="17" cy="19" r="1.6" fill="currentColor"/></svg>';
+var ICON_BLOCKED = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M6 6L18 18" stroke="currentColor" stroke-width="1.6"/></svg>';
+var ICON_WRENCH = '<svg viewBox="0 0 24 24" fill="none"><path d="M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 1 5.4-5.4L14.7 6.3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+var ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function slotCardHTML(s, opts){
+  opts = opts || {};
+  var statusLabel = { available:"AVAILABLE", booked:"BOOKED", maintenance:"MAINTENANCE" }[s.status];
+  var pillIcon = s.status === "available" ? ICON_CHECK : (s.status === "booked" ? ICON_CAR : ICON_WRENCH);
+  var body = "";
+  if (s.status === "available"){
+    body = '<div class="slot-icon-row">'+ICON_CAR+'</div><div class="slot-empty-note">Ready for a new booking</div>';
+  } else if (s.status === "booked"){
+    body = '<div class="slot-detail-row"><span class="k">Vehicle</span><span class="v">'+esc(s.vehicle)+'</span></div>'
+         + '<div class="slot-detail-row"><span class="k">Customer</span><span class="v">'+esc(s.customer)+'</span></div>'
+         + '<div class="slot-detail-row"><span class="k">Duration</span><span class="v">'+s.duration+' hr'+(s.duration>1?'s':'')+'</span></div>'
+         + '<div class="slot-detail-row"><span class="k">Fee</span><span class="v">'+fmtMoney(s.fee)+'</span></div>';
+  } else {
+    body = '<div class="slot-icon-row">'+ICON_BLOCKED+'</div><div class="slot-empty-note">Currently unavailable</div>';
+  }
+  var footer = "";
+  if (opts.showActions !== false){
+    if (s.status === "available"){
+      footer = '<div class="slot-foot"><button class="btn btn-primary btn-block" data-book="'+s.id+'">Book now</button></div>';
+    } else if (s.status === "booked" && opts.allowCancel){
+      footer = '<div class="slot-foot"><button class="btn btn-danger btn-block" data-cancel="'+s.id+'">Cancel booking</button></div>';
+    }
+  }
+  return '<div class="slot-card st-'+s.status+'" data-slot="'+s.id+'">'
+    + '<div class="slot-head"><span class="slot-id">'+s.id+'</span><span class="slot-status-pill">'+pillIcon+statusLabel+'</span></div>'
+    + '<div class="slot-body">'+body+'</div>'
+    + footer
+    + '</div>';
+}
+
+function renderSlotGrids(){
+  var full = state.slots.map(function(s){ return slotCardHTML(s, { showActions:true, allowCancel:false }); }).join("");
+  $("#slotGridDashboard").innerHTML = full;
+  $("#slotGridFull").innerHTML = full;
+
+  var avail = state.slots.filter(slotIsAvailable);
+  if (avail.length === 0){
+    $("#bookAvailableWrap").innerHTML = emptyStateHTML("No slots available right now", "All slots are currently booked or under maintenance. Check back shortly or view the live map.", null);
+  } else {
+    $("#bookAvailableWrap").innerHTML = '<div class="slot-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;">'
+      + avail.map(function(s){ return slotCardHTML(s, { showActions:true }); }).join("") + '</div>';
+  }
+}
+
+function emptyStateHTML(title, msg, cta){
+  return '<div class="empty-state">'
+    + '<svg viewBox="0 0 24 24" fill="none"><path d="M4 7C4 5.34 5.34 4 7 4H17C18.66 4 20 5.34 20 7V19L16.5 17L13 19L9.5 17L6 19V15" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+    + '<h3>'+esc(title)+'</h3><p>'+esc(msg)+'</p>'
+    + (cta ? '<button class="btn btn-primary" id="emptyStateCta">'+esc(cta)+'</button>' : '')
+    + '</div>';
+}
+
+/* ===================== RENDER: MY BOOKING ===================== */
+function renderMyBooking(){
+  var active = state.sessionBookings
+    .map(findSlot)
+    .filter(function(s){ return s && s.status === "booked"; });
+
+  if (active.length === 0){
+    $("#myBookingWrap").innerHTML = emptyStateHTML("No active bookings", "You don't currently have an active parking reservation.", "Book a parking slot");
+    var cta = $("#emptyStateCta");
+    if (cta) cta.addEventListener("click", function(){ goto("book"); });
+    return;
+  }
+
+  $("#myBookingWrap").innerHTML = '<div class="booking-list">' + active.map(function(s){
+    return '<div class="booking-card">'
+      + '<div class="booking-card-top"><span class="booking-slot-badge">'+s.id+'</span><span class="status-chip active">ACTIVE</span></div>'
+      + '<div class="booking-grid">'
+      +   '<div class="booking-field"><div class="k">Vehicle</div><div class="v">'+esc(s.vehicle)+'</div></div>'
+      +   '<div class="booking-field"><div class="k">Customer</div><div class="v">'+esc(s.customer)+'</div></div>'
+      +   '<div class="booking-field"><div class="k">Duration</div><div class="v">'+s.duration+' hr'+(s.duration>1?'s':'')+'</div></div>'
+      +   '<div class="booking-field"><div class="k">Amount</div><div class="v">'+fmtMoney(s.fee)+'</div></div>'
+      + '</div>'
+      + '<div class="booking-actions">'
+      +   '<button class="btn btn-ghost btn-sm" data-view-details="'+s.id+'">View details</button>'
+      +   '<button class="btn btn-danger btn-sm" data-cancel="'+s.id+'">Cancel booking</button>'
+      + '</div></div>';
+  }).join("") + '</div>';
+}
+
+/* ===================== RENDER: AI ASSISTANT ===================== */
+var GAUGE_CIRC = 2 * Math.PI * 72;
+function renderAI(){
+  var pct = occupancyPercent();
+  var t = trafficStatus(pct);
+  var offset = GAUGE_CIRC - (Math.min(pct,100)/100) * GAUGE_CIRC;
+  var fillColor = pct >= 75 ? "var(--red-strong)" : (pct >= 40 ? "var(--amber-strong)" : "var(--green-strong)");
+
+  $("#gaugeFill").style.strokeDashoffset = offset;
+  $("#gaugeFill").style.stroke = fillColor;
+  $("#gaugeNum").textContent = Math.round(pct) + "%";
+
+  var badge = $("#trafficBadge");
+  badge.className = "traffic-badge " + t.cls;
+  var tIcon = t.level === "PEAK RUSH"
+    ? '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2L22 20H2L12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+    : (t.level === "MODERATE TRAFFIC"
+      ? '<svg viewBox="0 0 24 24" fill="none"><path d="M12 4V14M12 17.5V17.51" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none"><path d="M4 12L9 17L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  badge.innerHTML = tIcon + t.level;
+  $("#trafficMsg").textContent = t.msg;
+
+  var rec = recommendSlot();
+  if (rec){
+    $("#aiRecWrap").innerHTML = '<div class="ai-rec-slot"><div class="big">'+rec.id+'</div><div class="reason">Closest available slot based on current parking order.</div></div>'
+      + '<button class="btn btn-primary btn-block" id="aiBookRecBtn">Book recommended slot</button>';
+  } else {
+    $("#aiRecWrap").innerHTML = '<div class="ai-none">No slots are currently available for recommendation.</div>';
+  }
+}
+
+/* ===================== RENDER: HISTORY ===================== */
+function historyRows(filtered){
+  if (filtered.length === 0){
+    return '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none"><path d="M4 4V10H10" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 15C5.9 18.4 9.2 20.8 13 20.8C17.9 20.8 21.8 16.9 21.8 12C21.8 7.1 17.9 3.2 13 3.2" stroke="currentColor" stroke-width="1.6"/></svg><h3>No booking history yet</h3><p>Bookings and cancellations will appear here as they happen.</p></div>';
+  }
+  var clsMap = { BOOKED:"booked", CANCELLED:"cancelled", BLOCKED:"blocked", UNBLOCKED:"unblocked" };
+  var rows = filtered.map(function(h){
+    var cls = clsMap[h.action] || "booked";
+    var durTxt = h.duration ? (h.duration + ' hr') : '&mdash;';
+    var feeTxt = h.fee ? fmtMoney(h.fee) : '&mdash;';
+    return '<tr><td>'+esc(h.timestamp)+'</td><td><span class="action-badge '+cls+'">'+h.action+'</span></td><td>'+esc(h.slot)+'</td><td>'+(h.customer?esc(h.customer):'&mdash;')+'</td><td>'+(h.vehicle?esc(h.vehicle):'&mdash;')+'</td><td>'+durTxt+'</td><td>'+feeTxt+'</td><td>'+esc(h.status)+'</td></tr>';
+  }).join("");
+  return '<div class="table-wrap"><table><thead><tr><th>Date/Time</th><th>Action</th><th>Slot</th><th>Customer</th><th>Vehicle</th><th>Duration</th><th>Fee</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+function renderHistory(){
+  var slotFilterSel = $("#historySlotFilter");
+  if (slotFilterSel.options.length <= 1){
+    state.slots.forEach(function(s){
+      var o = document.createElement("option"); o.value = s.id; o.textContent = s.id;
+      slotFilterSel.appendChild(o);
+    });
+  }
+  var q = ($("#historySearch").value || "").toLowerCase();
+  var actionF = $("#historyStatusFilter").value;
+  var slotF = $("#historySlotFilter").value;
+
+  var filtered = state.bookingHistory.slice().reverse().filter(function(h){
+    if (actionF && h.action !== actionF) return false;
+    if (slotF && h.slot !== slotF) return false;
+    if (q && (h.customer.toLowerCase().indexOf(q) === -1 && h.vehicle.toLowerCase().indexOf(q) === -1 && h.slot.toLowerCase().indexOf(q) === -1)) return false;
+    return true;
+  });
+  $("#historyTableWrap").innerHTML = historyRows(filtered);
+}
+
+/* ===================== RENDER: ADMIN ===================== */
+function renderAdmin(){
+  if (!state.isAdmin) return;
+  $("#adminRevenueAmt").textContent = fmtMoney(state.totalRevenue);
+  var totalBookings = state.bookingHistory.filter(function(h){return h.action==="BOOKED";}).length;
+  var cancelled = state.bookingHistory.filter(function(h){return h.action==="CANCELLED";}).length;
+  var active = occupancyCount().booked;
+  var avg = totalBookings > 0 ? state.totalRevenue / totalBookings : 0;
+  $("#adminTotalBookings").textContent = totalBookings;
+  $("#adminCancelled").textContent = cancelled;
+  $("#adminActive").textContent = active;
+  $("#adminAvg").textContent = fmtMoney(avg);
+
+  $("#adminStatGrid").innerHTML = statCardsHTML("admin");
+
+  $("#maintGrid").innerHTML = state.slots.map(function(s){
+    var isMaint = s.status === "maintenance";
+    var isBooked = s.status === "booked";
+    var btn = isMaint
+      ? '<button class="btn btn-ghost btn-sm btn-block" data-unblock="'+s.id+'">Unblock slot</button>'
+      : '<button class="btn btn-ghost btn-sm btn-block" data-block="'+s.id+'" '+(isBooked?'disabled title="Cancel the active booking first"':'')+'>Block slot</button>';
+    var pillCls = isMaint ? "amber" : (isBooked ? "red" : "green");
+    return '<div class="maint-slot"><div class="id">'+s.id+'</div><span class="slot-status-pill" style="background:var(--'+pillCls+'-bg);color:var(--'+pillCls+');">'
+      + (isMaint?ICON_WRENCH:(isBooked?ICON_CAR:ICON_CHECK)) + s.status.toUpperCase() + '</span>' + btn + '</div>';
+  }).join("");
+
+  $("#adminHistoryWrap").innerHTML = historyRows(state.bookingHistory.slice().reverse());
+}
+
+/* ===================== MASTER RENDER ===================== */
+function render(){
+  $("#statGrid").innerHTML = statCardsHTML("dash");
+  renderSlotGrids();
+  renderMyBooking();
+  renderAI();
+  renderHistory();
+  if (state.isAdmin) renderAdmin();
+  $("#notifDot").style.display = occupancyPercent() >= 75 ? "block" : "none";
+  saveState();
+}
+
+/* ===================== EVENT DELEGATION ===================== */
+document.addEventListener("click", function(e){
+  var bookBtn = e.target.closest("[data-book]");
+  if (bookBtn){ openBookingModal(bookBtn.getAttribute("data-book")); return; }
+
+  var cancelBtn = e.target.closest("[data-cancel]");
+  if (cancelBtn){ openCancelModal(cancelBtn.getAttribute("data-cancel")); return; }
+
+  var blockBtn = e.target.closest("[data-block]");
+  if (blockBtn && !blockBtn.disabled){ blockSlot(blockBtn.getAttribute("data-block")); return; }
+
+  var unblockBtn = e.target.closest("[data-unblock]");
+  if (unblockBtn){ unblockSlot(unblockBtn.getAttribute("data-unblock")); return; }
+
+  var detailsBtn = e.target.closest("[data-view-details]");
+  if (detailsBtn){ openDetailsModal(detailsBtn.getAttribute("data-view-details")); return; }
+
+  if (e.target.id === "aiBookRecBtn"){
+    var rec = recommendSlot();
+    if (rec) openBookingModal(rec.id);
+    return;
+  }
+});
+
+$("#historySearch").addEventListener("input", renderHistory);
+$("#historyStatusFilter").addEventListener("change", renderHistory);
+$("#historySlotFilter").addEventListener("change", renderHistory);
+
+/* ===================== MODALS ===================== */
+function openModal(html){
+  var backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  backdrop.innerHTML = html;
+  document.getElementById("modalRoot").appendChild(backdrop);
+  requestAnimationFrame(function(){ backdrop.classList.add("show"); });
+  backdrop.addEventListener("click", function(e){ if (e.target === backdrop) closeModal(backdrop); });
+  return backdrop;
+}
+function closeModal(backdrop){
+  backdrop.classList.remove("show");
+  setTimeout(function(){ backdrop.remove(); }, 200);
+}
+
+function openBookingModal(slotId){
+  var slot = findSlot(slotId);
+  if (!slot || slot.status !== "available"){
+    toast("error", "Slot unavailable", "Slot " + slotId + " can no longer be booked.");
+    return;
+  }
+  var html =
+    '<div class="modal">'
+    + '<div class="modal-head"><h3>Book parking &mdash; ' + slot.id + '</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
+    + '<div class="modal-body">'
+    +   '<div class="field"><label>Parking slot</label><div class="field-static">' + slot.id + '</div></div>'
+    +   '<div class="field" id="f-customer"><label for="in-customer">Customer name</label><input id="in-customer" type="text" placeholder="e.g. Rahul Sharma"><div class="field-error">Customer name cannot be empty.</div></div>'
+    +   '<div class="field" id="f-vehicle"><label for="in-vehicle">Vehicle number</label><input id="in-vehicle" type="text" placeholder="e.g. DL-01-AB-1234"><div class="field-error">Vehicle number cannot be empty.</div></div>'
+    +   '<div class="field" id="f-duration"><label for="in-duration">Parking duration</label><select id="in-duration">'
+    +     '<option value="">Select duration</option>'
+    +     [1,2,3,4,5,6].map(function(h){ return '<option value="'+h+'">'+h+(h===6?'+ hours':(h===1?' hour':' hours'))+'</option>'; }).join("")
+    +   '</select><div class="field-error">Select a parking duration.</div></div>'
+    +   '<div class="summary-box">'
+    +     '<div class="summary-row"><span class="k">Rate</span><span class="v">₹' + RATE_PER_HOUR + ' / hour</span></div>'
+    +     '<div class="summary-row total"><span class="k">Total amount</span><span class="v" id="liveTotal">₹0</span></div>'
+    +   '</div>'
+    +   '<button class="btn btn-primary btn-block" id="confirmBookingBtn">Continue to confirm</button>'
+    + '</div></div>';
+
+  var backdrop = openModal(html);
+  var durSel = $("#in-duration", backdrop);
+  durSel.addEventListener("change", function(){
+    var h = parseInt(durSel.value || "0", 10);
+    $("#liveTotal", backdrop).textContent = fmtMoney(h * RATE_PER_HOUR);
+  });
+  $("[data-close]", backdrop).addEventListener("click", function(){ closeModal(backdrop); });
+
+  $("#confirmBookingBtn", backdrop).addEventListener("click", function(){
+    var name = $("#in-customer", backdrop).value.trim();
+    var vehicle = $("#in-vehicle", backdrop).value.trim();
+    var duration = parseInt(durSel.value || "0", 10);
+
+    var valid = true;
+    $("#f-customer", backdrop).classList.toggle("invalid", !name); if (!name) valid = false;
+    $("#f-vehicle", backdrop).classList.toggle("invalid", !vehicle); if (!vehicle) valid = false;
+    $("#f-duration", backdrop).classList.toggle("invalid", !(duration > 0)); if (!(duration > 0)) valid = false;
+    if (!valid) return;
+
+    var fresh = findSlot(slotId);
+    if (!fresh || fresh.status !== "available"){
+      toast("error", "Slot unavailable", "Slot " + slotId + " is already booked.");
+      closeModal(backdrop);
+      return;
+    }
+
+    closeModal(backdrop);
+    openConfirmModal(slotId, name, vehicle, duration);
+  });
+}
+
+function openConfirmModal(slotId, name, vehicle, duration){
+  var fee = duration * RATE_PER_HOUR;
+  var html =
+    '<div class="modal">'
+    + '<div class="modal-head"><h3>Confirm booking</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
+    + '<div class="modal-body">'
+    +   '<div class="summary-box">'
+    +     '<div class="summary-row"><span class="k">Parking slot</span><span class="v">' + slotId + '</span></div>'
+    +     '<div class="summary-row"><span class="k">Customer</span><span class="v">' + esc(name) + '</span></div>'
+    +     '<div class="summary-row"><span class="k">Vehicle</span><span class="v">' + esc(vehicle) + '</span></div>'
+    +     '<div class="summary-row"><span class="k">Duration</span><span class="v">' + duration + ' hour' + (duration>1?'s':'') + '</span></div>'
+    +     '<div class="summary-row"><span class="k">Rate</span><span class="v">₹' + RATE_PER_HOUR + '/hour</span></div>'
+    +     '<div class="summary-row total"><span class="k">Total</span><span class="v">' + fmtMoney(fee) + '</span></div>'
+    +   '</div>'
+    +   '<button class="btn btn-primary btn-block" id="finalConfirmBtn">Confirm booking</button>'
+    +   '<button class="btn btn-ghost btn-block" data-close style="margin-top:8px;">Go back</button>'
+    + '</div></div>';
+  var backdrop = openModal(html);
+  $all("[data-close]", backdrop).forEach(function(b){ b.addEventListener("click", function(){ closeModal(backdrop); }); });
+
+  $("#finalConfirmBtn", backdrop).addEventListener("click", function(){
+    var slot = findSlot(slotId);
+    if (!slot || slot.status !== "available"){
+      toast("error", "Slot unavailable", "Slot " + slotId + " is already booked.");
+      closeModal(backdrop);
+      return;
+    }
+    slot.status = "booked";
+    slot.customer = name;
+    slot.vehicle = vehicle;
+    slot.duration = duration;
+    slot.fee = fee;
+    slot.bookedAt = nowStamp();
+
+    state.totalRevenue += fee;
+    state.bookingHistory.push({ id: uid(), action:"BOOKED", slot:slotId, customer:name, vehicle:vehicle, duration:duration, fee:fee, status:"BOOKED", timestamp: nowStamp() });
+    if (state.sessionBookings.indexOf(slotId) === -1) state.sessionBookings.push(slotId);
+
+    closeModal(backdrop);
+    render();
+    toast("success", "Booking successful!", "Your parking slot " + slotId + " has been reserved.");
+  });
+}
+
+function openDetailsModal(slotId){
+  var s = findSlot(slotId);
+  if (!s || s.status !== "booked") return;
+  var html =
+    '<div class="modal">'
+    + '<div class="modal-head"><h3>Booking details</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
+    + '<div class="modal-body">'
+    +   '<div class="summary-box">'
+    +     '<div class="summary-row"><span class="k">Slot</span><span class="v">' + s.id + '</span></div>'
+    +     '<div class="summary-row"><span class="k">Customer</span><span class="v">' + esc(s.customer) + '</span></div>'
+    +     '<div class="summary-row"><span class="k">Vehicle</span><span class="v">' + esc(s.vehicle) + '</span></div>'
+    +     '<div class="summary-row"><span class="k">Duration</span><span class="v">' + s.duration + ' hour' + (s.duration>1?'s':'') + '</span></div>'
+    +     '<div class="summary-row"><span class="k">Booked at</span><span class="v">' + esc(s.bookedAt||'&mdash;') + '</span></div>'
+    +     '<div class="summary-row total"><span class="k">Amount</span><span class="v">' + fmtMoney(s.fee) + '</span></div>'
+    +   '</div>'
+    +   '<button class="btn btn-danger btn-block" data-cancel="' + s.id + '" id="detailsCancelBtn">Cancel booking</button>'
+    + '</div></div>';
+  var backdrop = openModal(html);
+  $("[data-close]", backdrop).addEventListener("click", function(){ closeModal(backdrop); });
+  $("#detailsCancelBtn", backdrop).addEventListener("click", function(){ closeModal(backdrop); openCancelModal(s.id); });
+}
+
+function openCancelModal(slotId){
+  var s = findSlot(slotId);
+  if (!s || s.status !== "booked"){
+    toast("warning", "Nothing to cancel", "Slot " + slotId + " does not have an active booking.");
+    return;
+  }
+  var html =
+    '<div class="modal">'
+    + '<div class="modal-head"><h3>Cancel this parking booking?</h3><button class="modal-close" data-close aria-label="Close">&times;</button></div>'
+    + '<div class="modal-body">'
+    +   '<div class="summary-box">'
+    +     '<div class="summary-row"><span class="k">Slot</span><span class="v">' + s.id + '</span></div>'
+    +     '<div class="summary-row"><span class="k">Customer</span><span class="v">' + esc(s.customer) + '</span></div>'
+    +     '<div class="summary-row"><span class="k">Vehicle</span><span class="v">' + esc(s.vehicle) + '</span></div>'
+    +     '<div class="summary-row"><span class="k">Amount</span><span class="v">' + fmtMoney(s.fee) + '</span></div>'
+    +   '</div>'
+    +   '<button class="btn btn-danger btn-block" id="doCancelBtn">Cancel booking</button>'
+    +   '<button class="btn btn-ghost btn-block" data-close style="margin-top:8px;">Keep booking</button>'
+    + '</div></div>';
+  var backdrop = openModal(html);
+  $all("[data-close]", backdrop).forEach(function(b){ b.addEventListener("click", function(){ closeModal(backdrop); }); });
+
+  $("#doCancelBtn", backdrop).addEventListener("click", function(){
+    state.bookingHistory.push({ id: uid(), action:"CANCELLED", slot:s.id, customer:s.customer, vehicle:s.vehicle, duration:s.duration, fee:s.fee, status:"CANCELLED", timestamp: nowStamp() });
+    var idx = state.sessionBookings.indexOf(s.id);
+    if (idx !== -1) state.sessionBookings.splice(idx,1);
+    s.status = "available"; s.customer=""; s.vehicle=""; s.duration=0; s.fee=0; s.bookedAt=null;
+    closeModal(backdrop);
+    render();
+    toast("success", "Booking cancelled", "Slot " + s.id + " is now available.");
+  });
+}
+
+/* ===================== MAINTENANCE (ADMIN) ===================== */
+function blockSlot(id){
+  var s = findSlot(id);
+  if (!s) return;
+  if (s.status === "booked"){
+    toast("warning", "Cannot block " + id, "Slot has an active booking. Cancel it first.");
+    return;
+  }
+  s.status = "maintenance";
+  state.bookingHistory.push({ id: uid(), action:"BLOCKED", slot:s.id, customer:"", vehicle:"", duration:0, fee:0, status:"BLOCKED", timestamp: nowStamp() });
+  render();
+  toast("warning", "Slot " + id + " blocked", "It is now marked as maintenance.");
+}
+function unblockSlot(id){
+  var s = findSlot(id);
+  if (!s) return;
+  s.status = "available";
+  state.bookingHistory.push({ id: uid(), action:"UNBLOCKED", slot:s.id, customer:"", vehicle:"", duration:0, fee:0, status:"UNBLOCKED", timestamp: nowStamp() });
+  render();
+  toast("info", "Slot " + id + " unblocked", "It is available again.");
+}
+
+/* ===================== ADMIN LOGIN ===================== */
+$("#adminLoginForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var u = $("#adminUsername").value.trim();
+  var p = $("#adminPassword").value;
+  if (u === ADMIN_USERNAME && p === ADMIN_PASSWORD){
+    state.isAdmin = true;
+    $("#adminPasswordField").classList.remove("invalid");
+    $("#profileInitial").textContent = "A";
+    $("#profileLabel").textContent = "Admin";
+    goto("admin");
+    toast("success", "Welcome back", "Signed in to the admin dashboard.");
+  } else {
+    $("#adminPasswordField").classList.add("invalid");
+    toast("error", "Sign-in failed", "Incorrect username or password.");
+  }
+});
+$("#adminLogoutBtn").addEventListener("click", function(){
+  state.isAdmin = false;
+  $("#profileInitial").textContent = "G";
+  $("#profileLabel").textContent = "Guest User";
+  $("#adminUsername").value = "";
+  $("#adminPassword").value = "";
+  goto("dashboard");
+  toast("info", "Signed out", "You have left the admin dashboard.");
+});
+
+/* ===================== SETTINGS ===================== */
+function applyTheme(){
+  if (state.theme === "dark") document.documentElement.setAttribute("data-theme","dark");
+  else if (state.theme === "light") document.documentElement.setAttribute("data-theme","light");
+  else document.documentElement.removeAttribute("data-theme");
+  $("#themeToggle").checked = state.theme === "dark";
+}
+$("#themeToggle").addEventListener("change", function(){
+  state.theme = this.checked ? "dark" : "system";
+  applyTheme();
+  saveState();
+});
+$("#toastToggle").addEventListener("change", function(){
+  state.showToasts = this.checked;
+  saveState();
+});
+$("#resetDataBtn").addEventListener("click", function(){
+  if (!confirm("Reset all demo data? This clears bookings, history and revenue for this browser.")) return;
+  state.slots = defaultSlots();
+  state.bookingHistory = [];
+  state.totalRevenue = 0;
+  state.sessionBookings = [];
+  render();
+  toast("info", "Demo data reset", "All slots, bookings and history have been cleared.");
+});
+
+/* ===================== INIT ===================== */
+$("#toastToggle").checked = state.showToasts;
+applyTheme();
+render();
+goto("dashboard");
+
+})();
+</script>
+</body>
+</html>
