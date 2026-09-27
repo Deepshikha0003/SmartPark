@@ -83,6 +83,60 @@ async function runAudit() {
   console.log('[PASS] Health check endpoints operational and safe');
 
   // ===========================================================================
+  // 3b. PRODUCTION CORS & PREFLIGHT AUDIT
+  // ===========================================================================
+  console.log('\n--- 3b. PRODUCTION CORS & PREFLIGHT AUDIT ---');
+  const prodOrigin = 'https://smartpark-production-3737.up.railway.app';
+
+  // 1. Preflight OPTIONS on /api/auth/register
+  const preflightRes = await req({
+    hostname: 'localhost', port: 8080, path: '/api/auth/register', method: 'OPTIONS',
+    headers: {
+      'Origin': prodOrigin,
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'authorization, content-type'
+    }
+  });
+  assert(preflightRes.status === 200 || preflightRes.status === 204, `Preflight status is 200/204 (got ${preflightRes.status})`);
+  assert.strictEqual(preflightRes.headers['access-control-allow-origin'], prodOrigin, 'Access-Control-Allow-Origin matches production origin');
+  assert(preflightRes.headers['access-control-allow-methods'].includes('POST'), 'Access-Control-Allow-Methods includes POST');
+  assert(preflightRes.headers['access-control-allow-headers'].toLowerCase().includes('content-type'), 'Access-Control-Allow-Headers includes content-type');
+
+  // 2. Preflight OPTIONS on admin endpoint /api/admin/pricing (must not fail with 401!)
+  const adminPreflight = await req({
+    hostname: 'localhost', port: 8080, path: '/api/admin/pricing', method: 'OPTIONS',
+    headers: {
+      'Origin': prodOrigin,
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'authorization, content-type'
+    }
+  });
+  assert(adminPreflight.status === 200 || adminPreflight.status === 204, `Admin preflight not blocked by auth (got ${adminPreflight.status})`);
+  assert.strictEqual(adminPreflight.headers['access-control-allow-origin'], prodOrigin, 'Admin preflight returns production origin');
+
+  // 3. Actual POST with Origin header
+  const corsPostRes = await req({
+    hostname: 'localhost', port: 8080, path: '/api/auth/register', method: 'POST',
+    headers: {
+      'Origin': prodOrigin,
+      'Content-Type': 'application/json'
+    }
+  }, { name: 'Cors User', email: `cors_${Date.now()}@smartpark.demo`, password: 'CorsPassword123!' });
+  assert.strictEqual(corsPostRes.status, 200, `Registration with production origin succeeds (got ${corsPostRes.status})`);
+  assert.strictEqual(corsPostRes.headers['access-control-allow-origin'], prodOrigin, 'Registration response includes Access-Control-Allow-Origin');
+
+  // 4. Disallowed origin
+  const disallowedPreflight = await req({
+    hostname: 'localhost', port: 8080, path: '/api/auth/register', method: 'OPTIONS',
+    headers: {
+      'Origin': 'https://malicious-attacker.com',
+      'Access-Control-Request-Method': 'POST'
+    }
+  });
+  assert.notStrictEqual(disallowedPreflight.headers['access-control-allow-origin'], 'https://malicious-attacker.com', 'Disallowed origin rejected');
+  console.log('[PASS] Production CORS: Exact production origin allowed, preflights passing without 401, malicious origins rejected');
+
+  // ===========================================================================
   // 4. ADMIN ROUTE SERVER-SIDE AUTHORIZATION AUDIT
   // ===========================================================================
   console.log('\n--- 4. ADMIN ROUTE SERVER-SIDE AUTHORIZATION ---');
@@ -96,10 +150,23 @@ async function runAudit() {
   assert.strictEqual(regRes.status, 200, 'Customer registration returns HTTP 200');
 
   // Obtain admin token
+  const fs = require('fs');
+  let adminUser = process.env.ADMIN_BOOTSTRAP_USERNAME || process.env.ADMIN_USERNAME || 'admin';
+  let adminPass = process.env.ADMIN_BOOTSTRAP_PASSWORD || process.env.ADMIN_PASSWORD || 'admin123';
+  if (fs.existsSync('.env')) {
+    const envLines = fs.readFileSync('.env', 'utf8').split('\n');
+    for (const line of envLines) {
+      const uMatch = line.match(/^ADMIN_BOOTSTRAP_USERNAME=(.*)$/);
+      if (uMatch) adminUser = uMatch[1].trim().replace(/^["']|["']$/g, '');
+      const pMatch = line.match(/^ADMIN_BOOTSTRAP_PASSWORD=(.*)$/);
+      if (pMatch) adminPass = pMatch[1].trim().replace(/^["']|["']$/g, '');
+    }
+  }
+
   const adminLoginRes = await req({
     hostname: 'localhost', port: 8080, path: '/api/admin/login', method: 'POST',
     headers: { 'Content-Type': 'application/json' }
-  }, { username: 'admin', password: 'admin123' });
+  }, { username: adminUser, password: adminPass });
   assert.strictEqual(adminLoginRes.status, 200, 'Admin login succeeds');
   const adminToken = adminLoginRes.data.token;
   assert(adminToken, 'Admin receives valid bearer token');
