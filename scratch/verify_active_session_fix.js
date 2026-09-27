@@ -177,21 +177,41 @@ async function runTests() {
         return first ? first.id : 'P2';
       })()
     `);
-    console.log(`-> Reserving and starting genuine session on Bay ${targetSlotId}...`);
+    console.log(`-> Reserving Bay ${targetSlotId}...`);
     await cdp.evaluate(`CustomerApp.openBookingModal('${targetSlotId}')`);
     await sleep(400);
     await cdp.evaluate(`
-      document.getElementById('bookVehicle').value = 'KA-05-AB-1234';
-      document.getElementById('bookDuration').value = '3';
-      document.querySelector('#bookingModal form').dispatchEvent(new Event('submit', { cancelable: true }));
+      (async () => {
+        document.getElementById('bookVehicle').value = 'KA-05-AB-1234';
+        document.getElementById('bookDuration').value = '3';
+        return await CustomerApp.submitBooking();
+      })()
     `);
-    await sleep(1500);
+    await sleep(600);
     await cdp.evaluate(`CustomerApp.closeReceiptModal()`);
-    await sleep(500);
+    await sleep(400);
 
-    // Check dashboard active banner
+    // Check dashboard: After reservation, it must show RESERVATION pass, NOT active session!
     await cdp.evaluate(`CustomerApp.nav('cust-dashboard', '/customer')`);
-    await sleep(800);
+    await cdp.evaluate(`CustomerApp.initDashboard()`);
+    await sleep(600);
+
+    const hasResPass = await cdp.evaluate(`!!document.getElementById('custReservationPassBanner')`);
+    const hasActivePassPre = await cdp.evaluate(`!!document.getElementById('custActivePassBanner')`);
+    const hasTimerPre = await cdp.evaluate(`!!document.getElementById('liveSessionTimer')`);
+
+    console.log('-> After booking: Reservation pass banner visible:', hasResPass);
+    console.log('-> After booking: Active session banner visible (must be false):', hasActivePassPre);
+    console.log('-> After booking: Live timer running (must be false):', hasTimerPre);
+
+    if (!hasResPass) throw new Error('FAIL: Reservation pass banner did not appear after booking!');
+    if (hasActivePassPre) throw new Error('FAIL: Active session banner appeared immediately upon reservation!');
+    if (hasTimerPre) throw new Error('FAIL: Live timer started immediately upon reservation!');
+
+    // Now start parking (check-in)
+    console.log(`-> Customer arrives and starts parking for Bay ${targetSlotId}...`);
+    await cdp.evaluate(`CustomerApp.startParking('${targetSlotId}')`);
+    await sleep(1500);
 
     const bannerExistsD = await cdp.evaluate(`!!document.getElementById('custActivePassBanner')`);
     const bannerTextD = await cdp.evaluate(`document.getElementById('custActivePassBanner')?.innerText`);

@@ -56,11 +56,9 @@ SmartPark.CustomerPage = {
 
       let activeBook = null;
       if (Array.isArray(activeBookings)) {
-        activeBook = (activeBookings.length > 0 && activeBookings[0] && typeof activeBookings[0] === 'object')
-          ? activeBookings[0]
-          : null;
+        activeBook = activeBookings.find(b => b && (b.id || b.slotId) && !b.activeSessionId) || null;
       } else if (activeBookings && typeof activeBookings === 'object') {
-        activeBook = activeBookings;
+        activeBook = !activeBookings.activeSessionId ? activeBookings : null;
       }
       if (activeBook && !(activeBook.slotId || activeBook.id)) {
         activeBook = null;
@@ -128,6 +126,9 @@ SmartPark.CustomerPage = {
             🅿️ RESERVED PARKING PASS — ${SmartPark.Config.DEMO_LOCATION.name}
           </div>
           <div style="display:flex; gap:10px;">
+            <button class="btn btn-success btn-sm" onclick="SmartPark.CustomerPage.startParking('${slotId}')" style="font-weight:700;">
+              🚗 Start Parking / Check-In
+            </button>
             <button class="btn btn-secondary btn-sm" onclick="SmartPark.CustomerPage.showDirectionsModal()" style="background:rgba(255,255,255,0.1); color:#fff; border-color:rgba(255,255,255,0.2);">
               🗺️ Directions
             </button>
@@ -444,9 +445,26 @@ SmartPark.CustomerPage = {
     try {
       await SmartPark.Api.customerCancelBooking(slotId, token);
       SmartPark.App.toast(`Reservation for Bay ${slotId} cancelled.`, 'info');
-      this.refreshCurrentView();
+      await this.initDashboard();
+      await this.renderBookingsView();
+      await this.renderSlotsView();
     } catch(e) {
       SmartPark.App.toast(e.message || 'Failed to cancel booking', 'error');
+    }
+  },
+
+  // 4b. Start Parking / Check-In
+  async startParking(slotId) {
+    const token = SmartPark.Auth.getCustomerToken();
+    if (!token) return;
+    try {
+      await SmartPark.Api.customerStartParking(slotId, token);
+      SmartPark.App.toast(`Parking started for Bay ${slotId}! Live timer activated.`, 'success');
+      await this.initDashboard();
+      await this.renderBookingsView();
+      await this.renderSlotsView();
+    } catch(e) {
+      SmartPark.App.toast(e.message || 'Failed to start parking', 'error');
     }
   },
 
@@ -472,13 +490,39 @@ SmartPark.CustomerPage = {
           </div>
         `;
       } else {
-        content = bookings.map(b => `
+        content = bookings.map(b => {
+          const slotId = b.id || b.slotId;
+          const isParked = Boolean(b.activeSessionId);
+          const badgeText = isParked ? '● ACTIVE PARKING' : '● RESERVED PASS';
+          const badgeCls = isParked ? 'badge-booked' : 'badge-available';
+          const actionButtons = isParked
+            ? `
+                <button class="btn btn-secondary btn-sm" onclick="CustomerApp.showDirectionsModal()">
+                  🗺️ Directions
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="CustomerApp.endSession('${slotId}')">
+                  🛑 End Parking
+                </button>
+              `
+            : `
+                <button class="btn btn-success btn-sm" onclick="CustomerApp.startParking('${slotId}')" style="font-weight:700;">
+                  🚗 Start Parking
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="CustomerApp.showDirectionsModal()">
+                  🗺️ Directions
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="CustomerApp.cancelBooking('${slotId}')">
+                  Cancel Pass
+                </button>
+              `;
+
+          return `
           <div class="card booking-card" style="margin-bottom:16px;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
               <div>
                 <div style="display:flex; align-items:center; gap:10px;">
-                  <h3 style="font-family:var(--font-head); font-size:20px; font-weight:800;">Bay ${b.slotId}</h3>
-                  <span class="badge badge-booked">● ACTIVE PASS</span>
+                  <h3 style="font-family:var(--font-head); font-size:20px; font-weight:800;">Bay ${slotId}</h3>
+                  <span class="badge ${badgeCls}">${badgeText}</span>
                 </div>
                 <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">
                   ${SmartPark.Config.DEMO_LOCATION.name} • Vehicle: <strong>${b.vehicleNumber || 'Standard'}</strong>
@@ -488,16 +532,12 @@ SmartPark.CustomerPage = {
                 </div>
               </div>
               <div style="display:flex; gap:10px;">
-                <button class="btn btn-secondary btn-sm" onclick="CustomerApp.showDirectionsModal()">
-                  🗺️ Directions
-                </button>
-                <button class="btn btn-danger btn-sm" onclick="CustomerApp.cancelBooking('${b.slotId}')">
-                  Cancel Pass
-                </button>
+                ${actionButtons}
               </div>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       containers.forEach(c => { c.innerHTML = content; });

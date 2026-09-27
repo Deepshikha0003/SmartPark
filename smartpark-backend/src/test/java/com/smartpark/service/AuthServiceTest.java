@@ -39,7 +39,11 @@ class AuthServiceTest {
     void resetSlots() {
         for (ParkingSlot slot : parkingService.getAllSlots()) {
             if (slot.getStatus() == SlotStatus.BOOKED) {
-                parkingService.cancelBooking(slot.getId());
+                if (slot.getActiveSessionId() != null) {
+                    parkingService.endParkingSession(slot.getId(), null);
+                } else {
+                    parkingService.cancelBooking(slot.getId());
+                }
             } else if (slot.getStatus() == SlotStatus.MAINTENANCE) {
                 parkingService.unblockSlot(slot.getId());
             }

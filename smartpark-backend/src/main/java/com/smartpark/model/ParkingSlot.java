@@ -87,7 +87,7 @@ public class ParkingSlot {
     }
 
     public LocalDateTime getEntryTime() {
-        return entryTime != null ? entryTime : bookedAt;
+        return entryTime;
     }
 
     public void setEntryTime(LocalDateTime entryTime) {

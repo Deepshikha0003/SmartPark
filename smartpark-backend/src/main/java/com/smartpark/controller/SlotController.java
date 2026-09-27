@@ -53,6 +53,21 @@ public class SlotController {
         return parkingService.bookSlot(id.toUpperCase(), request, userId);
     }
 
+    /** POST /api/slots/{id}/start - starts an active parking session for a reserved slot. */
+    @PostMapping({"/{id}/start", "/{id}/checkin"})
+    public com.smartpark.model.ParkingSession startParkingSession(@PathVariable String id,
+                                                                 @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        Long userId = null;
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7).trim();
+            User user = authService.resolveUser(token);
+            if (user != null) {
+                userId = user.getId();
+            }
+        }
+        return parkingService.startParkingSession(id.toUpperCase(), userId);
+    }
+
     /** POST /api/slots/{id}/cancel - cancels an active booking on a slot with ownership check. */
     @PostMapping("/{id}/cancel")
     public ParkingSlot cancelBooking(@PathVariable String id,

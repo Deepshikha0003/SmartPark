@@ -78,6 +78,15 @@ SmartPark.Api = {
       headers: { Authorization: `Bearer ${token}` }
     });
   },
+  customerStartParking(slotId, token) {
+    return this.req(`${SmartPark.Config.API_BASE}/customer/slots/${slotId}/start`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` }
+    });
+  },
+  customerCheckinParking(slotId, token) {
+    return this.customerStartParking(slotId, token);
+  },
   customerCancelBooking(slotId, token) {
     return this.req(`${SmartPark.Config.API_BASE}/customer/slots/${slotId}/cancel`, {
       method: 'POST',

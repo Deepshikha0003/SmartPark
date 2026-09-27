@@ -50,18 +50,21 @@ SmartPark.Components.SessionBanner = {
     }
   },
 
-  render(activeSessionArg, secondarySessionArg) {
+  render(activeSessionArg) {
     this.stopLiveTimer();
 
     // Safely extract genuine active session object
     let session = null;
     if (activeSessionArg && typeof activeSessionArg === 'object' && !Array.isArray(activeSessionArg)) {
       session = activeSessionArg;
-    } else if (secondarySessionArg && typeof secondarySessionArg === 'object' && !Array.isArray(secondarySessionArg)) {
-      session = secondarySessionArg;
     }
 
     if (!session) {
+      return '';
+    }
+
+    // Session must explicitly have status ACTIVE
+    if (session.status !== 'ACTIVE') {
       return '';
     }
 
@@ -78,11 +81,6 @@ SmartPark.Components.SessionBanner = {
 
     const entryDate = new Date(entryTime);
     if (isNaN(entryDate.getTime())) {
-      return '';
-    }
-
-    // If status field is present, it must be ACTIVE
-    if (session.status && session.status !== 'ACTIVE') {
       return '';
     }
 

@@ -27,7 +27,11 @@ class ParkingServiceTest {
     void resetAllSlotsToAvailable() {
         for (ParkingSlot slot : parkingService.getAllSlots()) {
             if (slot.getStatus() == SlotStatus.BOOKED) {
-                parkingService.cancelBooking(slot.getId());
+                if (slot.getActiveSessionId() != null) {
+                    parkingService.endParkingSession(slot.getId(), null);
+                } else {
+                    parkingService.cancelBooking(slot.getId());
+                }
             } else if (slot.getStatus() == SlotStatus.MAINTENANCE) {
                 parkingService.unblockSlot(slot.getId());
             }
@@ -112,5 +116,80 @@ class ParkingServiceTest {
         assertTrue(history.stream().anyMatch(h -> h.getSlotId().equals("P6") && h.getAction() == com.smartpark.model.HistoryAction.CANCELLED));
         assertTrue(history.stream().anyMatch(h -> h.getSlotId().equals("P7") && h.getAction() == com.smartpark.model.HistoryAction.BLOCKED));
         assertTrue(history.stream().anyMatch(h -> h.getSlotId().equals("P7") && h.getAction() == com.smartpark.model.HistoryAction.UNBLOCKED));
+    }
+
+    @Test
+    void reservationDoesNotCreateActiveSessionOrEntryTime() {
+        ParkingSlot slot = parkingService.bookSlot("P1", request("Arjun", "DL-01-AB-9999", 2), 101L);
+        assertEquals(SlotStatus.BOOKED, slot.getStatus());
+        assertNotNull(slot.getBookedAt());
+        assertNull(slot.getEntryTime(), "Reservation must NOT set parking entry time");
+        assertNull(slot.getActiveSessionId(), "Reservation must NOT create active session ID");
+
+        var activeSessions = parkingService.getActiveSessions(101L);
+        assertTrue(activeSessions.isEmpty(), "Customer must have NO active parking sessions upon reservation");
+    }
+
+    @Test
+    void startParkingCreatesActiveSessionAndSetsEntryTime() {
+        parkingService.bookSlot("P2", request("Arjun", "DL-01-AB-9999", 2), 102L);
+
+        var session = parkingService.startParkingSession("P2", 102L);
+        assertNotNull(session);
+        assertEquals("ACTIVE", session.getStatus());
+        assertEquals("P2", session.getSlotId());
+        assertNotNull(session.getEntryTime());
+
+        ParkingSlot slot = parkingService.getSlot("P2");
+        assertNotNull(slot.getActiveSessionId());
+        assertEquals(session.getId(), slot.getActiveSessionId());
+        assertEquals(session.getEntryTime().truncatedTo(java.time.temporal.ChronoUnit.SECONDS),
+                slot.getEntryTime().truncatedTo(java.time.temporal.ChronoUnit.SECONDS));
+
+        var activeSessions = parkingService.getActiveSessions(102L);
+        assertEquals(1, activeSessions.size());
+        assertEquals(session.getId(), activeSessions.get(0).getId());
+    }
+
+    @Test
+    void cannotCancelActiveParkingSession() {
+        parkingService.bookSlot("P3", request("Arjun", "DL-01-AB-9999", 2), 103L);
+        parkingService.startParkingSession("P3", 103L);
+
+        // Attempting to cancel an ACTIVE session must be rejected
+        assertThrows(SlotUnavailableException.class, () ->
+                parkingService.cancelBooking("P3", 103L));
+    }
+
+    @Test
+    void duplicateActiveSessionIsRejected() {
+        parkingService.bookSlot("P4", request("Arjun", "DL-01-AB-9999", 2), 104L);
+        parkingService.startParkingSession("P4", 104L);
+
+        // Attempting to start parking again on same slot must be rejected
+        assertThrows(SlotUnavailableException.class, () ->
+                parkingService.startParkingSession("P4", 104L));
+
+        // Customer cannot start another active session while one is running
+        parkingService.bookSlot("P5", request("Arjun", "DL-01-AB-9999", 2), 104L);
+        assertThrows(SlotUnavailableException.class, () ->
+                parkingService.startParkingSession("P5", 104L));
+    }
+
+    @Test
+    void endParkingSessionCompletesAndCalculatesBill() {
+        parkingService.bookSlot("P6", request("Arjun", "DL-01-AB-9999", 2), 105L);
+        parkingService.startParkingSession("P6", 105L);
+
+        var receipt = parkingService.endParkingSession("P6", 105L);
+        assertNotNull(receipt);
+        assertEquals("COMPLETED", receipt.getStatus());
+        assertTrue(receipt.getFinalFee() >= 30.0);
+        assertEquals("P6", receipt.getSlotId());
+
+        ParkingSlot slot = parkingService.getSlot("P6");
+        assertEquals(SlotStatus.AVAILABLE, slot.getStatus());
+        assertNull(slot.getActiveSessionId());
+        assertNull(slot.getEntryTime());
     }
 }

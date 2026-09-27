@@ -71,6 +71,13 @@ public class CustomerController {
         return parkingService.bookSlot(id.toUpperCase(), request, user.getId());
     }
 
+    @PostMapping({"/slots/{id}/start", "/slots/{id}/checkin"})
+    public com.smartpark.model.ParkingSession startParkingSession(@PathVariable String id,
+                                                                 @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        User user = requireCustomer(authHeader);
+        return parkingService.startParkingSession(id.toUpperCase(), user.getId());
+    }
+
     @PostMapping("/slots/{id}/cancel")
     public ParkingSlot cancelBooking(@PathVariable String id,
                                      @RequestHeader(value = "Authorization", required = false) String authHeader) {
