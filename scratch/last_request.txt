@@ -1,0 +1,523 @@
+<USER_REQUEST>
+STOP ALL CURRENT DEVELOPMENT.
+
+DO NOT make any more UI changes.
+DO NOT delete anything.
+DO NOT refactor anything further.
+DO NOT commit.
+DO NOT push.
+
+The current transformation has technically passed tests, but the visual UI/UX has been degraded and is NOT acceptable.
+
+The problem is NOT backend functionality.
+The problem is that the new visual design has replaced the previous SmartPark UI instead of professionally improving it.
+
+We need to recover the previous visual quality and then redesign carefully.
+
+==================================================
+STEP 1 — FREEZE CURRENT STATE
+==================================================
+
+First run:
+
+git status
+git diff --stat
+git log -1 --oneline
+
+Do not modify anything during this step.
+
+Confirm that this rollback checkpoint exists:
+
+C:\Smartpark\.backup_checkpoint_pre_refactor\
+
+==================================================
+STEP 2 — DO NOT TOUCH BACKEND
+==================================================
+
+The following functionality is currently working and must remain untouched:
+
+- Authentication
+- Customer/Admin separation
+- Booking
+- Cancellation
+- Slot availability
+- Maintenance
+- Concurrency protection
+- Active parking session
+- Live timer
+- Start parking
+- End parking
+- Actual duration calculation
+- Server-side pricing
+- Receipt
+- History
+- Profile
+- Password update
+- Admin dashboard
+- Admin slot management
+- Admin bookings
+- Admin customers
+- Admin revenue
+- Admin pricing
+- Admin maintenance
+- Security
+- H2/MySQL support
+
+DO NOT modify Java backend code unless absolutely necessary for a UI integration bug.
+
+==================================================
+STEP 3 — RESTORE THE VISUAL BASELINE
+==================================================
+
+The checkpoint contains the pre-refactor version:
+
+C:\Smartpark\.backup_checkpoint_pre_refactor\smartpark.html
+
+Use this ONLY as the visual/reference baseline.
+
+Do NOT blindly replace the current application with the checkpoint.
+
+Instead:
+
+1. Inspect the previous UI carefully.
+2. Identify its visual hierarchy, layouts, navigation, cards, dashboard structure, spacing and interactions.
+3. Preserve the good visual patterns.
+4. Preserve the working session/pricing/backend functionality from the current version.
+
+The goal is:
+
+PREVIOUS GOOD UI
++
+NEW PARKING DISCOVERY CONCEPT
++
+NEW LIVE SESSION/BILLING
++
+CLEAN FRONTEND ARCHITECTURE
+
+NOT:
+
+OLD UI → completely replaced by a generic SaaS template.
+
+==================================================
+STEP 4 — LANDING PAGE MUST BE REDESIGNED PROPERLY
+==================================================
+
+The current landing page is NOT acceptable.
+
+Do not make it look like a generic admin/SaaS dashboard.
+
+Landing page should feel like a real parking product.
+
+Hero:
+
+SMART PARKING.
+SIMPLE BOOKING.
+
+Supporting message should explain:
+
+Find nearby parking, reserve a spot, park with confidence, and pay based on your actual parking time.
+
+Primary CTA:
+Find Parking
+
+Secondary CTA:
+How SmartPark Works
+
+Landing sections should be visually structured:
+
+1. Hero
+2. Parking discovery/search
+3. How it works
+   Find → Reserve → Park → Pay
+4. Live parking availability concept
+5. Why SmartPark
+6. Trust / safety / convenience
+7. Simple CTA
+8. Footer
+
+Do NOT put excessive fake telemetry on the landing page.
+
+Do NOT invent fake real-time statistics.
+
+Do NOT make the landing page look like an admin console.
+
+==================================================
+STEP 5 — CUSTOMER UI
+==================================================
+
+Customer dashboard should feel like a polished parking application.
+
+Primary focus:
+
+"Find Parking"
+
+Show the current demo location honestly:
+
+SmartPark Mall
+
+with:
+
+- distance
+- availability
+- occupancy
+- pricing
+- facilities
+- parking details
+- live slot availability
+
+Use attractive parking cards.
+
+The user should understand the product within seconds.
+
+Do NOT make P1-P8 the first thing the user sees.
+
+P1-P8 belongs inside the parking location detail view.
+
+==================================================
+STEP 6 — PARKING DETAILS
+==================================================
+
+Create a proper parking detail experience:
+
+SmartPark Mall
+Campus Central Deck
+
+Information:
+
+- Distance
+- Available spaces
+- Occupancy
+- Pricing
+- Facilities
+- Opening/status
+- Directions
+- Live parking map
+
+Then:
+
+SELECT A SPACE
+
+with a clean visual parking map.
+
+Statuses:
+
+Available
+Reserved
+Occupied
+Maintenance
+
+The parking map should visually resemble a parking facility, NOT a generic 8-item list.
+
+==================================================
+STEP 7 — RESERVATION
+==================================================
+
+Reservation should be simple.
+
+User chooses available bay.
+
+Do NOT force the user to predict parking duration.
+
+Explain:
+
+"You'll be charged based on your actual parking time."
+
+Then:
+
+Reserve Parking
+
+After reservation:
+
+Show a clear parking pass/card with:
+
+- parking location
+- bay
+- vehicle
+- reservation reference
+- arrival/check-in action
+- directions
+
+==================================================
+STEP 8 — ACTIVE PARKING
+==================================================
+
+This is one of the most important screens.
+
+Active session should look like a real digital parking pass.
+
+Show:
+
+ACTIVE PARKING
+
+Bay P2
+SmartPark Mall
+
+Entry:
+2:15 PM
+
+Duration:
+01h 32m
+
+Estimated amount:
+₹45
+
+Buttons:
+
+Directions
+End Parking
+
+Timer should be visually prominent but not dominate the whole screen.
+
+==================================================
+STEP 9 — RECEIPT
+==================================================
+
+Receipt should look like a professional parking receipt.
+
+Show:
+
+SmartPark
+Parking Receipt
+
+Reference
+Location
+Bay
+Vehicle
+Entry
+Exit
+Actual duration
+Rate
+Billing rule
+Final amount
+
+Primary action:
+Done
+
+Secondary:
+Print Receipt
+
+Do not make it look like a developer debug modal.
+
+==================================================
+STEP 10 — PROFILE
+==================================================
+
+Profile must look like a real customer account page.
+
+Header:
+
+Avatar
+Name
+Email
+Verified
+
+Stats:
+
+Reservations
+Completed Parking
+Total Spend
+
+Then:
+
+Recent Parking
+
+Account Security
+
+Change Password
+
+Do not overload profile with unnecessary information.
+
+==================================================
+STEP 11 — ADMIN UI
+==================================================
+
+Admin can remain operational/SaaS-like, but it must still visually belong to the same SmartPark product.
+
+Keep:
+
+Dashboard
+Parking
+Bookings
+Customers
+Revenue
+Pricing
+Maintenance
+
+Improve visual hierarchy.
+
+Do not let admin styling leak into customer/landing pages.
+
+==================================================
+STEP 12 — FRONTEND ARCHITECTURE
+==================================================
+
+KEEP the modular architecture.
+
+The following structure is GOOD and should remain:
+
+static/
+  css/
+  js/
+    services/
+    components/
+    pages/
+    router.js
+    app.js
+
+BUT:
+
+Do not create unnecessary abstraction just for the sake of architecture.
+
+Components should represent real reusable UI.
+
+Remove duplicate implementations only after confirming references.
+
+==================================================
+STEP 13 — DESIGN SYSTEM
+==================================================
+
+Create ONE coherent SmartPark design language.
+
+Use:
+
+- clean neutral background
+- white surfaces
+- strong dark/navy text
+- restrained blue accent
+- green for available/success
+- amber for reserved/warning
+- red only for destructive/error
+- consistent radius
+- consistent shadows
+- consistent spacing
+- strong typography hierarchy
+
+Avoid:
+
+- excessive gradients
+- excessive floating cards
+- excessive pills
+- fake telemetry
+- unnecessary animations
+- generic dashboard appearance
+- visually noisy layouts
+
+The design should communicate:
+
+TRUST
+CLARITY
+PARKING
+CONVENIENCE
+
+==================================================
+STEP 14 — RESPONSIVE
+==================================================
+
+Maintain the existing responsive behavior.
+
+Must work properly on:
+
+320
+375
+390
+414
+480
+768
+820
+1024
+1280
+1366
+1440
+1920
+
+Mobile must be intentionally designed.
+
+Do not simply shrink desktop.
+
+==================================================
+STEP 15 — IMPORTANT IMPLEMENTATION RULE
+==================================================
+
+DO NOT rewrite the entire frontend again.
+
+Work page-by-page:
+
+1. Landing
+2. Customer dashboard
+3. Parking details
+4. Reservation/pass
+5. Active parking
+6. Receipt
+7. History
+8. Profile
+9. Admin
+
+After EACH page:
+
+- build
+- inspect
+- run relevant browser test
+
+Only continue after the page is visually and functionally correct.
+
+==================================================
+STEP 16 — NO FAKE CLAIMS
+==================================================
+
+Do not claim:
+
+"commercial-grade"
+"production-ready"
+"turn-by-turn navigation"
+"real-time telemetry"
+
+unless the actual implementation supports those claims.
+
+The current project is a student project.
+
+Keep the UI professional without pretending unsupported functionality exists.
+
+==================================================
+FINAL RULE
+==================================================
+
+The target is NOT simply:
+
+"Tests passing."
+
+The target is:
+
+FUNCTIONAL + CLEAN + MODERN + PROFESSIONAL + GOOD UI/UX.
+
+If a test passes but the UI looks worse than the previous version, that is a FAILURE.
+
+Do not commit.
+Do not push.
+
+After completing the visual restoration/improvement, show:
+
+1. Before vs current UI assessment
+2. Landing changes
+3. Customer changes
+4. Parking detail changes
+5. Active parking changes
+6. Receipt changes
+7. Profile changes
+8. Admin changes
+9. Files changed
+10. Tests passed
+11. Git status
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-09-26T22:47:57+05:30.
+
+The user's current state is as follows:
+Active Document: c:\Smartpark\smartpark-backend\src\main\java\com\smartpark\controller\AdminController.java (LANGUAGE_UNSPECIFIED)
+Cursor is on line: 1
+Other open documents:
+- c:\Smartpark\smartpark-backend\src\main\java\com\smartpark\service\PricingService.java (LANGUAGE_UNSPECIFIED)
+- c:\Smartpark\smartpark-backend\src\main\java\com\smartpark\model\BookingHistory.java (LANGUAGE_UNSPECIFIED)
+- c:\Smartpark\smartpark.html (LANGUAGE_UNSPECIFIED)
+- c:\Smartpark\smartpark-backend\src\main\resources\static\smartpark.html (LANGUAGE_UNSPECIFIED)
+- c:\Smartpark\smartpark-backend\src\main\resources\static\index.html (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>

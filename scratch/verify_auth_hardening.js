@@ -1,4 +1,6 @@
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 
 function request(method, path, body = null, headers = {}) {
   return new Promise((resolve, reject) => {
@@ -38,6 +40,32 @@ function request(method, path, body = null, headers = {}) {
   });
 }
 
+async function extractLatestDevEmail(forEmail) {
+  const tasksDir = 'C:\\Users\\Dell\\.gemini\\antigravity\\brain\\55c20080-a350-4170-87ed-4294334377d8\\.system_generated\\tasks';
+  for (let attempt = 0; attempt < 15; attempt++) {
+    try {
+      if (fs.existsSync(tasksDir)) {
+        const files = fs.readdirSync(tasksDir).filter(f => f.endsWith('.log'));
+        for (const file of files) {
+          const content = fs.readFileSync(path.join(tasksDir, file), 'utf8');
+          const blocks = content.split('[SMARTPARK DEV EMAIL]');
+          for (let i = blocks.length - 1; i >= 0; i--) {
+            const b = blocks[i];
+            if (b.includes(`To: ${forEmail}`)) {
+              const match = b.match(/Verification URL:\s*(http:\/\/localhost:8080\/api\/auth\/verify\?token=([a-f0-9]+))/i);
+              if (match) {
+                return { url: match[1].trim(), token: match[2].trim() };
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, 200));
+  }
+  return null;
+}
+
 async function runAuthHardeningTests() {
   console.log('=== STARTING PRODUCTION AUTHENTICATION HARDENING AUDIT ===\n');
   let passed = 0;
@@ -62,13 +90,15 @@ async function runAuthHardeningTests() {
       password: 'StrongPassword123!'
     });
     assert(regRes.status === 200, `Registration returns HTTP 200 (Got ${regRes.status})`);
-    assert(regRes.data && regRes.data.token, 'Registration returns session token');
-    assert(regRes.data.user && regRes.data.user.email === testEmail1, 'Registration returns user email');
-    assert(regRes.data.user.password === undefined, 'User object NEVER contains password');
-    assert(regRes.data.user.passwordHash === undefined, 'User object NEVER contains passwordHash');
-    assert(regRes.data.user.passwordSalt === undefined, 'User object NEVER contains passwordSalt');
+    assert(!regRes.data.token, 'Registration does NOT issue an immediate session token (requires verification)');
+    assert(regRes.data.emailVerificationRequired === true, 'Registration requires email verification');
+    assert(regRes.data.email === testEmail1, 'Registration returns user email');
 
-    const token1 = regRes.data.token;
+    // Email ownership verification step
+    const emailData1 = await extractLatestDevEmail(testEmail1);
+    assert(emailData1 && emailData1.token, `Verification token found in dev logs for ${testEmail1}`);
+    const verifyRes1 = await request('GET', `/api/auth/verify?token=${emailData1.token}`);
+    assert(verifyRes1.status === 200, `Verification succeeds with HTTP 200 (Got ${verifyRes1.status})`);
 
     // 2. Customer Login with correct password
     const loginRes = await request('POST', '/api/auth/login', {
@@ -77,6 +107,8 @@ async function runAuthHardeningTests() {
     });
     assert(loginRes.status === 200, `Customer login succeeds with HTTP 200 (Got ${loginRes.status})`);
     assert(loginRes.data && loginRes.data.token, 'Customer login returns valid token');
+
+    const token1 = loginRes.data.token;
 
     // 3. Customer Login with wrong password
     const wrongLoginRes = await request('POST', '/api/auth/login', {
@@ -120,7 +152,18 @@ async function runAuthHardeningTests() {
       email: testEmail2,
       password: 'StrongBobPassword456!'
     });
-    const token2 = regRes2.data.token;
+    assert(regRes2.status === 200, `Customer 2 registration returns HTTP 200`);
+    const emailData2 = await extractLatestDevEmail(testEmail2);
+    assert(emailData2 && emailData2.token, `Verification token found in dev logs for ${testEmail2}`);
+    const verifyRes2 = await request('GET', `/api/auth/verify?token=${emailData2.token}`);
+    assert(verifyRes2.status === 200, 'Customer 2 email verified successfully');
+
+    const loginRes2 = await request('POST', '/api/auth/login', {
+      email: testEmail2,
+      password: 'StrongBobPassword456!'
+    });
+    assert(loginRes2.status === 200, 'Customer 2 login succeeds');
+    const token2 = loginRes2.data.token;
 
     // Reset P1 if booked
     await request('POST', '/api/slots/P1/cancel');

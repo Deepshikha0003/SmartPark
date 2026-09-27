@@ -82,6 +82,20 @@ The SmartPark backend is packaged as an executable fat JAR with embedded static 
 | `CORS_ORIGINS` | Comma-separated list of allowed origins | `*` | `https://smartpark.belmo.io` |
 | `AUTH_TOKEN_TTL_MINUTES` | Customer session lifetime | `240` (4 hours) | `240` |
 | `ADMIN_TOKEN_TTL_MINUTES`| Administrator session lifetime | `120` (2 hours) | `120` |
+| `APP_EMAIL_MODE` | Email delivery mode (`development` or `production`) | `development` | `production` |
+| `BREVO_API_KEY` | Brevo API key for transactional email OTP delivery | *(empty)* | `xkeysib-xxxxxxxxxxxxxxxxxxxx` |
+| `BREVO_SENDER_EMAIL` | Verified sender email configured in Brevo | *(empty)* | `noreply@smartpark.org` |
+| `BREVO_SENDER_NAME` | Sender display name in email clients | `SmartPark` | `SmartPark Campus Operations` |
+| `APP_BASE_URL` | Canonical application base URL | `http://localhost:8080` | `https://smartpark.campus.edu` |
+
+```bash
+# Example Production Environment Configuration (.env / Cloud Secret Store)
+BREVO_API_KEY=
+BREVO_SENDER_EMAIL=
+BREVO_SENDER_NAME=SmartPark
+APP_EMAIL_MODE=production
+APP_BASE_URL=http://localhost:8080
+```
 
 ### Cloud Build & Startup Command
 ```bash

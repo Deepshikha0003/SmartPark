@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.env.*
+.env.local
+data/
+target/
+smartpark-backend/target/
+smartpark-backend/data/
+node_modules/
+scratch/
+screenshots/
+*.log
+*.md

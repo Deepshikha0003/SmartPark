@@ -15,20 +15,31 @@ import java.util.List;
 public class HistoryController {
 
     private final ParkingService parkingService;
+    private final com.smartpark.service.AuthService authService;
 
-    public HistoryController(ParkingService parkingService) {
+    public HistoryController(ParkingService parkingService, com.smartpark.service.AuthService authService) {
         this.parkingService = parkingService;
+        this.authService = authService;
     }
 
     /**
-     * GET /api/history?action=BOOKED&slotId=P2&search=rahul
-     * All filters are optional and can be combined.
+     * GET /api/history
+     * Protected: requires authenticated session. Customers receive only their own history; admins receive full audit trail.
      */
     @GetMapping
     public List<BookingHistory> getHistory(
             @RequestParam(required = false) HistoryAction action,
             @RequestParam(required = false) String slotId,
-            @RequestParam(required = false) String search) {
-        return parkingService.getHistory(action, slotId, search);
+            @RequestParam(required = false) String search,
+            @org.springframework.web.bind.annotation.RequestHeader(value = "Authorization", required = false) String authHeader) {
+        String token = (authHeader != null && authHeader.startsWith("Bearer ")) ? authHeader.substring(7).trim() : null;
+        com.smartpark.model.User user = authService.resolveUser(token);
+        if (user == null) {
+            throw new com.smartpark.exception.UnauthorizedException("Authentication required to view parking history.");
+        }
+        if (authService.isAdmin(token)) {
+            return parkingService.getHistory(action, slotId, search);
+        }
+        return parkingService.getCustomerHistory(user.getId());
     }
 }

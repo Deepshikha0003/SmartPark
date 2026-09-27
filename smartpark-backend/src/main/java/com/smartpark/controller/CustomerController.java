@@ -77,4 +77,46 @@ public class CustomerController {
         User user = requireCustomer(authHeader);
         return parkingService.cancelBooking(id.toUpperCase(), user.getId());
     }
+
+    @PostMapping("/slots/{id}/end")
+    public com.smartpark.dto.SessionReceiptResponse endParkingSession(
+            @PathVariable String id,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        User user = requireCustomer(authHeader);
+        return parkingService.endParkingSession(id.toUpperCase(), user.getId());
+    }
+
+    @PostMapping("/slots/{id}/exit")
+    public com.smartpark.dto.SessionReceiptResponse exitParkingSession(
+            @PathVariable String id,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        User user = requireCustomer(authHeader);
+        return parkingService.endParkingSession(id.toUpperCase(), user.getId());
+    }
+
+    @GetMapping("/sessions/active")
+    public List<com.smartpark.model.ParkingSession> getActiveSessions(
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        User user = requireCustomer(authHeader);
+        return parkingService.getActiveSessions(user.getId());
+    }
+
+    @GetMapping("/pricing")
+    public com.smartpark.model.PricingConfig getPricing() {
+        return parkingService.getPricingService().getPricing();
+    }
+
+    public static class ChangePasswordReq {
+        public String currentPassword;
+        public String newPassword;
+    }
+
+    @PostMapping("/change-password")
+    public org.springframework.http.ResponseEntity<java.util.Map<String, String>> changePassword(
+            @RequestBody ChangePasswordReq req,
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        User user = requireCustomer(authHeader);
+        authService.changePassword(user.getId(), req.currentPassword, req.newPassword);
+        return org.springframework.http.ResponseEntity.ok(java.util.Map.of("message", "Password changed successfully."));
+    }
 }

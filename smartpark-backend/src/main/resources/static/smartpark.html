@@ -1,2091 +1,1166 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SmartPark — Campus & City Smart Parking System</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
-<style>
-/* ===================== DESIGN TOKENS ===================== */
-:root {
-  --navy-950: #0A1122;
-  --navy-900: #0E1626;
-  --navy-800: #152036;
-  --navy-700: #1E2C4A;
-  --surface: #F5F6F9;
-  --card: #FFFFFF;
-  --card-subtle: #F9FAFB;
-  --line: #E3E6ED;
-  --text: #101828;
-  --text-muted: #667085;
-  --text-faint: #98A2B3;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>SmartPark — Smart Parking Platform</title>
 
-  --green: #15803D;
-  --green-strong: #16A34A;
-  --green-bg: #EAF7EE;
-  --green-line: #BFE6CB;
+  <!-- Typography: Inter, Space Grotesk, Roboto Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
 
-  --red: #B42318;
-  --red-strong: #DC2626;
-  --red-bg: #FDEDEC;
-  --red-line: #F3C6C2;
-
-  --amber: #B45309;
-  --amber-strong: #D97706;
-  --amber-bg: #FEF6E9;
-  --amber-line: #F3DBA9;
-
-  --blue: #1D4ED8;
-  --blue-strong: #2563EB;
-  --blue-bg: #EEF3FF;
-  --blue-line: #C7D7FB;
-
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-full: 9999px;
-
-  --shadow-sm: 0 1px 2px rgba(16,24,40,.06);
-  --shadow-md: 0 4px 14px rgba(16,24,40,.08);
-  --shadow-lg: 0 16px 40px rgba(16,24,40,.14);
-
-  --font-head: 'Space Grotesk', 'Segoe UI', sans-serif;
-  --font-body: 'Inter', 'Segoe UI', sans-serif;
-  --font-mono: 'Roboto Mono', monospace;
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  --surface: #0B1120;
-  --card: #111A2E;
-  --card-subtle: #15223D;
-  --line: #233047;
-  --text: #EDF1F7;
-  --text-muted: #93A0B8;
-  --text-faint: #5E6B85;
-  --green-bg: #0F2A1C; --green-line: #1E4A30; --green-strong: #3BC066;
-  --red-bg: #301616; --red-line: #5A2424; --red-strong: #F0554C;
-  --amber-bg: #2E2110; --amber-line: #54401C; --amber-strong: #E5A03C;
-  --blue-bg: #141F3A; --blue-line: #28407A; --blue-strong: #5A87F5;
-  --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
-  --shadow-md: 0 4px 14px rgba(0,0,0,.45);
-  --shadow-lg: 0 16px 40px rgba(0,0,0,.55);
-  color-scheme: dark;
-}
-
-*, *::before, *::after { box-sizing: border-box; }
-html, body { width: 100%; max-width: 100vw; overflow-x: hidden; margin: 0; padding: 0; }
-body {
-  font-family: var(--font-body);
-  background: var(--surface);
-  color: var(--text);
-  -webkit-font-smoothing: antialiased;
-}
-h1,h2,h3,h4 { font-family: var(--font-head); margin: 0; letter-spacing: -0.015em; }
-p { margin: 0; }
-button, input, select { font-family: inherit; }
-:focus-visible { outline: 2px solid var(--blue-strong); outline-offset: 2px; }
-
-/* ===================== VIEW ROUTING ===================== */
-.view-container { display: none !important; min-height: 100vh; width: 100%; max-width: 100vw; overflow-x: hidden; flex-direction: column; }
-.view-container.active { display: flex !important; }
-.view-container.auth-wrapper.active { display: flex !important; align-items: center; justify-content: center; }
-.view-container.portal-layout.active { display: flex !important; flex-direction: row; }
-
-/* ===================== COMMON UTILS ===================== */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 10px 18px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
-  cursor: pointer; border: 1px solid transparent; transition: all .16s ease; text-decoration: none;
-}
-.btn-primary { background: var(--blue-strong); color: #fff; border-color: var(--blue-strong); }
-.btn-primary:hover { background: #1D4ED8; }
-.btn-primary:disabled { opacity: .6; cursor: not-allowed; }
-.btn-secondary { background: var(--card); color: var(--text); border-color: var(--line); }
-.btn-secondary:hover { background: var(--surface); }
-.btn-danger { background: var(--red-strong); color: #fff; }
-.btn-danger:hover { background: #B91C1C; }
-.btn-danger-outline { background: transparent; color: var(--red-strong); border-color: var(--red-line); }
-.btn-danger-outline:hover { background: var(--red-bg); }
-.btn-sm { padding: 6px 12px; font-size: 12.5px; }
-
-.badge {
-  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
-  border-radius: var(--radius-full); font-size: 12px; font-weight: 600; font-family: var(--font-mono);
-}
-.badge-available { background: var(--green-bg); color: var(--green-strong); border: 1px solid var(--green-line); }
-.badge-booked { background: var(--amber-bg); color: var(--amber-strong); border: 1px solid var(--amber-line); }
-.badge-maintenance { background: var(--red-bg); color: var(--red-strong); border: 1px solid var(--red-line); }
-
-.card {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
-  padding: 22px; box-shadow: var(--shadow-sm);
-}
-
-/* ===================== NOTIFICATION TOASTS ===================== */
-.toast-container {
-  position: fixed; bottom: 20px; right: 20px; z-index: 1000;
-  display: flex; flex-direction: column; gap: 8px; pointer-events: none;
-}
-.toast {
-  pointer-events: auto; background: var(--navy-950); color: #fff;
-  padding: 12px 18px; border-radius: var(--radius-sm); font-size: 13.5px;
-  box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px;
-  animation: slideIn .2s ease; border-left: 4px solid var(--blue-strong);
-}
-.toast.toast-error { border-left-color: var(--red-strong); }
-.toast.toast-success { border-left-color: var(--green-strong); }
-@keyframes slideIn { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-/* ===================== NETWORK BANNER ===================== */
-.network-banner {
-  display: none; background: #FEF2F2; border-bottom: 1px solid #FCA5A5; color: #991B1B;
-  padding: 10px 16px; font-size: 13.5px; text-align: center; z-index: 1100;
-}
-.network-banner.visible { display: flex; align-items: center; justify-content: center; gap: 12px; }
-
-/* ======================================================== */
-/* 1. PUBLIC LANDING PAGE                                  */
-/* ======================================================== */
-.landing-nav {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 18px 48px; background: var(--card); border-bottom: 1px solid var(--line);
-}
-.brand-box { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
-.brand-logo-icon {
-  width: 38px; height: 38px; border-radius: 10px;
-  background: linear-gradient(135deg, #2563EB, #1D4ED8);
-  display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700;
-}
-.brand-name { font-size: 20px; font-weight: 700; }
-.brand-tag { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
-
-.landing-links { display: flex; align-items: center; gap: 24px; }
-.landing-links a { text-decoration: none; color: var(--text-muted); font-size: 14px; font-weight: 500; }
-.landing-links a:hover { color: var(--blue-strong); }
-
-.hero {
-  padding: 72px 24px 64px; text-align: center; max-width: 860px; margin: 0 auto;
-}
-.hero-pill {
-  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
-  background: var(--blue-bg); color: var(--blue-strong); border: 1px solid var(--blue-line);
-  border-radius: var(--radius-full); font-size: 12.5px; font-weight: 600; margin-bottom: 24px;
-}
-.hero h1 { font-size: 46px; line-height: 1.15; margin-bottom: 18px; }
-.hero h1 span { color: var(--blue-strong); }
-.hero p { font-size: 18px; color: var(--text-muted); line-height: 1.6; max-width: 680px; margin: 0 auto 32px; }
-.hero-cta { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
-
-.live-bar {
-  max-width: 900px; margin: 0 auto 60px; background: var(--card); border: 1px solid var(--line);
-  border-radius: var(--radius-md); padding: 18px 28px; display: flex; align-items: center;
-  justify-content: space-between; box-shadow: var(--shadow-sm); flex-wrap: wrap; gap: 16px;
-}
-.live-bar-stat { display: flex; align-items: center; gap: 12px; }
-.live-indicator { width: 10px; height: 10px; border-radius: 50%; background: var(--green-strong); animation: pulse 1.8s infinite; }
-@keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.9); } 100% { opacity: 1; transform: scale(1); } }
-
-.landing-section { padding: 64px 24px; max-width: 1080px; margin: 0 auto; }
-.section-head { text-align: center; margin-bottom: 44px; }
-.section-head h2 { font-size: 30px; margin-bottom: 10px; }
-.section-head p { color: var(--text-muted); font-size: 16px; }
-
-.steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
-.step-card {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
-  padding: 30px; position: relative;
-}
-.step-num {
-  width: 36px; height: 36px; border-radius: 50%; background: var(--blue-bg); color: var(--blue-strong);
-  font-family: var(--font-head); font-weight: 700; font-size: 16px; display: flex; align-items: center;
-  justify-content: center; margin-bottom: 16px;
-}
-.step-card h3 { font-size: 18px; margin-bottom: 8px; }
-.step-card p { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
-
-.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
-.feat-card {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
-  padding: 24px;
-}
-.feat-icon {
-  width: 42px; height: 42px; border-radius: 10px; background: var(--surface);
-  display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 14px;
-}
-.feat-card h4 { font-size: 16px; margin-bottom: 6px; }
-.feat-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
-
-.landing-footer {
-  margin-top: auto; background: var(--navy-950); color: #8F9BB3; padding: 40px 48px;
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px;
-  border-top: 1px solid rgba(255,255,255,.08); font-size: 13.5px;
-}
-.admin-subtle-link { color: #5B6B8A; text-decoration: none; font-size: 12.5px; transition: color .2s; }
-.admin-subtle-link:hover { color: #A0B2D6; }
-
-/* ======================================================== */
-/* 2. AUTHENTICATION PAGES (LOGIN / REGISTER / ADMIN LOGIN) */
-/* ======================================================== */
-.auth-wrapper {
-  min-height: 100vh;
-  padding: 32px 16px;
-  background: var(--surface);
-}
-.auth-box {
-  width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--line);
-  border-radius: var(--radius-lg); padding: 36px 32px; box-shadow: var(--shadow-md);
-}
-.auth-head { text-align: center; margin-bottom: 28px; }
-.auth-head h2 { font-size: 24px; margin-bottom: 6px; }
-.auth-head p { font-size: 14px; color: var(--text-muted); }
-.auth-form { display: flex; flex-direction: column; gap: 18px; }
-.form-group { display: flex; flex-direction: column; gap: 6px; text-align: left; }
-.form-group label { font-size: 13px; font-weight: 600; color: var(--text); }
-.form-group input, .form-group select {
-  padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm);
-  background: var(--card); color: var(--text); font-size: 14px; transition: border .16s ease;
-}
-.form-group input:focus { border-color: var(--blue-strong); outline: none; }
-.auth-hint { font-size: 12.5px; color: var(--text-muted); text-align: center; margin-top: 20px; }
-.auth-hint a { color: var(--blue-strong); text-decoration: none; font-weight: 600; }
-.auth-back { display: block; text-align: center; margin-top: 14px; font-size: 13px; color: var(--text-faint); text-decoration: none; }
-.auth-back:hover { color: var(--text-muted); }
-
-/* ======================================================== */
-/* 3. APP PORTAL LAYOUT (CUSTOMER & ADMIN)                 */
-/* ======================================================== */
-.portal-layout { min-height: 100vh; }
-.portal-sidebar {
-  width: 250px; background: var(--navy-950); color: #C5CEE0; flex-shrink: 0;
-  display: flex; flex-direction: column; border-right: 1px solid rgba(255,255,255,.08);
-}
-.portal-brand {
-  padding: 22px 20px; border-bottom: 1px solid rgba(255,255,255,.08);
-  display: flex; align-items: center; gap: 10px;
-}
-.portal-badge {
-  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: var(--radius-full);
-  text-transform: uppercase; letter-spacing: .06em;
-}
-.portal-badge-customer { background: rgba(37,99,235,.2); color: #60A5FA; border: 1px solid rgba(37,99,235,.4); }
-.portal-badge-admin { background: rgba(220,38,38,.2); color: #F87171; border: 1px solid rgba(220,38,38,.4); }
-
-.portal-nav { padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-.nav-link {
-  display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm);
-  color: #9AA7C2; text-decoration: none; font-size: 14px; font-weight: 500; cursor: pointer;
-  background: none; border: none; text-align: left; width: 100%; transition: all .16s ease;
-}
-.nav-link:hover { color: #fff; background: rgba(255,255,255,.06); }
-.nav-link.active { color: #fff; background: var(--blue-strong); font-weight: 600; }
-.portal-sidebar-footer {
-  padding: 16px 14px; border-top: 1px solid rgba(255,255,255,.08);
-  display: flex; align-items: center; justify-content: space-between; font-size: 13px;
-}
-
-.portal-main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
-.portal-header {
-  height: 64px; background: var(--card); border-bottom: 1px solid var(--line);
-  padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
-}
-.portal-content { padding: 32px; max-width: 1200px; width: 100%; margin: 0 auto; }
-
-/* Sub-view containers inside Customer / Admin portals */
-.subview { display: none; }
-.subview.active { display: block; animation: fadeIn .2s ease; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-/* ===================== KPI STATS CARDS ===================== */
-.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 28px; }
-.kpi-card {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md);
-  padding: 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 6px;
-}
-.kpi-label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
-.kpi-value { font-size: 28px; font-weight: 700; font-family: var(--font-head); }
-.kpi-sub { font-size: 12px; color: var(--text-faint); }
-
-/* ===================== PARKING SLOTS GRID ===================== */
-.slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin-top: 20px; }
-.slot-card {
-  background: var(--card); border: 2px solid var(--line); border-radius: var(--radius-md);
-  padding: 22px; display: flex; flex-direction: column; gap: 14px; position: relative;
-  transition: transform .16s ease, border-color .16s ease;
-}
-.slot-card.status-AVAILABLE { border-color: var(--green-line); }
-.slot-card.status-BOOKED { border-color: var(--amber-line); }
-.slot-card.status-MAINTENANCE { border-color: var(--red-line); opacity: .85; }
-
-.slot-card-head { display: flex; align-items: center; justify-content: space-between; }
-.slot-id-badge { font-size: 22px; font-weight: 700; font-family: var(--font-head); }
-.slot-info-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); }
-.slot-info-val { font-weight: 600; color: var(--text); }
-
-/* ===================== TABLES ===================== */
-.table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); }
-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
-th { background: var(--card-subtle); padding: 12px 18px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--line); }
-td { padding: 14px 18px; border-bottom: 1px solid var(--line); }
-tr:last-child td { border-bottom: none; }
-
-/* ===================== MODALS ===================== */
-.modal-overlay {
-  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5);
-  backdrop-filter: blur(3px); z-index: 900; align-items: center; justify-content: center; padding: 16px;
-}
-.modal-overlay.active { display: flex; }
-.modal-dialog {
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg);
-  padding: 30px; width: 100%; max-width: 480px; box-shadow: var(--shadow-lg); animation: popIn .2s ease;
-}
-@keyframes popIn { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-.modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
-
-/* Empty state */
-.empty-box {
-  padding: 48px 24px; text-align: center; color: var(--text-muted);
-  border: 1px dashed var(--line); border-radius: var(--radius-md); background: var(--card);
-}
-
-/* Theme switch */
-.theme-btn {
-  background: none; border: 1px solid var(--line); border-radius: var(--radius-sm);
-  padding: 6px 10px; cursor: pointer; color: var(--text); font-size: 14px;
-}
-
-@media (max-width: 768px) {
-  *, *::before, *::after { max-width: 100vw; }
-  .landing-nav { padding: 12px 16px; width: 100%; }
-  .brand-tag { display: none; }
-  .landing-links { gap: 8px; }
-  .landing-links a:not(.btn) { display: none !important; }
-  .landing-nav .btn-primary { display: none !important; }
-  .landing-footer { padding: 24px 16px; width: 100%; flex-direction: column; text-align: center; gap: 12px; }
-  .hero { padding: 32px 16px 24px; width: 100%; }
-  .hero h1 { font-size: 24px; line-height: 1.25; }
-  .hero p { font-size: 14px; }
-  .hero-cta { flex-direction: column; width: 100%; gap: 10px; }
-  .hero-cta .btn { width: 100%; }
-  .live-bar { margin: 0 16px 32px; width: calc(100% - 32px); flex-direction: column; text-align: center; gap: 10px; padding: 14px; }
-  .live-bar-stat { justify-content: center; }
-  .landing-section { padding: 32px 16px; width: 100%; }
-  .steps-grid { grid-template-columns: 1fr; width: 100%; }
-  .features-grid { grid-template-columns: 1fr; width: 100%; }
-
-  .view-container.portal-layout.active { flex-direction: column !important; }
-  .portal-sidebar {
-    width: 100%;
-    border-right: none;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-  }
-  .portal-brand {
-    padding: 12px 16px;
-  }
-  .portal-nav {
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 8px 12px;
-    gap: 6px;
-    white-space: nowrap;
-    -webkit-overflow-scrolling: touch;
-  }
-  .nav-link {
-    padding: 8px 12px;
-    font-size: 13px;
-    white-space: nowrap;
-    width: auto;
-  }
-  .portal-sidebar-footer {
-    display: none;
-  }
-  .portal-header {
-    height: 56px;
-    padding: 0 16px;
-  }
-  .portal-content {
-    padding: 20px 14px;
-  }
-  .slots-grid {
-    grid-template-columns: 1fr;
-  }
-}
-</style>
+  <!-- Modular CSS Architecture -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/responsive.css">
 </head>
 <body>
 
-<!-- Global Network Banner -->
-<div id="networkBanner" class="network-banner">
-  <span>⚠️ Cannot reach SmartPark backend at <code>/api</code>. Make sure the Spring Boot server is running.</span>
-  <button class="btn btn-secondary btn-sm" onclick="App.checkHealth()">Retry Connection</button>
-</div>
-
-<!-- Global Toasts -->
-<div id="toastContainer" class="toast-container"></div>
-
-<!-- ======================================================== -->
-<!-- 1. PUBLIC LANDING VIEW (Entry: /)                        -->
-<!-- ======================================================== -->
-<div id="view-public" class="view-container">
-  <nav class="landing-nav">
-    <a href="/" class="brand-box" onclick="event.preventDefault(); Router.navigate('/');">
-      <div class="brand-logo-icon">P</div>
-      <div>
-        <div class="brand-name">SmartPark</div>
-        <div class="brand-tag">Campus Mobility</div>
-      </div>
-    </a>
-    <div class="landing-links">
-      <a href="#how" onclick="Router.scrollTo('how')">How It Works</a>
-      <a href="#features" onclick="Router.scrollTo('features')">Features</a>
-      <button class="theme-btn" onclick="App.toggleTheme()" title="Toggle Dark/Light">🌓</button>
-      <a href="/login" class="btn btn-secondary btn-sm" onclick="event.preventDefault(); Router.navigate('/login');">Sign In</a>
-      <a href="/register" class="btn btn-primary btn-sm" onclick="event.preventDefault(); Router.navigate('/register');">Sign Up</a>
-    </div>
-  </nav>
-
-  <main>
-    <section class="hero">
-      <div class="hero-pill">⚡ Live Campus & City Parking Management</div>
-      <h1>Find & Reserve Parking <span>Without The Guesswork</span></h1>
-      <p>No more circling crowded campus lots. SmartPark provides guaranteed reservations, verified slot occupancy, and fair hourly pricing — backed by a robust single source of truth.</p>
-      <div class="hero-cta">
-        <a href="/register" class="btn btn-primary" onclick="event.preventDefault(); Router.navigate('/register');">Get Started Free</a>
-        <a href="/login" class="btn btn-secondary" onclick="event.preventDefault(); Router.navigate('/login');">Sign In to Dashboard</a>
-      </div>
-    </section>
-
-    <!-- Live Preview Bar -->
-    <div class="live-bar">
-      <div class="live-bar-stat">
-        <div class="live-indicator"></div>
+  <!-- ======================================================== -->
+  <!-- VIEW 1: PUBLIC LANDING PAGE (/)                          -->
+  <!-- ======================================================== -->
+  <!-- ======================================================== -->
+  <!-- VIEW 1: PUBLIC LANDING PAGE (/)                          -->
+  <!-- ======================================================== -->
+  <div id="view-public" class="view-container active">
+    <!-- Public Header Navigation -->
+    <nav class="landing-nav">
+      <div class="landing-brand" onclick="Router.navigate('/')">
+        <div class="brand-logo-icon">P</div>
         <div>
-          <div style="font-size:13px; color:var(--text-muted);">Current Campus Availability</div>
-          <div style="font-size:16px; font-weight:700;"><span id="pubAvailCount">8</span> of 8 Slots Available Right Now</div>
+          <div class="brand-name">SmartPark</div>
+          <div class="brand-tagline">Smart Parking Platform</div>
         </div>
       </div>
-      <div style="font-size:14px; font-weight:600; color:var(--blue-strong);">
-        Fixed Rate: ₹30/hour • Instant Concurrency Lock
+      <div class="landing-links">
+        <a href="#discovery" onclick="Router.scrollTo('discovery')">Find Parking</a>
+        <a href="#how" onclick="Router.scrollTo('how')">How It Works</a>
+        <a href="#deck" onclick="Router.scrollTo('deck')">Live Availability</a>
+        <a href="#why" onclick="Router.scrollTo('why')">Why SmartPark</a>
+        <button class="theme-btn" onclick="App.toggleTheme()" title="Toggle Dark/Light">🌓</button>
+        <a href="/login" class="btn btn-secondary btn-sm" onclick="event.preventDefault(); Router.navigate('/login');">Sign In</a>
+        <a href="/register" class="btn btn-primary btn-sm" onclick="event.preventDefault(); Router.navigate('/register');">Reserve a Spot</a>
       </div>
-    </div>
-
-    <!-- How It Works Section -->
-    <section id="how" class="landing-section">
-      <div class="section-head">
-        <h2>How SmartPark Works</h2>
-        <p>Three simple steps from discovery to confirmed campus parking.</p>
-      </div>
-      <div class="steps-grid">
-        <div class="step-card">
-          <div class="step-num">1</div>
-          <h3>Select Available Slot</h3>
-          <p>View the live parking map in real time. Choose from slots P1 through P8 or follow our rule-based nearest-slot recommendation.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">2</div>
-          <h3>Confirm Duration & Fee</h3>
-          <p>Enter your vehicle registration and required duration. Fees are calculated automatically at standard ₹30 per hour with zero hidden charges.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">3</div>
-          <h3>Park with Peace of Mind</h3>
-          <p>Your slot is locked at the database level with pessimistic concurrency control, ensuring zero double-booking or lost reservations.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features Section -->
-    <section id="features" class="landing-section">
-      <div class="section-head">
-        <h2>Platform Highlights</h2>
-        <p>Engineered for high reliability, multi-user isolation, and ease of use.</p>
-      </div>
-      <div class="features-grid">
-        <div class="feat-card">
-          <div class="feat-icon">🔒</div>
-          <h4>Pessimistic Concurrency Lock</h4>
-          <p>Prevents simultaneous double-booking race conditions directly at the relational database layer.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">👤</div>
-          <h4>Individual Customer Accounts</h4>
-          <p>Complete data isolation. Each customer sees only their active bookings and personal audit trail.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">🧠</div>
-          <h4>Smart Rule-Based Guidance</h4>
-          <p>Recommends optimal open parking positions based on current lot topology and occupancy pressure.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">🛡️</div>
-          <h4>Dedicated Admin Control</h4>
-          <p>Separate administrative portal for capacity analytics, maintenance slot locking, and revenue audits.</p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="landing-footer">
-    <div>
-      <strong>SmartPark</strong> — Campus Parking Automation System.
-      <div style="font-size:12px; margin-top:4px;">All rights reserved. Spring Boot &amp; Relational Persistence.</div>
-    </div>
-    <div>
-      <a href="/admin/login" class="admin-subtle-link" onclick="event.preventDefault(); Router.navigate('/admin/login');">
-        ⚙️ Administrator Access
-      </a>
-    </div>
-  </footer>
-</div>
-
-<!-- ======================================================== -->
-<!-- 2. CUSTOMER AUTHENTICATION: LOGIN                        -->
-<!-- ======================================================== -->
-<div id="view-customer-login" class="view-container auth-wrapper">
-  <div class="auth-box">
-    <div class="auth-head">
-      <div class="brand-logo-icon" style="margin: 0 auto 14px;">P</div>
-      <h2>Customer Sign In</h2>
-      <p>Access your personal parking dashboard and reservations</p>
-    </div>
-    <div id="custLoginAlert" style="display:none; padding:10px 14px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:14px; background:var(--red-bg); color:var(--red-strong); border:1px solid var(--red-line);"></div>
-    <form class="auth-form" onsubmit="Auth.handleCustomerLogin(event)">
-      <div class="form-group">
-        <label>Email Address</label>
-        <input type="email" id="custLoginEmail" placeholder="e.g. rahul@gmail.com" required>
-      </div>
-      <div class="form-group">
-        <label>Password</label>
-        <input type="password" id="custLoginPassword" placeholder="••••••••" required>
-      </div>
-      <button type="submit" class="btn btn-primary" id="custLoginBtn">Sign In</button>
-    </form>
-    <div style="margin-top:16px; padding:10px 12px; background:var(--card-subtle); border:1px dashed var(--line); border-radius:var(--radius-sm); font-size:12px; text-align:center;">
-      <span style="color:var(--text-muted);">Quick Demo:</span>
-      <button type="button" class="btn btn-secondary btn-sm" style="margin-left:6px; padding:3px 8px; font-size:11px;" onclick="document.getElementById('custLoginEmail').value='rahul@gmail.com'; document.getElementById('custLoginPassword').value='customer123';">
-        Fill Demo (rahul@gmail.com)
-      </button>
-    </div>
-    <div class="auth-hint">
-      Don't have an account? <a href="/register" onclick="event.preventDefault(); Router.navigate('/register');">Create Account</a>
-    </div>
-    <a href="/" class="auth-back" onclick="event.preventDefault(); Router.navigate('/');">← Back to Home</a>
-  </div>
-</div>
-
-<!-- ======================================================== -->
-<!-- 3. CUSTOMER AUTHENTICATION: REGISTER                     -->
-<!-- ======================================================== -->
-<div id="view-customer-register" class="view-container auth-wrapper">
-  <div class="auth-box">
-    <div class="auth-head">
-      <div class="brand-logo-icon" style="margin: 0 auto 14px;">P</div>
-      <h2>Create Customer Account</h2>
-      <p>Fast sign-up to start reserving campus parking slots</p>
-    </div>
-    <div id="custRegAlert" style="display:none; padding:10px 14px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:14px; background:var(--red-bg); color:var(--red-strong); border:1px solid var(--red-line);"></div>
-    <form class="auth-form" onsubmit="Auth.handleCustomerRegister(event)">
-      <div class="form-group">
-        <label>Full Name</label>
-        <input type="text" id="custRegName" placeholder="e.g. Aarav Sharma" required minlength="2">
-      </div>
-      <div class="form-group">
-        <label>Email Address</label>
-        <input type="email" id="custRegEmail" placeholder="e.g. aarav@campus.edu" required>
-      </div>
-      <div class="form-group">
-        <label>Password</label>
-        <input type="password" id="custRegPassword" placeholder="Minimum 4 characters" required minlength="4">
-      </div>
-      <button type="submit" class="btn btn-primary" id="custRegBtn">Register &amp; Continue</button>
-    </form>
-    <div class="auth-hint">
-      Already registered? <a href="/login" onclick="event.preventDefault(); Router.navigate('/login');">Sign In</a>
-    </div>
-    <a href="/" class="auth-back" onclick="event.preventDefault(); Router.navigate('/');">← Back to Home</a>
-  </div>
-</div>
-
-<!-- ======================================================== -->
-<!-- 4. ADMIN AUTHENTICATION: LOGIN                           -->
-<!-- ======================================================== -->
-<div id="view-admin-login" class="view-container auth-wrapper">
-  <div class="auth-box" style="border-top: 4px solid var(--red-strong);">
-    <div class="auth-head">
-      <div class="brand-logo-icon" style="margin: 0 auto 14px; background: linear-gradient(135deg, #DC2626, #991B1B);">🛡️</div>
-      <h2>Administrator Portal</h2>
-      <p>Private credentials required to access management controls</p>
-    </div>
-    <div id="adminLoginAlert" style="display:none; padding:10px 14px; border-radius:var(--radius-sm); font-size:13px; margin-bottom:14px; background:var(--red-bg); color:var(--red-strong); border:1px solid var(--red-line);"></div>
-    <form class="auth-form" onsubmit="Auth.handleAdminLogin(event)">
-      <div class="form-group">
-        <label>Admin Username / Email</label>
-        <input type="text" id="adminLoginUser" placeholder="admin" required>
-      </div>
-      <div class="form-group">
-        <label>Admin Password</label>
-        <input type="password" id="adminLoginPass" placeholder="••••••••" required>
-      </div>
-      <button type="submit" class="btn btn-danger" id="adminLoginBtn">Authenticate as Admin</button>
-    </form>
-    <div style="margin-top:16px; padding:10px 12px; background:rgba(220,38,38,.06); border:1px dashed var(--red-line); border-radius:var(--radius-sm); font-size:12px; text-align:center;">
-      <span style="color:var(--red-strong); font-weight:600;">Demo Admin:</span>
-      <button type="button" class="btn btn-danger-outline btn-sm" style="margin-left:6px; padding:3px 8px; font-size:11px;" onclick="document.getElementById('adminLoginUser').value='admin'; document.getElementById('adminLoginPass').value='admin123';">
-        Fill Demo (admin / admin123)
-      </button>
-    </div>
-    <a href="/" class="auth-back" onclick="event.preventDefault(); Router.navigate('/');">← Back to Public Website</a>
-  </div>
-</div>
-
-<!-- ======================================================== -->
-<!-- 5. CUSTOMER AREA (/customer)                             -->
-<!-- ======================================================== -->
-<div id="view-customer-area" class="view-container portal-layout">
-  <!-- Customer Sidebar -->
-  <aside class="portal-sidebar">
-    <div class="portal-brand">
-      <div class="brand-logo-icon" style="width:32px; height:32px;">P</div>
-      <div>
-        <div style="font-weight:700; font-size:15px; color:#fff;">SmartPark</div>
-        <span class="portal-badge portal-badge-customer">Customer</span>
-      </div>
-    </div>
-    <nav class="portal-nav">
-      <button class="nav-link" data-subview="cust-dashboard" onclick="CustomerApp.nav('cust-dashboard', '/customer')">
-        📊 Dashboard
-      </button>
-      <button class="nav-link" data-subview="cust-parking" onclick="CustomerApp.nav('cust-parking', '/customer/parking')">
-        🅿️ Find &amp; Book
-      </button>
-      <button class="nav-link" data-subview="cust-bookings" onclick="CustomerApp.nav('cust-bookings', '/customer/bookings')">
-        🎫 My Bookings
-      </button>
-      <button class="nav-link" data-subview="cust-history" onclick="CustomerApp.nav('cust-history', '/customer/history')">
-        📜 My History
-      </button>
-      <button class="nav-link" data-subview="cust-profile" onclick="CustomerApp.nav('cust-profile', '/customer/profile')">
-        👤 My Profile
-      </button>
     </nav>
-    <div class="portal-sidebar-footer">
-      <button class="theme-btn" onclick="App.toggleTheme()">🌓 Theme</button>
-      <button class="btn btn-secondary btn-sm" onclick="Auth.logoutCustomer()">Sign Out</button>
-    </div>
-  </aside>
 
-  <!-- Customer Main Content -->
-  <main class="portal-main">
-    <header class="portal-header">
-      <div style="font-size:14px; font-weight:600;" id="custGreeting">Welcome Back</div>
+    <main>
+      <!-- Section 1: Hero Section -->
+      <section class="hero">
+        <div class="hero-pill">⚡ Live Bay Availability • Pay Only For Actual Time</div>
+        <h1>
+          SMART PARKING.
+          <span class="hero-subtitle">SIMPLE BOOKING.</span>
+        </h1>
+        <p>Find nearby parking, reserve a spot, park with confidence, and pay based on your actual parking time.</p>
+        <div class="hero-cta">
+          <a href="#discovery" class="btn btn-primary btn-lg" onclick="Router.scrollTo('discovery')">Find Parking</a>
+          <a href="#how" class="btn btn-secondary btn-lg" onclick="Router.scrollTo('how')">How SmartPark Works</a>
+          <a href="/register" class="btn btn-secondary btn-lg" onclick="event.preventDefault(); Router.navigate('/register');">Create Free Account</a>
+        </div>
+      </section>
+
+      <!-- Section 2: Parking Discovery & Search -->
+      <section id="discovery" class="discovery-section">
+        <div class="discovery-card">
+          <div style="margin-bottom:20px;">
+            <h2 style="font-size:22px; font-weight:800; font-family:var(--font-head); margin-bottom:6px;">Find Nearby Parking</h2>
+            <p style="font-size:13.5px; color:var(--text-muted);">Explore parking decks with real-time bay availability and transparent hourly rates.</p>
+          </div>
+
+          <div class="discovery-search-bar">
+            <span style="font-size:18px;">📍</span>
+            <input type="text" placeholder="Search by destination, campus block, or facility..." value="SmartPark Mall — Campus Central Deck" readonly style="cursor:pointer;" onclick="Router.scrollTo('deck')">
+            <button class="btn btn-primary btn-sm" onclick="Router.scrollTo('deck')">Search Decks</button>
+          </div>
+
+          <div class="chip-group">
+            <span class="chip active">📍 All Locations</span>
+            <span class="chip">🏢 SmartPark Mall (0.4 km)</span>
+            <span class="chip">⚡ EV Fast Charging</span>
+            <span class="chip">🛡️ Covered Parking Deck</span>
+            <span class="chip">🕒 24/7 Security Patrol</span>
+          </div>
+
+          <div class="featured-location-box">
+            <div>
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                <h3 style="font-size:18px; font-weight:800; font-family:var(--font-head); color:var(--text-main);">SmartPark Mall</h3>
+                <span class="distance-badge">📍 0.4 km (3 min walk)</span>
+              </div>
+              <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Campus Central Deck • Block B, Main Gate 3 • Open 24/7</p>
+              <div style="display:flex; gap:16px; font-size:13px; color:var(--text-main); flex-wrap:wrap;">
+                <span>Availability: <strong style="color:var(--green);"><span id="landingSearchAvail">7</span> of 8 Bays Open</strong></span>
+                <span>Active Rate: <strong style="color:var(--blue);">₹30 / started hour</strong></span>
+                <span style="color:var(--text-muted);">Pay Only For Actual Time</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <a href="#deck" class="btn btn-primary btn-sm" onclick="Router.scrollTo('deck')">View Deck &amp; Select Bay →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: How SmartPark Works (Find → Reserve → Park → Pay) -->
+      <section id="how" class="landing-section">
+        <div class="section-head">
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--blue); letter-spacing:0.06em; margin-bottom:6px;">Simple 4-Step Process</div>
+          <h2>How SmartPark Works</h2>
+          <p>From discovering an open space to automated departure checkout, parking has never been easier.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>Find</h3>
+            <p>Locate nearby parking facilities with real-time bay occupancy. See open spaces, distance, and rates upfront before leaving.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>Reserve</h3>
+            <p>Choose your specific bay and enter your vehicle registration. Your bay is reserved instantly with database concurrency protection.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>Park</h3>
+            <p>Arrive at the facility and park in your assigned bay. Your live session timer runs transparently so you always know your status.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">4</div>
+            <h3>Pay</h3>
+            <p>End your parking session when you depart. Your fee is calculated from your actual elapsed duration with an instant itemized receipt.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Live Parking Availability Concept -->
+      <section id="deck" class="deck-visual-section">
+        <div class="deck-card">
+          <div class="deck-header">
+            <div>
+              <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.05em; margin-bottom:4px;">Live Availability Concept</div>
+              <h2 style="font-size:22px; font-weight:800; font-family:var(--font-head); color:var(--text-main);">SmartPark Mall — Campus Central Deck</h2>
+              <p style="font-size:13.5px; color:var(--text-muted);">Real-time topology across 8 dedicated parking bays</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="live-pulse-dot"></span>
+                <span id="landingTelemetryInfo" style="font-size:13.5px; font-weight:700; color:var(--text-main);"><span id="pubAvailCount">7</span> of 8 Bays Open</span>
+              </div>
+              <a href="/register" class="btn btn-primary btn-sm" onclick="event.preventDefault(); Router.navigate('/register');">Reserve in 1-Click →</a>
+            </div>
+          </div>
+
+          <!-- Parking Facility Topology Visual -->
+          <div class="deck-aisle-layout">
+            <div id="landingDeckPreviewUpper" class="deck-lane">
+              <!-- Rendered dynamically (P1..P4) -->
+            </div>
+            <div class="driving-aisle">
+              ← ONE-WAY DRIVING AISLE • ENTRY AT GATE 3 • EXIT AT GATE 4 →
+            </div>
+            <div id="landingDeckPreviewLower" class="deck-lane">
+              <!-- Rendered dynamically (P5..P8) -->
+            </div>
+            <!-- Backward compatibility container for scripts/tests expecting #landingDeckPreview -->
+            <div id="landingDeckPreview" style="display:none;"></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:24px; padding-top:16px; border-top:1px solid var(--line); font-size:12.5px; color:var(--text-muted);">
+            <div style="display:flex; gap:16px; align-items:center;">
+              <span><strong style="color:var(--green);">●</strong> Available</span>
+              <span><strong style="color:var(--amber);">●</strong> Occupied</span>
+              <span><strong style="color:var(--red);">●</strong> Maintenance</span>
+            </div>
+            <div>
+              Standard Rate: <strong style="color:var(--blue);">₹30 / started hour</strong> • Pay based on actual parked duration
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Why SmartPark -->
+      <section id="why" class="landing-section">
+        <div class="section-head">
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--blue); letter-spacing:0.06em; margin-bottom:6px;">Advantages & Value</div>
+          <h2>Why Choose SmartPark?</h2>
+          <p>Designed to eliminate the frustration of searching for parking and the unfairness of fixed pre-paid estimates.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feat-card">
+            <div class="feat-icon">🎯</div>
+            <h4>Guaranteed Spot</h4>
+            <p>Never circle crowded lots. Your reserved bay is locked exclusively for your vehicle until you arrive.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">⏱️</div>
+            <h4>Actual-Duration Billing</h4>
+            <p>Pay only for the time you actually stay. No overpaying for unused hours if your plans finish early.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">🔒</div>
+            <h4>Transactional Concurrency</h4>
+            <p>Relational database locks prevent race conditions and ensure zero double-booking conflicts.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">💳</div>
+            <h4>Transparent Pricing</h4>
+            <p>Clear hourly rates with no hidden surge fees or surprise surcharges at checkout.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Trust, Safety & Convenience -->
+      <section id="trust" class="landing-section" style="padding-top:0;">
+        <div class="section-head">
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--blue); letter-spacing:0.06em; margin-bottom:6px;">Reliability & Security</div>
+          <h2>Safety & Convenience Built-In</h2>
+          <p>Every feature is designed with driver safety, convenience, and transparency as top priorities.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feat-card">
+            <div class="feat-icon">🛡️</div>
+            <h4>24/7 CCTV & Security</h4>
+            <p>Well-lit, covered parking facility with continuous surveillance monitoring and verified entry points.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">🎫</div>
+            <h4>Instant Digital Passes</h4>
+            <p>Access your live parking pass, ticking session timer, and facility directions directly on your phone.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">🧾</div>
+            <h4>Itemized Receipts</h4>
+            <p>Receive complete breakdown of entry time, exit time, elapsed duration, applied rate, and printable proof.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">🔐</div>
+            <h4>Driver Privacy</h4>
+            <p>Encrypted authentication tokens, isolated user profiles, and protected vehicle records.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7: Simple CTA Banner -->
+      <section id="cta" style="padding:0 20px;">
+        <div class="landing-cta-banner">
+          <h2>Ready to Park Smarter?</h2>
+          <p>Find open parking bays, reserve your spot in seconds, and pay only for the time you actually park.</p>
+          <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
+            <a href="/register" class="btn btn-secondary btn-lg" onclick="event.preventDefault(); Router.navigate('/register');" style="background:#FFFFFF; color:var(--blue); border:none; font-weight:700;">Find &amp; Reserve Parking</a>
+            <a href="/login" class="btn btn-secondary btn-lg" onclick="event.preventDefault(); Router.navigate('/login');" style="background:rgba(255,255,255,0.15); color:#FFFFFF; border-color:rgba(255,255,255,0.3);">Sign In to Account</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Section 8: Footer (Strictly 3 Members, No Founder/CEO/Owner Hierarchy) -->
+    <footer class="landing-footer">
+      <div class="footer-inner">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+            <div class="brand-logo-icon" style="width:32px; height:32px; font-size:16px;">P</div>
+            <div style="font-family:var(--font-head); font-weight:800; font-size:18px; color:var(--text-main);">SmartPark</div>
+          </div>
+          <p style="font-size:13px; color:var(--text-muted); max-width:320px; line-height:1.5;">
+            Modern smart parking management platform with real-time bay availability and actual-duration billing.
+          </p>
+          <div style="margin-top:12px; font-size:12.5px; color:var(--text-sub);">
+            Project Team Members: <strong>Deepshikha Kumari</strong>, <strong>Aman Kumar</strong>, <strong>Aniket Kumar</strong>
+          </div>
+        </div>
+        <div style="display:flex; gap:40px; flex-wrap:wrap;">
+          <div>
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-main); margin-bottom:12px;">Platform</div>
+            <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+              <a href="#discovery" onclick="Router.scrollTo('discovery')" style="color:var(--text-muted); text-decoration:none;">Find Parking</a>
+              <a href="#how" onclick="Router.scrollTo('how')" style="color:var(--text-muted); text-decoration:none;">How It Works</a>
+              <a href="#deck" onclick="Router.scrollTo('deck')" style="color:var(--text-muted); text-decoration:none;">Live Availability</a>
+              <a href="#why" onclick="Router.scrollTo('why')" style="color:var(--text-muted); text-decoration:none;">Why SmartPark</a>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-main); margin-bottom:12px;">Portals</div>
+            <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-main); margin-bottom:12px;">Driver Portal</div>
+            <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+              <a href="/login" onclick="event.preventDefault(); Router.navigate('/login');" style="color:var(--text-muted); text-decoration:none;">Driver Sign In</a>
+              <a href="/register" onclick="event.preventDefault(); Router.navigate('/register');" style="color:var(--text-muted); text-decoration:none;">Create Account</a>
+              <a href="/admin/login" onclick="event.preventDefault(); Router.navigate('/admin/login');" style="color:var(--text-muted); text-decoration:none;">Operations Console</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>&copy; 2026 SmartPark Project. Built with Spring Boot &amp; Relational Persistence.</div>
+        <div>Campus Mobility Engineering Project</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- VIEW 2: CUSTOMER SIGN IN (/login)                        -->
+  <!-- ======================================================== -->
+  <div id="view-customer-login" class="view-container auth-wrapper">
+    <div class="card" style="width:100%; max-width:420px; padding:32px;">
+      <div style="text-align:center; margin-bottom:24px;">
+        <div class="brand-logo-icon" style="margin:0 auto 12px;">P</div>
+        <h2 style="font-size:22px; font-family:var(--font-head); font-weight:800;">Sign in to SmartPark</h2>
+        <p style="font-size:13px; color:var(--text-muted);">Access your reservations, live timers, and parking history</p>
+      </div>
+      <form id="custLoginForm" onsubmit="Auth.handleCustomerLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="custLoginEmail">Email Address</label>
+          <input type="email" id="custLoginEmail" class="form-input" placeholder="name@campus.edu" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="custLoginPassword">Password</label>
+          <input type="password" id="custLoginPassword" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <div id="custLoginVerificationAlert" style="display:none; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); border-radius:var(--radius-sm); padding:14px; margin-bottom:16px;">
+          <div style="display:flex; align-items:flex-start; gap:8px;">
+            <span>⚠️</span>
+            <div style="width:100%;">
+              <div id="custLoginVerificationText" style="font-size:13px; font-weight:600; color:#F87171;">Please verify your email before logging in.</div>
+              <div style="font-size:12px; color:var(--text-muted); margin:6px 0 8px;">Enter the 6-digit code sent to your email:</div>
+              <div style="display:flex; gap:8px; margin-bottom:8px;">
+                <input type="text" id="custLoginOtpInput" class="form-input" placeholder="000000" maxlength="6"
+                       style="text-align:center; font-size:16px; letter-spacing:4px; font-family:'Courier New', monospace; max-width:150px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="Auth.handleVerifyOtpFromLogin()" style="font-size:12px; padding:6px 12px;">
+                  Verify Email
+                </button>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button type="button" id="custLoginResendBtn" class="btn btn-secondary btn-sm" onclick="Auth.handleResendOtpFromLogin()" style="font-size:11.5px; padding:4px 10px;">
+                  Resend Code
+                </button>
+                <span id="custLoginResendCooldown" style="font-size:11.5px; color:var(--text-muted); display:none;">Resend in 60s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="submit" id="custLoginBtn" class="btn btn-primary" style="width:100%; margin-top:8px;">Sign In to Account</button>
+        <div style="display:flex; align-items:center; margin:16px 0 14px; gap:10px;">
+          <div style="flex:1; height:1px; background:var(--border);"></div>
+          <span style="font-size:11.5px; color:var(--text-muted); text-transform:uppercase; font-weight:600; letter-spacing:0.5px;">or</span>
+          <div style="flex:1; height:1px; background:var(--border);"></div>
+        </div>
+        <a href="/api/auth/google/login" id="googleLoginBtn" class="btn btn-secondary" style="width:100%; display:flex; align-items:center; justify-content:center; gap:10px; font-weight:600; text-decoration:none; padding:9px 16px; font-size:13.5px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" style="flex-shrink:0;">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          Continue with Google
+        </a>
+      </form>
+      <div style="text-align:center; margin-top:20px; font-size:13px; color:var(--text-muted);">
+        Don't have an account? <a href="/register" onclick="event.preventDefault(); Router.navigate('/register');" style="color:var(--blue); font-weight:600; text-decoration:none;">Create account</a>
+      </div>
+      <div style="text-align:center; margin-top:14px; font-size:12px;">
+        <a href="/admin/login" onclick="event.preventDefault(); Router.navigate('/admin/login');" style="color:var(--text-sub); text-decoration:none;">Campus Admin Portal →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- VIEW 3: CUSTOMER REGISTRATION (/register)                -->
+  <!-- ======================================================== -->
+  <div id="view-customer-register" class="view-container auth-wrapper">
+    <div class="card" style="width:100%; max-width:440px; padding:32px;">
+      <div style="text-align:center; margin-bottom:24px;">
+        <div class="brand-logo-icon" style="margin:0 auto 12px;">P</div>
+        <h2 style="font-size:22px; font-family:var(--font-head); font-weight:800;">Create Driver Account</h2>
+        <p style="font-size:13px; color:var(--text-muted);">Reserve parking spots with live duration tracking</p>
+      </div>
+      <div id="custRegSuccessNotice" style="display:none; text-align:center; padding:12px 0;">
+        <div style="font-size:42px; margin-bottom:12px;">✉️</div>
+        <h3 style="font-family:var(--font-head); font-size:20px; font-weight:800; color:var(--text-main); margin-bottom:8px;">
+          Verification code sent to your email
+        </h3>
+        <p style="font-size:13.5px; color:var(--text-muted); line-height:1.5; margin-bottom:20px;">
+          Enter the 6-digit verification code sent to <strong id="custRegNoticeEmail" style="color:var(--blue);">your email</strong>.
+        </p>
+
+        <!-- OTP Entry Area -->
+        <div id="custOtpEntryArea">
+          <div style="margin-bottom:16px;">
+            <input type="text" id="custRegOtpInput" class="form-input" placeholder="000000" maxlength="6"
+                   style="text-align:center; font-size:24px; letter-spacing:8px; font-weight:700; font-family:'Courier New', monospace; max-width:240px; margin:0 auto; display:block;"
+                   autocomplete="one-time-code">
+          </div>
+          <button type="button" id="custVerifyOtpBtn" class="btn btn-primary" onclick="Auth.handleVerifyOtp()" style="width:100%; margin-bottom:12px;">
+            Verify Email
+          </button>
+          <div style="display:flex; justify-content:center; align-items:center; gap:8px;">
+            <button type="button" id="custResendOtpBtn" class="btn btn-secondary btn-sm" onclick="Auth.handleResendOtp()" style="font-size:12px;">
+              Resend Code
+            </button>
+            <span id="custResendCooldown" style="font-size:12px; color:var(--text-muted); display:none;">Resend in 60s</span>
+          </div>
+        </div>
+
+        <!-- Verified Success Area -->
+        <div id="custOtpSuccessArea" style="display:none;">
+          <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); border-radius:var(--radius-sm); padding:16px; margin-bottom:16px;">
+            <div style="font-size:20px; margin-bottom:4px;">✅</div>
+            <div style="font-size:14px; font-weight:600; color:#34D399;">Email verified successfully. You can now log in.</div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="Router.navigate('/login')" style="width:100%;">
+            Proceed to Sign In
+          </button>
+        </div>
+      </div>
+      <form id="custRegisterForm" onsubmit="Auth.handleCustomerRegister(event)">
+        <div class="form-group">
+          <label class="form-label" for="custRegName">Full Name</label>
+          <input type="text" id="custRegName" class="form-input" placeholder="e.g. Rahul Sharma" required autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="custRegEmail">Email Address</label>
+          <input type="email" id="custRegEmail" class="form-input" placeholder="e.g. rahul@campus.edu" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="custRegPassword">Password</label>
+          <input type="password" id="custRegPassword" class="form-input" placeholder="Minimum 4 characters" minlength="4" required autocomplete="new-password">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="custRegVehicle">Vehicle Registration Number</label>
+          <input type="text" id="custRegVehicle" class="form-input" placeholder="e.g. DL-01-SP-2026">
+        </div>
+        <button type="submit" id="custRegBtn" class="btn btn-primary" style="width:100%; margin-top:8px;">Register & Start Parking</button>
+        <div style="display:flex; align-items:center; margin:16px 0 14px; gap:10px;">
+          <div style="flex:1; height:1px; background:var(--border);"></div>
+          <span style="font-size:11.5px; color:var(--text-muted); text-transform:uppercase; font-weight:600; letter-spacing:0.5px;">or</span>
+          <div style="flex:1; height:1px; background:var(--border);"></div>
+        </div>
+        <a href="/api/auth/google/login" id="googleRegBtn" class="btn btn-secondary" style="width:100%; display:flex; align-items:center; justify-content:center; gap:10px; font-weight:600; text-decoration:none; padding:9px 16px; font-size:13.5px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" style="flex-shrink:0;">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          Continue with Google
+        </a>
+      </form>
+      <div style="text-align:center; margin-top:20px; font-size:13px; color:var(--text-muted);">
+        Already have an account? <a href="/login" onclick="event.preventDefault(); Router.navigate('/login');" style="color:var(--blue); font-weight:600; text-decoration:none;">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- VIEW 4: ADMIN SIGN IN (/admin/login)                     -->
+  <!-- ======================================================== -->
+  <div id="view-admin-login" class="view-container auth-wrapper">
+    <div class="card" style="width:100%; max-width:400px; padding:32px; border-top:4px solid var(--red);">
+      <div style="text-align:center; margin-bottom:24px;">
+        <div style="font-size:32px; margin-bottom:8px;">🛡️</div>
+        <h2 style="font-size:22px; font-family:var(--font-head); font-weight:800;">Admin Console Login</h2>
+        <p style="font-size:13px; color:var(--text-muted);">Campus Parking Management & Operations</p>
+      </div>
+      <form id="adminLoginForm" onsubmit="Auth.handleAdminLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="adminLoginUser">Admin Username</label>
+          <input type="text" id="adminLoginUser" class="form-input" placeholder="admin" required autocomplete="username">
+          <input type="text" id="adminLoginUser" class="form-input" placeholder="Enter username" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="adminLoginPass">Admin Password</label>
+          <input type="password" id="adminLoginPass" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" id="adminLoginBtn" class="btn btn-primary" style="width:100%; background:var(--red); border-color:var(--red); margin-top:8px;">
+          Authenticate as Administrator
+        </button>
+      </form>
+      <div style="text-align:center; margin-top:20px; font-size:13px;">
+        <a href="/login" onclick="event.preventDefault(); Router.navigate('/login');" style="color:var(--text-muted); text-decoration:none;">← Return to Driver Sign In</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- VIEW 5: CUSTOMER PORTAL SHELL (/customer/**)             -->
+  <!-- ======================================================== -->
+  <div id="view-customer-area" class="view-container portal-layout">
+    <!-- Mobile Navigation Topbar -->
+    <div class="mobile-topbar">
       <div style="display:flex; align-items:center; gap:10px;">
-        <span id="custUserNameBadge" style="font-size:13px; font-weight:500;">User</span>
-        <button class="btn btn-secondary btn-sm" onclick="CustomerApp.refreshCurrentView()" title="Refresh Data">🔄</button>
+        <button class="mobile-menu-btn" onclick="App.toggleMobileNav()">☰</button>
+        <div style="font-weight:700; font-family:var(--font-head); font-size:16px;">SmartPark</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="theme-btn" onclick="App.toggleTheme()" style="min-height:34px; padding:4px 8px;">🌓</button>
         <button class="btn btn-secondary btn-sm" onclick="Auth.logoutCustomer()">Sign Out</button>
       </div>
-    </header>
+    </div>
 
-    <div class="portal-content">
-      <!-- 5A. Customer Subview: Dashboard -->
-      <div id="subview-cust-dashboard" class="subview">
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Active Bookings</span>
-            <div class="kpi-value" id="custKpiActive">0</div>
-            <span class="kpi-sub">Your currently held slots</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Available Slots</span>
-            <div class="kpi-value" id="custKpiAvail">0</div>
-            <span class="kpi-sub">Open parking on campus</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Standard Rate</span>
-            <div class="kpi-value">₹30</div>
-            <span class="kpi-sub">Per hour billing rate</span>
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav">
+      <button class="mobile-bottom-item" id="mNavDashboard" onclick="CustomerApp.nav('cust-dashboard', '/customer')">
+        <span>📊</span>
+        <span>Dashboard</span>
+      </button>
+      <button class="mobile-bottom-item" id="mNavParking" onclick="CustomerApp.nav('cust-parking', '/customer/parking')">
+        <span>🅿️</span>
+        <span>Find Bay</span>
+      </button>
+      <button class="mobile-bottom-item" id="mNavBookings" onclick="CustomerApp.nav('cust-bookings', '/customer/bookings')">
+        <span>🎫</span>
+        <span>Passes</span>
+      </button>
+      <button class="mobile-bottom-item" id="mNavHistory" onclick="CustomerApp.nav('cust-history', '/customer/history')">
+        <span>📜</span>
+        <span>History</span>
+      </button>
+      <button class="mobile-bottom-item" id="mNavProfile" onclick="CustomerApp.nav('cust-profile', '/customer/profile')">
+        <span>👤</span>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+    <!-- Customer Sidebar -->
+    <aside id="customerSidebar" class="portal-sidebar">
+      <div class="portal-brand">
+        <div class="brand-logo-icon" style="width:34px; height:34px; font-size:16px;">P</div>
+        <div>
+          <div style="font-weight:700; font-size:15px; color:#fff;">SmartPark</div>
+          <span class="portal-badge portal-badge-customer">Customer Portal</span>
+        </div>
+      </div>
+      <nav class="portal-nav">
+        <button class="nav-link active" data-subview="cust-dashboard" onclick="CustomerApp.nav('cust-dashboard', '/customer')">
+          <span>📊</span> Dashboard
+        </button>
+        <button class="nav-link" data-subview="cust-parking" onclick="CustomerApp.nav('cust-parking', '/customer/parking')">
+          <span>🅿️</span> Find Parking
+        </button>
+        <button class="nav-link" data-subview="cust-bookings" onclick="CustomerApp.nav('cust-bookings', '/customer/bookings')">
+          <span>🎫</span> My Bookings
+        </button>
+        <button class="nav-link" data-subview="cust-history" onclick="CustomerApp.nav('cust-history', '/customer/history')">
+          <span>📜</span> Parking History
+        </button>
+        <button class="nav-link" data-subview="cust-profile" onclick="CustomerApp.nav('cust-profile', '/customer/profile')">
+          <span>👤</span> Profile
+        </button>
+      </nav>
+      <div class="portal-sidebar-footer">
+        <button class="theme-btn" onclick="App.toggleTheme()" title="Toggle Theme">🌓</button>
+        <button class="btn btn-secondary btn-sm" onclick="Auth.logoutCustomer()">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="mobile-backdrop" onclick="App.closeMobileNav()"></div>
+
+    <!-- Main Content -->
+    <div class="portal-main">
+      <header class="portal-header">
+        <div>
+          <div id="custHeaderGreeting" style="font-weight:700; font-size:16px;">Good day</div>
+          <div style="font-size:12px; color:var(--text-muted);">Campus Central Facility Overview</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div id="custUserEmail" style="font-size:13px; color:var(--text-muted); font-family:var(--font-mono);"></div>
+          <button id="custRefreshBtn" class="btn btn-secondary btn-sm" onclick="CustomerApp.refreshCurrentView(this)">
+            <span class="spin-icon">🔄</span> Refresh
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="Auth.logoutCustomer()">Sign Out</button>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <!-- 5A. Subview: Customer Dashboard -->
+        <div id="subview-cust-dashboard" class="subview active">
+          <!-- Active Parking Session Container (Rendered dynamically if user is parked) -->
+          <div id="custActiveSessionContainer"></div>
+
+          <!-- Parking Location Discovery Card Container -->
+          <div id="custLocationDiscoveryContainer"></div>
+
+          <!-- Live Topology Status Preview -->
+          <div class="card" style="margin-bottom:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h3 style="font-size:16px; font-weight:700;">Live Bay Status Summary</h3>
+                <div style="font-size:12.5px; color:var(--text-muted);">Real-time snapshot of Campus Central Deck</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="CustomerApp.nav('cust-parking', '/customer/parking')">
+                View Full Bay Deck →
+              </button>
+            </div>
+            <div id="custDashboardMiniDeck" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(100px, 1fr)); gap:10px;"></div>
           </div>
         </div>
 
-        <!-- Smart Recommendation Card -->
-        <div class="card" style="margin-bottom:24px; border-left:4px solid var(--blue-strong);">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <!-- 5B. Subview: Find Parking / Bay Grid -->
+        <div id="subview-cust-parking" class="subview">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
             <div>
-              <div style="font-size:12px; font-weight:700; color:var(--blue-strong); text-transform:uppercase;">Smart Rule-Based Recommendation</div>
-              <h3 id="custRecTitle" style="font-size:18px; margin:4px 0;">Finding best slot...</h3>
-              <p id="custRecMsg" style="font-size:13.5px; color:var(--text-muted);">Analyzing slot topology and traffic.</p>
+              <h2>Find & Reserve Parking</h2>
+              <p style="font-size:13.5px; color:var(--text-muted);">Select any open bay to start your reservation with database-level concurrency locks.</p>
             </div>
-            <button class="btn btn-primary btn-sm" id="custRecBtn" style="display:none;" onclick="CustomerApp.openBookingModal(CustomerApp.recommendedSlot)">
-              Reserve Recommended Slot
+            <div class="filter-bar" style="margin-bottom:0;">
+              <button class="filter-pill active" onclick="CustomerApp.setSlotFilter('ALL', this)">All Slots</button>
+              <button class="filter-pill" onclick="CustomerApp.setSlotFilter('AVAILABLE', this)">Available Only</button>
+              <button class="filter-pill" onclick="CustomerApp.setSlotFilter('OCCUPIED', this)">Occupied</button>
+              <button class="filter-pill" onclick="CustomerApp.setSlotFilter('MAINTENANCE', this)">Maintenance</button>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px; font-size:12.5px; color:var(--text-muted);">
+            <span><strong style="color:var(--green);">●</strong> Available for Reservation</span>
+            <span><strong style="color:var(--amber);">●</strong> Currently Parked / Occupied</span>
+            <span><strong style="color:var(--red);">●</strong> Locked for Facility Maintenance</span>
+          </div>
+
+          <!-- Slots Grids (both IDs supported for test suite compatibility) -->
+          <div id="custFullSlotsGrid" class="slot-grid"></div>
+          <div id="custSlotsGrid" style="display:none;"></div>
+        </div>
+
+        <!-- 5C. Subview: Active Passes / Bookings -->
+        <div id="subview-cust-bookings" class="subview">
+          <div style="margin-bottom:20px;">
+            <h2>My Active Passes & Bookings</h2>
+            <p style="font-size:13.5px; color:var(--text-muted);">Manage your current parking reservations, obtain navigation directions, or cancel before entry.</p>
+          </div>
+          <div id="custActiveBookingsContainer"></div>
+          <div id="custBookingsList" style="display:none;"></div>
+        </div>
+
+        <!-- 5D. Subview: History -->
+        <div id="subview-cust-history" class="subview">
+          <div style="margin-bottom:20px;">
+            <h2>My Parking Activity</h2>
+            <p style="font-size:13.5px; color:var(--text-muted);">Historical logs of completed, cancelled, and active reservations with verified timestamps.</p>
+          </div>
+          <div id="custHistoryContainer"></div>
+        </div>
+
+        <!-- 5E. Subview: Profile & Security -->
+        <div id="subview-cust-profile" class="subview">
+          <div style="margin-bottom:20px;">
+            <h2>Account & Security Profile</h2>
+            <p style="font-size:13.5px; color:var(--text-muted);">Manage your personal details, credentials, and inspect lifetime parking metrics.</p>
+          </div>
+
+          <!-- Profile Card -->
+          <div class="card" style="margin-bottom:24px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+            <div id="profAvatarInitial" style="width:64px; height:64px; border-radius:50%; background:var(--blue); color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; font-family:var(--font-head);">
+              U
+            </div>
+            <div style="flex:1;">
+              <input type="text" id="profName" style="border:none; background:transparent; font-size:20px; font-weight:800; font-family:var(--font-head); color:var(--text-main); width:100%; pointer-events:none;" value="User" readonly>
+              <div id="profEmail" style="font-size:13.5px; color:var(--text-muted); font-family:var(--font-mono);"></div>
+              <div style="margin-top:6px; display:flex; gap:8px; align-items:center;">
+                <span class="badge badge-available">VERIFIED CUSTOMER</span>
+                <span style="font-size:12px; color:var(--text-sub);">Active Account</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Activity Metrics -->
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-blue">
+              <div class="kpi-label">Total Bookings</div>
+              <div id="profStatTotalSessions" class="kpi-val">0</div>
+              <div class="kpi-sub">Lifetime reservations</div>
+            </div>
+            <div class="kpi-card kpi-amber">
+              <div class="kpi-label">Active Sessions</div>
+              <div id="profStatActiveSessions" class="kpi-val">0</div>
+              <div class="kpi-sub">Currently parked</div>
+            </div>
+            <div class="kpi-card kpi-green">
+              <div class="kpi-label">Completed Sessions</div>
+              <div id="profStatCompletedSessions" class="kpi-val">0</div>
+              <div class="kpi-sub">Successfully finished</div>
+            </div>
+            <div class="kpi-card kpi-blue">
+              <div class="kpi-label">Total Spent</div>
+              <div id="profStatTotalSpend" class="kpi-val">₹0</div>
+              <div class="kpi-sub">Actual settled charges</div>
+            </div>
+          </div>
+
+          <!-- Forms Grid -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:20px;">
+            <div class="card">
+              <h3 style="font-size:16px; margin-bottom:16px;">Personal Information</h3>
+              <div class="form-group">
+                <label class="form-label" for="profId">Account ID</label>
+                <input type="text" id="profId" class="form-input" disabled style="background:var(--surface-secondary);">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profInputName">Full Name</label>
+                <input type="text" id="profInputName" class="form-input" disabled style="background:var(--surface-secondary);">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profInputEmail">Email Address</label>
+                <input type="text" id="profInputEmail" class="form-input" disabled style="background:var(--surface-secondary);">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profRole">Account Role</label>
+                <input type="text" id="profRole" class="form-input" disabled style="background:var(--surface-secondary);">
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:16px; margin-bottom:16px;">Security & Password</h3>
+              <form onsubmit="CustomerApp.handlePasswordUpdate(event)">
+                <div class="form-group">
+                  <label class="form-label" for="profCurrentPass">Current Password</label>
+                  <input type="password" id="profCurrentPass" class="form-input" placeholder="Enter current password">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profNewPass">New Password</label>
+                  <input type="password" id="profNewPass" class="form-input" placeholder="Minimum 4 characters">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profConfirmPass">Confirm New Password</label>
+                  <input type="password" id="profConfirmPass" class="form-input" placeholder="Re-enter new password">
+                </div>
+                <button type="submit" id="btnUpdatePassword" class="btn btn-secondary">
+                  Update Password
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- VIEW 6: ADMIN OPERATIONS CONSOLE (/admin/**)             -->
+  <!-- ======================================================== -->
+  <div id="view-admin-area" class="view-container portal-layout">
+    <!-- Admin Sidebar -->
+    <aside class="portal-sidebar" style="border-right-color:#334155;">
+      <div class="portal-brand">
+        <div style="font-size:24px;">🛡️</div>
+        <div>
+          <div style="font-weight:700; font-size:15px; color:#fff;">SmartPark Admin</div>
+          <span class="portal-badge portal-badge-admin">Operations Console</span>
+        </div>
+      </div>
+      <nav class="portal-nav">
+        <button class="nav-link active" data-subview="dashboard" onclick="AdminApp.nav('dashboard', '/admin/dashboard')">
+          <span>📊</span> Overview
+        </button>
+        <button class="nav-link" data-subview="slots" onclick="AdminApp.nav('slots', '/admin/slots')">
+          <span>🅿️</span> Parking Slots
+        </button>
+        <button class="nav-link" data-subview="bookings" onclick="AdminApp.nav('bookings', '/admin/bookings')">
+          <span>🎫</span> Bookings
+        </button>
+        <button class="nav-link" data-subview="customers" onclick="AdminApp.nav('customers', '/admin/customers')">
+          <span>👥</span> Customers
+        </button>
+        <button class="nav-link" data-subview="revenue" onclick="AdminApp.nav('revenue', '/admin/revenue')">
+          <span>💰</span> Revenue
+        </button>
+        <button class="nav-link" data-subview="pricing" onclick="AdminApp.nav('pricing', '/admin/pricing')">
+          <span>🏷️</span> Pricing & Rules
+        </button>
+      </nav>
+      <div class="portal-sidebar-footer">
+        <button class="theme-btn" onclick="App.toggleTheme()" title="Toggle Theme">🌓</button>
+        <button class="btn btn-secondary btn-sm" onclick="Auth.logoutAdmin()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Admin Content -->
+    <div class="portal-main">
+      <header class="portal-header">
+        <div>
+          <div style="font-weight:700; font-size:16px;">Campus Facility & Parking Operations</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="badge" style="background:#FEF2F2; color:#DC2626; border:1px solid #FECACA;">ADMIN CONSOLE</span>
+          <button id="admRefreshBtn" class="btn btn-secondary btn-sm" onclick="AdminApp.refreshCurrentView(this)">
+            <span class="spin-icon">🔄</span> Refresh
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="Auth.logoutAdmin()">Sign Out</button>
+        </div>
+      </header>
+
+      <div class="portal-content">
+        <!-- 6A. Admin Subview: Overview / Dashboard (Must NOT have active class statically!) -->
+        <div id="subview-admin-dashboard" class="subview">
+          <!-- KPI Metrics Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card kpi-blue">
+              <div class="kpi-label">Total Slots</div>
+              <div class="kpi-val" id="admKpiTotal">8</div>
+              <div class="kpi-sub">Total campus bays</div>
+            </div>
+            <div class="kpi-card kpi-green">
+              <div class="kpi-label">Available Slots</div>
+              <div class="kpi-val" id="admKpiAvail">8</div>
+              <div class="kpi-sub">Open for booking</div>
+            </div>
+            <div class="kpi-card kpi-amber">
+              <div class="kpi-label">Occupied Slots</div>
+              <div class="kpi-val" id="admKpiOcc">0</div>
+              <div class="kpi-sub">Currently reserved</div>
+            </div>
+            <div class="kpi-card kpi-red">
+              <div class="kpi-label">Maintenance</div>
+              <div class="kpi-val" id="admKpiMaint">0</div>
+              <div class="kpi-sub">Locked for repair</div>
+            </div>
+            <div class="kpi-card kpi-blue">
+              <div class="kpi-label">Today's Revenue</div>
+              <div class="kpi-val" id="admKpiRev">₹0</div>
+              <div class="kpi-sub">Total realized revenue</div>
+            </div>
+          </div>
+
+          <!-- Occupancy Distribution Bar -->
+          <div class="card" style="margin-bottom:24px;">
+            <h3 style="font-size:16px; margin-bottom:6px;">Campus Parking Occupancy Distribution</h3>
+            <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Real-time capacity allocation across all 8 bays.</p>
+            <div style="height:12px; border-radius:var(--radius-full); background:var(--line); overflow:hidden; display:flex;">
+              <div id="occSegAvail" style="background:var(--green); width:100%; transition:width 0.3s ease;"></div>
+              <div id="occSegOcc" style="background:var(--amber); width:0%; transition:width 0.3s ease;"></div>
+              <div id="occSegMaint" style="background:var(--red); width:0%; transition:width 0.3s ease;"></div>
+            </div>
+            <div style="display:flex; gap:20px; margin-top:10px; font-size:12px; color:var(--text-muted);">
+              <span><strong style="color:var(--green);">●</strong> Available ( <span id="occLblAvail">8</span> )</span>
+              <span><strong style="color:var(--amber);">●</strong> Occupied ( <span id="occLblOcc">0</span> )</span>
+              <span><strong style="color:var(--red);">●</strong> Maintenance ( <span id="occLblMaint">0</span> )</span>
+            </div>
+          </div>
+
+          <!-- Slot Operations & Maintenance Matrix -->
+          <div style="margin-bottom:14px;">
+            <h3 style="font-size:18px;">Slot Operations & Maintenance Matrix</h3>
+            <p style="font-size:13px; color:var(--text-muted);">Real-time occupancy control and instant maintenance toggling.</p>
+          </div>
+          <div id="admSlotsMatrix" class="slot-grid" style="margin-bottom:32px;"></div>
+
+          <!-- Pricing Overview Card in Dashboard -->
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+            <div>
+              <h3 style="font-size:16px; margin-bottom:4px;">Campus Dynamic Pricing Telemetry</h3>
+              <p style="font-size:13px; color:var(--text-muted); margin:0;">Enforced rate: <strong id="admPricingCurrentRate" style="color:var(--blue);">₹30.00 / hr</strong> (<span id="admPricingCurrentRule">PER_STARTED_HOUR</span>)</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="AdminApp.nav('admin-pricing', '/admin/pricing')">
+              Configure Pricing Policy →
             </button>
           </div>
         </div>
 
-        <!-- Quick Slot Grid Preview -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h3>Campus Parking Slots</h3>
-          <button class="btn btn-secondary btn-sm" onclick="CustomerApp.nav('cust-parking', '/customer/parking')">View All Slots →</button>
-        </div>
-        <div id="custQuickSlotsGrid" class="slots-grid"></div>
-      </div>
-
-      <!-- 5B. Customer Subview: Find Parking -->
-      <div id="subview-cust-parking" class="subview">
-        <div style="margin-bottom:16px;">
-          <h2>Select an Available Slot</h2>
-          <p style="font-size:14px; color:var(--text-muted);">Choose any available parking slot to book for your vehicle.</p>
-        </div>
-        <div id="custFullSlotsGrid" class="slots-grid"></div>
-      </div>
-
-      <!-- 5C. Customer Subview: My Bookings -->
-      <div id="subview-cust-bookings" class="subview">
-        <div style="margin-bottom:20px;">
-          <h2>My Active Bookings</h2>
-          <p style="font-size:14px; color:var(--text-muted);">Currently reserved slots under your account.</p>
-        </div>
-        <div id="custActiveBookingsContainer"></div>
-      </div>
-
-      <!-- 5D. Customer Subview: My History -->
-      <div id="subview-cust-history" class="subview">
-        <div style="margin-bottom:20px;">
-          <h2>My Booking History</h2>
-          <p style="font-size:14px; color:var(--text-muted);">Your personal audit history of bookings and cancellations.</p>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Slot</th>
-                <th>Action</th>
-                <th>Vehicle</th>
-                <th>Duration</th>
-                <th>Fee</th>
-                <th>Timestamp</th>
-              </tr>
-            </thead>
-            <tbody id="custHistoryTbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 5E. Customer Subview: My Profile -->
-      <div id="subview-cust-profile" class="subview">
-        <div style="margin-bottom:20px;">
-          <h2>Customer Account Profile</h2>
-          <p style="font-size:14px; color:var(--text-muted);">Your registered identity on the SmartPark platform.</p>
-        </div>
-        <div class="card" style="max-width:560px;">
-          <div style="display:flex; flex-direction:column; gap:16px;">
-            <div class="form-group">
-              <label>Account ID</label>
-              <input type="text" id="profId" readonly>
-            </div>
-            <div class="form-group">
-              <label>Full Name</label>
-              <input type="text" id="profName" readonly>
-            </div>
-            <div class="form-group">
-              <label>Email Address</label>
-              <input type="text" id="profEmail" readonly>
-            </div>
-            <div class="form-group">
-              <label>Role</label>
-              <input type="text" id="profRole" readonly>
-            </div>
-            <div class="form-group">
-              <label>Account Created</label>
-              <input type="text" id="profDate" readonly>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </main>
-</div>
-
-<!-- ======================================================== -->
-<!-- 6. ADMIN AREA (/admin)                                   -->
-<!-- ======================================================== -->
-<div id="view-admin-area" class="view-container portal-layout">
-  <!-- Admin Sidebar -->
-  <aside class="portal-sidebar" style="background:#090E1D;">
-    <div class="portal-brand">
-      <div class="brand-logo-icon" style="width:32px; height:32px; background:linear-gradient(135deg, #DC2626, #991B1B);">🛡️</div>
-      <div>
-        <div style="font-weight:700; font-size:15px; color:#fff;">SmartPark Admin</div>
-        <span class="portal-badge portal-badge-admin">Admin Console</span>
-      </div>
-    </div>
-    <nav class="portal-nav">
-      <button class="nav-link" data-subview="admin-dashboard" onclick="AdminApp.nav('admin-dashboard', '/admin/dashboard')">
-        📊 Overview
-      </button>
-      <button class="nav-link" data-subview="admin-slots" onclick="AdminApp.nav('admin-slots', '/admin/slots')">
-        🅿️ Slot Maintenance
-      </button>
-      <button class="nav-link" data-subview="admin-bookings" onclick="AdminApp.nav('admin-bookings', '/admin/bookings')">
-        🎫 All Active Bookings
-      </button>
-      <button class="nav-link" data-subview="admin-customers" onclick="AdminApp.nav('admin-customers', '/admin/customers')">
-        👥 Registered Customers
-      </button>
-      <button class="nav-link" data-subview="admin-revenue" onclick="AdminApp.nav('admin-revenue', '/admin/revenue')">
-        💰 Revenue Analytics
-      </button>
-    </nav>
-    <div class="portal-sidebar-footer">
-      <button class="theme-btn" onclick="App.toggleTheme()">🌓 Theme</button>
-      <button class="btn btn-secondary btn-sm" onclick="Auth.logoutAdmin()">Sign Out</button>
-    </div>
-  </aside>
-
-  <!-- Admin Main Content -->
-  <main class="portal-main">
-    <header class="portal-header">
-      <div style="font-size:14px; font-weight:600;">Campus Parking Administration</div>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <span class="badge badge-booked">Admin Active</span>
-        <button class="btn btn-secondary btn-sm" onclick="AdminApp.refreshCurrentView()" title="Refresh Data">🔄</button>
-        <button class="btn btn-secondary btn-sm" onclick="Auth.logoutAdmin()">Sign Out</button>
-      </div>
-    </header>
-
-    <div class="portal-content">
-      <!-- 6A. Admin Subview: Overview / Dashboard -->
-      <div id="subview-admin-dashboard" class="subview">
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Total Slots</span>
-            <div class="kpi-value" id="admKpiTotal">8</div>
-            <span class="kpi-sub">Total parking capacity</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Available Slots</span>
-            <div class="kpi-value" style="color:var(--green-strong);" id="admKpiAvail">0</div>
-            <span class="kpi-sub">Open for booking</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Occupied Slots</span>
-            <div class="kpi-value" style="color:var(--amber-strong);" id="admKpiOcc">0</div>
-            <span class="kpi-sub">Currently reserved</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Maintenance / Blocked</span>
-            <div class="kpi-value" style="color:var(--red-strong);" id="admKpiMaint">0</div>
-            <span class="kpi-sub">Under repair</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Total Revenue</span>
-            <div class="kpi-value" style="color:var(--blue-strong);" id="admKpiRev">₹0</div>
-            <span class="kpi-sub">Cumulative bookings value</span>
+        <!-- 6B. Admin Subview: Slots -->
+        <div id="subview-admin-slots" class="subview">
+          <div style="margin-bottom:16px;">
+            <h2>Slot Management</h2>
+            <p style="font-size:13.5px; color:var(--text-muted);">Inspect slot states and force maintenance or cancellation.</p>
           </div>
         </div>
 
-        <div style="margin-top:28px;">
-          <h3>Live Slot Management Matrix</h3>
-          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">Instant status and maintenance override for all slots.</p>
-          <div id="admSlotsMatrix" class="slots-grid"></div>
-        </div>
-      </div>
-
-      <!-- 6B. Admin Subview: Slot Maintenance -->
-      <div id="subview-admin-slots" class="subview">
-        <div style="margin-bottom:20px;">
-          <h2>Parking Slots &amp; Maintenance Control</h2>
-          <p style="font-size:14px; color:var(--text-muted);">Block slots for maintenance or unblock them to return them to active customer circulation.</p>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Slot ID</th>
-                <th>Status</th>
-                <th>Current User</th>
-                <th>Vehicle</th>
-                <th>Duration</th>
-                <th>Fee</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="admSlotsTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 6C. Admin Subview: All Bookings -->
-      <div id="subview-admin-bookings" class="subview">
-        <div style="margin-bottom:20px;">
-          <h2>All Active Slot Bookings</h2>
-          <p style="font-size:14px; color:var(--text-muted);">Real-time list of all currently occupied slots across campus.</p>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Slot</th>
-                <th>Customer Name</th>
-                <th>Vehicle Number</th>
-                <th>Duration</th>
-                <th>Fee</th>
-                <th>Booked At</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="admBookingsTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 6D. Admin Subview: Registered Customers -->
-      <div id="subview-admin-customers" class="subview">
-        <div style="margin-bottom:20px;">
-          <h2>Registered Customers</h2>
-          <p style="font-size:14px; color:var(--text-muted);">User directory for verified SmartPark customer accounts.</p>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>User ID</th>
-                <th>Full Name</th>
-                <th>Email Address</th>
-                <th>Role</th>
-                <th>Registered On</th>
-              </tr>
-            </thead>
-            <tbody id="admCustomersTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 6E. Admin Subview: Revenue Analytics -->
-      <div id="subview-admin-revenue" class="subview">
-        <div style="margin-bottom:20px;">
-          <h2>Revenue Analytics</h2>
-          <p style="font-size:14px; color:var(--text-muted);">Derived directly from immutable booking history records.</p>
-        </div>
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Total Realized Revenue</span>
-            <div class="kpi-value" id="revTotal">₹0</div>
+        <!-- 6C. Admin Subview: Bookings -->
+        <div id="subview-admin-bookings" class="subview">
+          <div style="margin-bottom:16px;">
+            <h2>System Bookings & Passes</h2>
+            <p style="font-size:13.5px; color:var(--text-muted);">Real-time audit of all active and past campus bay bookings.</p>
           </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Total Bookings Completed</span>
-            <div class="kpi-value" id="revCount">0</div>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Active Bookings Value</span>
-            <div class="kpi-value" id="revActive">0</div>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Average Booking Value</span>
-            <div class="kpi-value" id="revAvg">₹0</div>
+          <div class="card" style="padding:0; overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:13.5px; text-align:left;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--line); background:var(--surface-secondary);">
+                  <th style="padding:12px 16px;">Bay</th>
+                  <th style="padding:12px 16px;">Customer</th>
+                  <th style="padding:12px 16px;">Vehicle</th>
+                  <th style="padding:12px 16px;">Fee</th>
+                  <th style="padding:12px 16px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admBookingsTableBody"></tbody>
+            </table>
           </div>
         </div>
-      </div>
-    </div>
-  </main>
-</div>
 
-<!-- ======================================================== -->
-<!-- MODAL: BOOKING DIALOG                                    -->
-<!-- ======================================================== -->
-<div id="bookingModal" class="modal-overlay">
-  <div class="modal-dialog">
-    <div class="modal-head">
-      <h3>Book Parking Slot <span id="modalSlotId" style="color:var(--blue-strong);">P1</span></h3>
-      <button class="btn btn-secondary btn-sm" onclick="CustomerApp.closeBookingModal()">✕</button>
-    </div>
-    <form onsubmit="CustomerApp.submitBooking(event)">
-      <div style="display:flex; flex-direction:column; gap:16px;">
-        <div class="form-group">
-          <label>Customer Name</label>
-          <input type="text" id="bookCustName" readonly>
-        </div>
-        <div class="form-group">
-          <label>Vehicle Number</label>
-          <input type="text" id="bookVehicle" placeholder="e.g. KA-01-AB-1234" required pattern="[A-Za-z0-9\- ]+" minlength="4">
-        </div>
-        <div class="form-group">
-          <label>Duration (Hours)</label>
-          <select id="bookDuration" onchange="CustomerApp.updatePriceCalculation()">
-            <option value="1">1 Hour (₹30)</option>
-            <option value="2">2 Hours (₹60)</option>
-            <option value="3" selected>3 Hours (₹90)</option>
-            <option value="4">4 Hours (₹120)</option>
-            <option value="5">5 Hours (₹150)</option>
-            <option value="8">8 Hours (Full Day - ₹240)</option>
-            <option value="12">12 Hours (₹360)</option>
-            <option value="24">24 Hours (₹720)</option>
-          </select>
-        </div>
-        <div class="card" style="background:var(--card-subtle); padding:14px; text-align:center;">
-          <div style="font-size:12px; color:var(--text-muted);">Calculated Parking Fee</div>
-          <div style="font-size:24px; font-weight:700; color:var(--blue-strong);" id="bookCalculatedFee">₹90</div>
-          <div style="font-size:11.5px; color:var(--text-faint);">Rate: ₹30 per hour</div>
-        </div>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" onclick="CustomerApp.closeBookingModal()">Cancel</button>
-        <button type="submit" class="btn btn-primary" id="bookSubmitBtn">Confirm &amp; Reserve Slot</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- ======================================================== -->
-<!-- MODAL: BOOKING CONFIRMATION RECEIPT                      -->
-<!-- ======================================================== -->
-<div id="receiptModal" class="modal-overlay">
-  <div class="modal-dialog">
-    <div class="modal-head">
-      <h3 style="color:var(--green-strong);">🎉 Booking Confirmed!</h3>
-      <button class="btn btn-secondary btn-sm" onclick="CustomerApp.closeReceiptModal()">✕</button>
-    </div>
-    <div style="display:flex; flex-direction:column; gap:12px; font-size:14px;">
-      <p style="color:var(--text-muted);">Your slot has been secured and persisted in the database.</p>
-      <div class="card" style="background:var(--card-subtle); padding:16px;">
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-          <span>Booking Reference:</span>
-          <strong id="receiptRefId" style="font-family:var(--font-mono); color:var(--blue-strong); font-size:15px;">#BK-P1-0000</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-          <span>Parking Slot:</span>
-          <strong id="receiptSlotId" style="font-size:16px;">P1</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-          <span>Vehicle:</span>
-          <strong id="receiptVehicle">-</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-          <span>Duration:</span>
-          <strong id="receiptDuration">3 Hours</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-          <span>Total Fee:</span>
-          <strong id="receiptFee" style="color:var(--blue-strong);">₹90</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between;">
-          <span>Status:</span>
-          <span class="badge badge-booked">BOOKED</span>
-        </div>
-      </div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-primary" onclick="CustomerApp.closeReceiptModal(); CustomerApp.nav('cust-bookings', '/customer/bookings');">
-        View In My Bookings
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- ======================================================== -->
-<!-- MODAL: ACTION CONFIRMATION DIALOG                        -->
-<!-- ======================================================== -->
-<div id="confirmModal" class="modal-overlay">
-  <div class="modal-dialog" style="max-width: 420px; text-align: center;">
-    <div style="font-size: 40px; margin-bottom: 12px;" id="confirmIcon">⚠️</div>
-    <h3 id="confirmTitle" style="margin-bottom: 8px;">Are you sure?</h3>
-    <p id="confirmMessage" style="font-size: 14px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5;"></p>
-    <div class="modal-actions" style="justify-content: center; gap: 12px;">
-      <button type="button" class="btn btn-secondary" onclick="App.closeConfirmModal(false)">Cancel</button>
-      <button type="button" class="btn btn-danger" id="confirmActionBtn" onclick="App.closeConfirmModal(true)">Confirm</button>
-    </div>
-  </div>
-</div>
-
-<!-- ======================================================== -->
-<!-- APPLICATION LOGIC (ROUTER, AUTH, SERVICES, UI)           -->
-<!-- ======================================================== -->
-<script>
-const API_BASE = (window.location.protocol === 'file:') ? 'http://localhost:8080/api' : '/api';
-
-/* ===================== CENTRAL REST CLIENT ===================== */
-const Api = {
-  async req(url, options = {}) {
-    const headers = options.headers || {};
-    if (!headers['Content-Type'] && !(options.body instanceof FormData) && options.method && options.method !== 'GET') {
-      headers['Content-Type'] = 'application/json';
-    }
-
-    try {
-      const res = await fetch(url, { ...options, headers });
-      if (document.getElementById('networkBanner')) {
-        document.getElementById('networkBanner').classList.remove('visible');
-      }
-
-      if (res.status === 204) return null;
-
-      const contentType = res.headers.get('content-type') || '';
-      const data = contentType.includes('application/json') ? await res.json() : await res.text();
-
-      if (!res.ok) {
-        const errorMsg = (data && data.message) ? data.message : (typeof data === 'string' ? data : `Error ${res.status}`);
-        const err = new Error(errorMsg);
-        err.status = res.status;
-        err.data = data;
-        throw err;
-      }
-      return data;
-    } catch (e) {
-      if (!e.status) {
-        // Network failure
-        if (document.getElementById('networkBanner')) {
-          document.getElementById('networkBanner').classList.add('visible');
-        }
-      }
-      throw e;
-    }
-  },
-
-  // Auth endpoints
-  register(body) { return this.req(`${API_BASE}/auth/register`, { method: 'POST', body: JSON.stringify(body) }); },
-  customerLogin(body) { return this.req(`${API_BASE}/auth/login`, { method: 'POST', body: JSON.stringify(body) }); },
-  adminLogin(body) { return this.req(`${API_BASE}/admin/login`, { method: 'POST', body: JSON.stringify(body) }); },
-  getMe(token) { return this.req(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } }); },
-  customerLogout(token) { return this.req(`${API_BASE}/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); },
-  adminLogout(token) { return this.req(`${API_BASE}/admin/logout`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); },
-
-  // Public / Shared
-  getPublicSlots() { return this.req(`${API_BASE}/slots`); },
-  getPublicStats() { return this.req(`${API_BASE}/dashboard/stats`); },
-  getRecommendation() { return this.req(`${API_BASE}/ai/recommendation`); },
-
-  // Customer isolated endpoints
-  getCustomerSlots(token) { return this.req(`${API_BASE}/customer/slots`, { headers: { Authorization: `Bearer ${token}` } }); },
-  getCustomerBookings(token) { return this.req(`${API_BASE}/customer/bookings`, { headers: { Authorization: `Bearer ${token}` } }); },
-  getCustomerHistory(token) { return this.req(`${API_BASE}/customer/history`, { headers: { Authorization: `Bearer ${token}` } }); },
-  customerBookSlot(slotId, body, token) {
-    return this.req(`${API_BASE}/customer/slots/${slotId}/book`, { method: 'POST', body: JSON.stringify(body), headers: { Authorization: `Bearer ${token}` } });
-  },
-  customerCancelSlot(slotId, token) {
-    return this.req(`${API_BASE}/customer/slots/${slotId}/cancel`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
-  },
-
-  // Admin protected endpoints
-  getAdminRevenue(token) { return this.req(`${API_BASE}/admin/revenue`, { headers: { Authorization: `Bearer ${token}` } }); },
-  getAdminCustomers(token) { return this.req(`${API_BASE}/admin/customers`, { headers: { Authorization: `Bearer ${token}` } }); },
-  getAdminBookings(token) { return this.req(`${API_BASE}/admin/bookings`, { headers: { Authorization: `Bearer ${token}` } }); },
-  getAdminHistory(token) { return this.req(`${API_BASE}/admin/history`, { headers: { Authorization: `Bearer ${token}` } }); },
-  adminBlockSlot(slotId, token) {
-    return this.req(`${API_BASE}/admin/slots/${slotId}/block`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
-  },
-  adminUnblockSlot(slotId, token) {
-    return this.req(`${API_BASE}/admin/slots/${slotId}/unblock`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
-  },
-  adminCancelBooking(slotId, token) {
-    return this.req(`${API_BASE}/admin/slots/${slotId}/cancel`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
-  }
-};
-
-/* ===================== SESSION MANAGEMENT ===================== */
-const Session = {
-  getCustomerToken() { return sessionStorage.getItem('sp_cust_token'); },
-  setCustomerToken(t) { sessionStorage.setItem('sp_cust_token', t); },
-  getCustomerUser() {
-    const raw = sessionStorage.getItem('sp_cust_user');
-    try { return raw ? JSON.parse(raw) : null; } catch(e) { return null; }
-  },
-  setCustomerUser(u) { sessionStorage.setItem('sp_cust_user', JSON.stringify(u)); },
-  clearCustomer() {
-    sessionStorage.removeItem('sp_cust_token');
-    sessionStorage.removeItem('sp_cust_user');
-  },
-
-  getAdminToken() { return sessionStorage.getItem('sp_admin_token'); },
-  setAdminToken(t) { sessionStorage.setItem('sp_admin_token', t); },
-  clearAdmin() {
-    sessionStorage.removeItem('sp_admin_token');
-  }
-};
-
-/* ===================== CLIENT-SIDE ROUTER ===================== */
-const Router = {
-  routes: {
-    '/': 'view-public',
-    '/login': 'view-customer-login',
-    '/register': 'view-customer-register',
-    '/admin/login': 'view-admin-login',
-    '/customer': 'view-customer-area',
-    '/customer/parking': 'view-customer-area',
-    '/customer/slots': 'view-customer-area',
-    '/customer/bookings': 'view-customer-area',
-    '/customer/history': 'view-customer-area',
-    '/customer/profile': 'view-customer-area',
-    '/admin': 'view-admin-area',
-    '/admin/dashboard': 'view-admin-area',
-    '/admin/slots': 'view-admin-area',
-    '/admin/maintenance': 'view-admin-area',
-    '/admin/bookings': 'view-admin-area',
-    '/admin/customers': 'view-admin-area',
-    '/admin/revenue': 'view-admin-area'
-  },
-
-  currentPath: '/',
-
-  init() {
-    window.addEventListener('popstate', () => this.handleRoute());
-    // Hash change fallback
-    window.addEventListener('hashchange', () => this.handleRoute());
-    this.handleRoute();
-  },
-
-  getPath() {
-    // Check hash route first for file:/// support
-    if (window.location.hash && window.location.hash.startsWith('#/')) {
-      return window.location.hash.substring(1).replace(/\/+$/, '') || '/';
-    }
-    let path = window.location.pathname || '/';
-    if (path.length > 1 && path.endsWith('/')) {
-      path = path.slice(0, -1);
-    }
-    return path;
-  },
-
-  navigate(path) {
-    if (window.location.protocol === 'file:') {
-      window.location.hash = '#' + path;
-    } else {
-      window.history.pushState(null, '', path);
-      this.handleRoute();
-    }
-  },
-
-  scrollTo(id) {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  },
-
-  handleRoute() {
-    let path = this.getPath();
-    if (!this.routes[path]) {
-      // Normalize
-      if (path.startsWith('/customer')) path = '/customer';
-      else if (path.startsWith('/admin') && path !== '/admin/login') path = '/admin/dashboard';
-      else path = '/';
-    }
-
-    // Auth Route Guards
-    if (path.startsWith('/customer')) {
-      if (!Session.getCustomerToken()) {
-        App.toast('Please sign in to access your customer dashboard.', 'info');
-        this.navigate('/login');
-        return;
-      }
-    }
-
-    if (path.startsWith('/admin') && path !== '/admin/login') {
-      if (!Session.getAdminToken()) {
-        App.toast('Administrator session required.', 'info');
-        this.navigate('/admin/login');
-        return;
-      }
-    }
-
-    if (path === '/login' || path === '/register') {
-      if (Session.getCustomerToken()) {
-        this.navigate('/customer');
-        return;
-      }
-    }
-
-    if (path === '/admin/login') {
-      if (Session.getAdminToken()) {
-        this.navigate('/admin/dashboard');
-        return;
-      }
-    }
-
-    this.currentPath = path;
-    const targetViewId = this.routes[path] || 'view-public';
-
-    // Toggle views
-    document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
-    const targetEl = document.getElementById(targetViewId);
-    if (targetEl) targetEl.classList.add('active');
-
-    // Trigger page-specific loads
-    if (targetViewId === 'view-public') {
-      App.loadPublicLanding();
-    } else if (targetViewId === 'view-customer-area') {
-      CustomerApp.handleRoute(path);
-    } else if (targetViewId === 'view-admin-area') {
-      AdminApp.handleRoute(path);
-    }
-  }
-};
-
-/* ===================== AUTH CONTROLLER ===================== */
-const Auth = {
-  async handleCustomerRegister(e) {
-    e.preventDefault();
-    const alertEl = document.getElementById('custRegAlert');
-    if (alertEl) { alertEl.style.display = 'none'; alertEl.innerText = ''; }
-    const btn = document.getElementById('custRegBtn');
-    btn.disabled = true;
-    btn.innerText = 'Creating account...';
-
-    const name = document.getElementById('custRegName').value.trim();
-    const email = document.getElementById('custRegEmail').value.trim();
-    const password = document.getElementById('custRegPassword').value;
-
-    try {
-      const res = await Api.register({ name, email, password });
-      Session.setCustomerToken(res.token);
-      Session.setCustomerUser(res.user);
-      App.toast(`Welcome to SmartPark, ${res.user.name}!`, 'success');
-      Router.navigate('/customer');
-    } catch (err) {
-      const msg = err.message || 'Registration failed.';
-      if (alertEl) { alertEl.innerText = msg; alertEl.style.display = 'block'; }
-      App.toast(msg, 'error');
-    } finally {
-      btn.disabled = false;
-      btn.innerText = 'Register & Continue';
-    }
-  },
-
-  async handleCustomerLogin(e) {
-    e.preventDefault();
-    const alertEl = document.getElementById('custLoginAlert');
-    if (alertEl) { alertEl.style.display = 'none'; alertEl.innerText = ''; }
-    const btn = document.getElementById('custLoginBtn');
-    btn.disabled = true;
-    btn.innerText = 'Signing in...';
-
-    const email = document.getElementById('custLoginEmail').value.trim();
-    const password = document.getElementById('custLoginPassword').value;
-
-    try {
-      const res = await Api.customerLogin({ email, password });
-      Session.setCustomerToken(res.token);
-      Session.setCustomerUser(res.user);
-      App.toast(`Signed in as ${res.user.name}`, 'success');
-      Router.navigate('/customer');
-    } catch (err) {
-      const msg = err.message || 'Invalid email or password.';
-      if (alertEl) { alertEl.innerText = msg; alertEl.style.display = 'block'; }
-      App.toast(msg, 'error');
-    } finally {
-      btn.disabled = false;
-      btn.innerText = 'Sign In';
-    }
-  },
-
-  async handleAdminLogin(e) {
-    e.preventDefault();
-    const alertEl = document.getElementById('adminLoginAlert');
-    if (alertEl) { alertEl.style.display = 'none'; alertEl.innerText = ''; }
-    const btn = document.getElementById('adminLoginBtn');
-    btn.disabled = true;
-    btn.innerText = 'Verifying...';
-
-    const username = document.getElementById('adminLoginUser').value.trim();
-    const password = document.getElementById('adminLoginPass').value;
-
-    try {
-      const res = await Api.adminLogin({ username, password });
-      Session.setAdminToken(res.token);
-      App.toast('Administrator session verified.', 'success');
-      Router.navigate('/admin/dashboard');
-    } catch (err) {
-      const msg = err.message || 'Invalid administrator credentials.';
-      if (alertEl) { alertEl.innerText = msg; alertEl.style.display = 'block'; }
-      App.toast(msg, 'error');
-    } finally {
-      btn.disabled = false;
-      btn.innerText = 'Authenticate as Admin';
-    }
-  },
-
-  async logoutCustomer() {
-    const token = Session.getCustomerToken();
-    if (token) {
-      try { await Api.customerLogout(token); } catch(e) {}
-    }
-    Session.clearCustomer();
-    App.toast('Logged out successfully.', 'info');
-    Router.navigate('/');
-  },
-
-  async logoutAdmin() {
-    const token = Session.getAdminToken();
-    if (token) {
-      try { await Api.adminLogout(token); } catch(e) {}
-    }
-    Session.clearAdmin();
-    App.toast('Admin logged out.', 'info');
-    Router.navigate('/admin/login');
-  }
-};
-
-/* ===================== CUSTOMER APP CONTROLLER ===================== */
-const CustomerApp = {
-  currentSubview: 'cust-dashboard',
-  selectedSlot: null,
-  recommendedSlot: null,
-
-  handleRoute(path) {
-    if (path === '/customer/parking' || path === '/customer/slots') this.nav('cust-parking', null);
-    else if (path === '/customer/bookings') this.nav('cust-bookings', null);
-    else if (path === '/customer/history') this.nav('cust-history', null);
-    else if (path === '/customer/profile') this.nav('cust-profile', null);
-    else this.nav('cust-dashboard', null);
-  },
-
-  nav(subviewId, path) {
-    this.currentSubview = subviewId;
-    if (path && Router.currentPath !== path) {
-      Router.navigate(path);
-      return;
-    }
-
-    // Toggle subview containers
-    document.querySelectorAll('#view-customer-area .subview').forEach(el => el.classList.remove('active'));
-    const target = document.getElementById(`subview-${subviewId}`);
-    if (target) target.classList.add('active');
-
-    // Update active nav link
-    document.querySelectorAll('#view-customer-area .nav-link').forEach(el => {
-      el.classList.toggle('active', el.dataset.subview === subviewId);
-    });
-
-    // Populate user info in header
-    const user = Session.getCustomerUser();
-    if (user) {
-      document.getElementById('custGreeting').innerText = `Hello, ${user.name}`;
-      document.getElementById('custUserNameBadge').innerText = user.email;
-    }
-
-    this.refreshCurrentView();
-  },
-
-  refreshCurrentView() {
-    switch (this.currentSubview) {
-      case 'cust-dashboard':
-        this.loadDashboard();
-        break;
-      case 'cust-parking':
-        this.loadParkingSlots();
-        break;
-      case 'cust-bookings':
-        this.loadActiveBookings();
-        break;
-      case 'cust-history':
-        this.loadHistory();
-        break;
-      case 'cust-profile':
-        this.loadProfile();
-        break;
-    }
-  },
-
-  async loadDashboard() {
-    const token = Session.getCustomerToken();
-    try {
-      const [slots, bookings, rec] = await Promise.all([
-        Api.getCustomerSlots(token),
-        Api.getCustomerBookings(token),
-        Api.getRecommendation()
-      ]);
-
-      const avail = slots.filter(s => s.status === 'AVAILABLE').length;
-      document.getElementById('custKpiActive').innerText = bookings.length;
-      document.getElementById('custKpiAvail').innerText = avail;
-
-      // Recommendation card
-      if (rec && rec.recommendedSlotId) {
-        this.recommendedSlot = rec.recommendedSlotId;
-        document.getElementById('custRecTitle').innerText = `Recommended: Slot ${rec.recommendedSlotId} (${rec.trafficLevel})`;
-        document.getElementById('custRecMsg').innerText = rec.reason;
-        document.getElementById('custRecBtn').style.display = 'inline-flex';
-      } else {
-        document.getElementById('custRecTitle').innerText = 'No Recommended Slots Available';
-        document.getElementById('custRecMsg').innerText = 'All parking spaces are currently occupied or in maintenance.';
-        document.getElementById('custRecBtn').style.display = 'none';
-      }
-
-      // Quick slot preview
-      this.renderSlotsGrid(slots, 'custQuickSlotsGrid');
-    } catch (e) {
-      App.toast('Failed to load dashboard data: ' + e.message, 'error');
-    }
-  },
-
-  async loadParkingSlots() {
-    const token = Session.getCustomerToken();
-    try {
-      const slots = await Api.getCustomerSlots(token);
-      this.renderSlotsGrid(slots, 'custFullSlotsGrid');
-    } catch (e) {
-      App.toast('Failed to load parking slots: ' + e.message, 'error');
-    }
-  },
-
-  renderSlotsGrid(slots, containerId) {
-    const cont = document.getElementById(containerId);
-    if (!cont) return;
-    cont.innerHTML = slots.map(s => {
-      const isAvail = s.status === 'AVAILABLE';
-      const isMaint = s.status === 'MAINTENANCE';
-      const badgeClass = isAvail ? 'badge-available' : (isMaint ? 'badge-maintenance' : 'badge-booked');
-      const actionBtn = isAvail
-        ? `<button class="btn btn-primary btn-sm" onclick="CustomerApp.openBookingModal('${s.id}')">Book This Slot</button>`
-        : `<button class="btn btn-secondary btn-sm" disabled>${isMaint ? 'Under Maintenance' : 'Occupied'}</button>`;
-
-      return `
-        <div class="slot-card status-${s.status}">
-          <div class="slot-card-head">
-            <span class="slot-id-badge">${s.id}</span>
-            <span class="badge ${badgeClass}">${s.status}</span>
+        <!-- 6D. Admin Subview: Customers -->
+        <div id="subview-admin-customers" class="subview">
+          <div style="margin-bottom:16px;">
+            <h2>Registered Drivers & Customers</h2>
+            <p style="font-size:13.5px; color:var(--text-muted);">Verified customer directory. Passwords and hashes are strictly excluded.</p>
           </div>
-          <div class="slot-info-row">
-            <span>Rate</span>
-            <span class="slot-info-val">₹30 / hr</span>
-          </div>
-          <div class="slot-info-row">
-            <span>Availability</span>
-            <span class="slot-info-val">${isAvail ? 'Open for Reservation' : (isMaint ? 'Blocked' : 'Reserved')}</span>
-          </div>
-          <div style="margin-top:auto; padding-top:10px;">
-            ${actionBtn}
+          <div class="card" style="padding:0; overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; font-size:13.5px; text-align:left;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--line); background:var(--surface-secondary);">
+                  <th style="padding:12px 16px;">ID</th>
+                  <th style="padding:12px 16px;">Name</th>
+                  <th style="padding:12px 16px;">Email</th>
+                  <th style="padding:12px 16px;">Vehicle</th>
+                </tr>
+              </thead>
+              <tbody id="admCustomersTableBody"></tbody>
+            </table>
           </div>
         </div>
-      `;
-    }).join('');
-  },
 
-  async loadActiveBookings() {
-    const token = Session.getCustomerToken();
-    const cont = document.getElementById('custActiveBookingsContainer');
-    try {
-      const bookings = await Api.getCustomerBookings(token);
-      if (!bookings || bookings.length === 0) {
-        cont.innerHTML = `
-          <div class="empty-box">
-            <div style="font-size:32px; margin-bottom:12px;">🅿️</div>
-            <h3>No Active Bookings</h3>
-            <p style="margin-bottom:16px;">You have no active slot reservations right now.</p>
-            <button class="btn btn-primary" onclick="CustomerApp.nav('cust-parking', '/customer/parking')">Find Available Parking</button>
+        <!-- 6E. Admin Subview: Revenue -->
+        <div id="subview-admin-revenue" class="subview">
+          <div style="margin-bottom:16px;">
+            <h2>Revenue Telemetry</h2>
+            <p style="font-size:13.5px; color:var(--text-muted);">Real-time financial telemetry from settled parking sessions.</p>
           </div>
-        `;
-        return;
-      }
+          <div class="card">
+            <div style="font-size:12px; color:var(--text-muted); text-transform:uppercase;">Total Settled Revenue</div>
+            <div id="admRevTotalAmount" style="font-family:var(--font-head); font-size:36px; font-weight:800; color:var(--blue); margin-top:4px;">₹0</div>
+          </div>
+        </div>
 
-      cont.innerHTML = `
-        <div class="slots-grid">
-          ${bookings.map(b => `
-            <div class="card" style="border-left:4px solid var(--amber-strong);">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <span style="font-size:22px; font-weight:700; font-family:var(--font-head);">${b.id}</span>
-                <span class="badge badge-booked">ACTIVE BOOKING</span>
-              </div>
-              <div style="display:flex; flex-direction:column; gap:8px; font-size:13.5px; margin-bottom:16px;">
-                <div style="display:flex; justify-content:space-between;">
-                  <span style="color:var(--text-muted);">Vehicle:</span>
-                  <strong>${b.vehicleNumber || 'N/A'}</strong>
+        <!-- 6F. Admin Subview: Pricing -->
+        <div id="subview-admin-pricing" class="subview">
+          <div style="margin-bottom:24px;">
+            <h2>Dynamic Pricing &amp; Billing Rules</h2>
+            <p style="font-size:14px; color:var(--text-muted);">Configure standard hourly rates, minimum charges, and duration rounding logic enforced across all parking sessions.</p>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:24px;">
+            <!-- Active Pricing Summary -->
+            <div class="card">
+              <h3 style="margin-bottom:16px; font-size:17px; display:flex; align-items:center; gap:8px;">
+                <span>⚡</span> Active Rate Configuration
+              </h3>
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line);">
+                  <span style="color:var(--text-muted); font-size:14px;">Base Hourly Rate</span>
+                  <strong style="font-size:18px; color:var(--blue);" id="admActiveRateDisplay">₹30.00 / hr</strong>
                 </div>
-                <div style="display:flex; justify-content:space-between;">
-                  <span style="color:var(--text-muted);">Duration:</span>
-                  <strong>${b.durationHours} Hours</strong>
+                <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line);">
+                  <span style="color:var(--text-muted); font-size:14px;">Minimum Base Charge</span>
+                  <strong style="font-size:16px;" id="admActiveMinChargeDisplay">₹30.00</strong>
                 </div>
-                <div style="display:flex; justify-content:space-between;">
-                  <span style="color:var(--text-muted);">Total Fee:</span>
-                  <strong style="color:var(--blue-strong);">₹${b.fee}</strong>
+                <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line);">
+                  <span style="color:var(--text-muted); font-size:14px;">Enforced Billing Rule</span>
+                  <span class="badge badge-available" id="admActiveRuleDisplay">PER_STARTED_HOUR</span>
                 </div>
-                <div style="display:flex; justify-content:space-between;">
-                  <span style="color:var(--text-muted);">Booked At:</span>
-                  <span>${b.bookedAt ? new Date(b.bookedAt).toLocaleTimeString() : 'Recent'}</span>
+                <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line);">
+                  <span style="color:var(--text-muted); font-size:14px;">Customer Formula Label</span>
+                  <span style="font-family:var(--font-mono); font-size:13px;" id="admActiveDescDisplay">₹30 / started hour</span>
+                </div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:8px;">
+                  Final billing is calculated from actual parking duration when customer exits.
                 </div>
               </div>
-              <button class="btn btn-danger-outline btn-sm" style="width:100%;" onclick="CustomerApp.cancelBooking('${b.id}')">
-                Cancel Reservation
-              </button>
             </div>
-          `).join('')}
-        </div>
-      `;
-    } catch (e) {
-      cont.innerHTML = `<div class="empty-box" style="color:var(--red-strong);">Failed to load bookings: ${e.message}</div>`;
-    }
-  },
 
-  async cancelBooking(slotId) {
-    const ok = await App.confirm({
-      title: 'Cancel Reservation?',
-      message: `Are you sure you want to cancel your reservation for slot ${slotId}? The slot will be returned to AVAILABLE status immediately.`,
-      confirmText: 'Yes, Cancel Reservation',
-      danger: true,
-      icon: '🛑'
-    });
-    if (!ok) return;
-    const token = Session.getCustomerToken();
-    try {
-      await Api.customerCancelSlot(slotId, token);
-      App.toast(`Slot ${slotId} booking cancelled. Slot returned to available.`, 'success');
-      this.refreshCurrentView();
-    } catch (e) {
-      App.toast(e.message || 'Failed to cancel booking.', 'error');
-    }
-  },
-
-  async loadHistory() {
-    const token = Session.getCustomerToken();
-    const tbody = document.getElementById('custHistoryTbody');
-    try {
-      const history = await Api.getCustomerHistory(token);
-      if (!history || history.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:32px; color:var(--text-muted);">No history entries found under your account.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = history.map(h => {
-        const badgeClass = h.action === 'BOOKED' ? 'badge-available' : (h.action === 'CANCELLED' ? 'badge-maintenance' : 'badge-booked');
-        return `
-          <tr>
-            <td><strong>${h.slotId}</strong></td>
-            <td><span class="badge ${badgeClass}">${h.action}</span></td>
-            <td>${h.vehicleNumber || '-'}</td>
-            <td>${h.durationHours ? h.durationHours + ' hrs' : '-'}</td>
-            <td>${h.fee ? '₹' + h.fee : '-'}</td>
-            <td>${h.timestamp ? new Date(h.timestamp).toLocaleString() : '-'}</td>
-          </tr>
-        `;
-      }).join('');
-    } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--red-strong); text-align:center;">Failed to load history: ${e.message}</td></tr>`;
-    }
-  },
-
-  async loadProfile() {
-    const user = Session.getCustomerUser();
-    if (user) {
-      document.getElementById('profId').value = user.id || 'N/A';
-      document.getElementById('profName').value = user.name || '';
-      document.getElementById('profEmail').value = user.email || '';
-      document.getElementById('profRole').value = user.role || 'CUSTOMER';
-      document.getElementById('profDate').value = user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Active Member';
-    }
-  },
-
-  openBookingModal(slotId) {
-    this.selectedSlot = slotId;
-    document.getElementById('modalSlotId').innerText = slotId;
-    const user = Session.getCustomerUser();
-    document.getElementById('bookCustName').value = user ? user.name : '';
-    document.getElementById('bookVehicle').value = '';
-    document.getElementById('bookDuration').value = '3';
-    this.updatePriceCalculation();
-    document.getElementById('bookingModal').classList.add('active');
-  },
-
-  closeBookingModal() {
-    document.getElementById('bookingModal').classList.remove('active');
-  },
-
-  updatePriceCalculation() {
-    const hours = parseInt(document.getElementById('bookDuration').value, 10) || 1;
-    const fee = hours * 30;
-    document.getElementById('bookCalculatedFee').innerText = `₹${fee}`;
-  },
-
-  async submitBooking(e) {
-    e.preventDefault();
-    const btn = document.getElementById('bookSubmitBtn');
-    btn.disabled = true;
-    btn.innerText = 'Reserving...';
-
-    const user = Session.getCustomerUser();
-    const vehicleNumber = document.getElementById('bookVehicle').value.trim();
-    const durationHours = parseInt(document.getElementById('bookDuration').value, 10);
-    const token = Session.getCustomerToken();
-
-    try {
-      const res = await Api.customerBookSlot(this.selectedSlot, {
-        customerName: user ? user.name : 'Customer',
-        vehicleNumber: vehicleNumber,
-        durationHours: durationHours
-      }, token);
-
-      this.closeBookingModal();
-
-      // Show receipt modal
-      const refId = `BK-${res.id}-${Math.floor(1000 + Math.random() * 9000)}`;
-      const refEl = document.getElementById('receiptRefId');
-      if (refEl) refEl.innerText = `#${refId}`;
-      document.getElementById('receiptSlotId').innerText = res.id;
-      document.getElementById('receiptVehicle').innerText = res.vehicleNumber || 'Standard Vehicle';
-      document.getElementById('receiptDuration').innerText = `${res.durationHours} Hours`;
-      document.getElementById('receiptFee').innerText = `₹${res.fee}`;
-      document.getElementById('receiptModal').classList.add('active');
-
-      App.toast(`Slot ${res.id} booked successfully for ₹${res.fee}!`, 'success');
-      this.refreshCurrentView();
-    } catch (err) {
-      App.toast(err.message || 'Booking failed. Slot may no longer be available.', 'error');
-    } finally {
-      btn.disabled = false;
-      btn.innerText = 'Confirm & Reserve Slot';
-    }
-  },
-
-  closeReceiptModal() {
-    document.getElementById('receiptModal').classList.remove('active');
-  }
-};
-
-/* ===================== ADMIN APP CONTROLLER ===================== */
-const AdminApp = {
-  currentSubview: 'admin-dashboard',
-
-  handleRoute(path) {
-    if (path === '/admin/slots' || path === '/admin/maintenance') this.nav('admin-slots', null);
-    else if (path === '/admin/bookings') this.nav('admin-bookings', null);
-    else if (path === '/admin/customers') this.nav('admin-customers', null);
-    else if (path === '/admin/revenue') this.nav('admin-revenue', null);
-    else this.nav('admin-dashboard', null);
-  },
-
-  nav(subviewId, path) {
-    this.currentSubview = subviewId;
-    if (path && Router.currentPath !== path) {
-      Router.navigate(path);
-      return;
-    }
-
-    document.querySelectorAll('#view-admin-area .subview').forEach(el => el.classList.remove('active'));
-    const target = document.getElementById(`subview-${subviewId}`);
-    if (target) target.classList.add('active');
-
-    document.querySelectorAll('#view-admin-area .nav-link').forEach(el => {
-      el.classList.toggle('active', el.dataset.subview === subviewId);
-    });
-
-    this.refreshCurrentView();
-  },
-
-  refreshCurrentView() {
-    switch (this.currentSubview) {
-      case 'admin-dashboard':
-        this.loadDashboard();
-        break;
-      case 'admin-slots':
-        this.loadSlots();
-        break;
-      case 'admin-bookings':
-        this.loadBookings();
-        break;
-      case 'admin-customers':
-        this.loadCustomers();
-        break;
-      case 'admin-revenue':
-        this.loadRevenue();
-        break;
-    }
-  },
-
-  async loadDashboard() {
-    const token = Session.getAdminToken();
-    try {
-      const [slots, stats] = await Promise.all([
-        Api.getPublicSlots(),
-        Api.getPublicStats()
-      ]);
-
-      document.getElementById('admKpiTotal').innerText = stats.totalSlots;
-      document.getElementById('admKpiAvail').innerText = stats.available;
-      document.getElementById('admKpiOcc').innerText = stats.occupied;
-      document.getElementById('admKpiMaint').innerText = stats.maintenance;
-      document.getElementById('admKpiRev').innerText = `₹${stats.totalRevenue}`;
-
-      // Live matrix
-      const matrix = document.getElementById('admSlotsMatrix');
-      matrix.innerHTML = slots.map(s => {
-        const isAvail = s.status === 'AVAILABLE';
-        const isMaint = s.status === 'MAINTENANCE';
-        let actionBtn = '';
-        if (isAvail) {
-          actionBtn = `<button class="btn btn-danger-outline btn-sm" onclick="AdminApp.blockSlot('${s.id}')">Block for Repair</button>`;
-        } else if (isMaint) {
-          actionBtn = `<button class="btn btn-secondary btn-sm" onclick="AdminApp.unblockSlot('${s.id}')">Unblock Slot</button>`;
-        } else {
-          actionBtn = `<button class="btn btn-danger btn-sm" onclick="AdminApp.cancelBooking('${s.id}')">Admin Cancel</button>`;
-        }
-
-        return `
-          <div class="slot-card status-${s.status}">
-            <div class="slot-card-head">
-              <span class="slot-id-badge">${s.id}</span>
-              <span class="badge ${isAvail ? 'badge-available' : (isMaint ? 'badge-maintenance' : 'badge-booked')}">${s.status}</span>
-            </div>
-            <div class="slot-info-row">
-              <span>Customer</span>
-              <span class="slot-info-val">${s.customerName || '-'}</span>
-            </div>
-            <div class="slot-info-row">
-              <span>Vehicle</span>
-              <span class="slot-info-val">${s.vehicleNumber || '-'}</span>
-            </div>
-            <div style="margin-top:auto; padding-top:10px;">
-              ${actionBtn}
+            <!-- Edit Pricing Form -->
+            <div class="card">
+              <h3 style="margin-bottom:16px; font-size:17px; display:flex; align-items:center; gap:8px;">
+                <span>⚙️</span> Update Pricing Parameters
+              </h3>
+              <form onsubmit="AdminApp.handlePricingSubmit(event)">
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                  <div class="form-group">
+                    <label class="form-label" for="admPricingRate">Hourly Rate (₹)</label>
+                    <input type="number" id="admPricingRate" class="form-input" min="1" step="1" required placeholder="30" value="30">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="admPricingMin">Minimum Charge (₹)</label>
+                    <input type="number" id="admPricingMin" class="form-input" min="0" step="1" required placeholder="30" value="30">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="admPricingRule">Billing Calculation Rule</label>
+                    <select id="admPricingRule" class="form-select" onchange="AdminApp.updatePricingRuleHint()">
+                      <option value="PER_STARTED_HOUR" selected>Per Started Hour (Ceil to next full hour)</option>
+                      <option value="PER_MINUTE">Exact Per-Minute Prorated (Pay for exact minutes)</option>
+                      <option value="PER_HOUR">Per Full Hour (Hourly increments)</option>
+                      <option value="FLAT">Flat Rate (Fixed flat rate per entry)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="admPricingDesc">Display Label / Formula Note</label>
+                    <input type="text" id="admPricingDesc" class="form-input" placeholder="e.g. ₹30 / started hour" value="₹30 / started hour">
+                    <span style="font-size:12px; color:var(--text-muted);" id="admPricingRuleHint">Each started hour is billed at the full hourly rate.</span>
+                  </div>
+                  <div class="card" style="background:var(--surface-secondary); padding:14px; margin-top:4px;">
+                    <div style="font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Billing Calculation Preview</div>
+                    <div style="font-size:13.5px; margin-top:4px;" id="admPricingPreview">1h 10m parked → ₹60.00 billed</div>
+                  </div>
+                  <button type="submit" class="btn btn-primary" id="btnSavePricing" style="margin-top:8px;">
+                    Save Pricing Configuration
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
-        `;
-      }).join('');
-    } catch (e) {
-      App.toast('Failed to load admin stats: ' + e.message, 'error');
-    }
-  },
+        </div>
+      </div>
+    </div>
+  </div>
 
-  async loadSlots() {
-    const token = Session.getAdminToken();
-    try {
-      const slots = await Api.getPublicSlots();
-      const tbody = document.getElementById('admSlotsTableBody');
-      tbody.innerHTML = slots.map(s => {
-        const isAvail = s.status === 'AVAILABLE';
-        const isMaint = s.status === 'MAINTENANCE';
-        let btn = '';
-        if (isAvail) {
-          btn = `<button class="btn btn-danger-outline btn-sm" onclick="AdminApp.blockSlot('${s.id}')">Block Slot</button>`;
-        } else if (isMaint) {
-          btn = `<button class="btn btn-secondary btn-sm" onclick="AdminApp.unblockSlot('${s.id}')">Unblock Slot</button>`;
-        } else {
-          btn = `<button class="btn btn-danger btn-sm" onclick="AdminApp.cancelBooking('${s.id}')">Cancel Booking</button>`;
-        }
+  <!-- ======================================================== -->
+  <!-- MODAL 1: 3-STEP BOOKING WIZARD (#bookingModal)           -->
+  <!-- ======================================================== -->
+  <div id="bookingModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:18px; font-family:var(--font-head); font-weight:800;">Reserve Bay <span id="bookSlotIdDisplay">P1</span></h3>
+          <p style="font-size:12.5px; color:var(--text-muted);">Campus Central Parking Deck • SmartPark Mall</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="CustomerApp.closeBookingModal()" style="min-height:32px; padding:2px 8px;">✕</button>
+      </div>
+      <form onsubmit="CustomerApp.submitBooking(event)">
+        <div class="modal-body">
+          <div style="margin-bottom:16px; padding:12px 16px; background:var(--blue-light); border:1px solid var(--blue-line); border-radius:var(--radius-sm); font-size:13px; color:var(--blue);">
+            ℹ️ <strong>Actual-Duration Billing:</strong> Select your planned duration below for initial rate lock. Your final fee will be computed from your actual parking time upon checkout.
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bookDuration">Initial Duration</label>
+            <select id="bookDuration" class="form-select" onchange="CustomerApp.updatePriceCalculation()">
+              <option value="1">1 Hour — Short Stop</option>
+              <option value="2" selected>2 Hours — Standard Session</option>
+              <option value="3">3 Hours — Extended Stay</option>
+              <option value="4">4 Hours — Half Day</option>
+              <option value="8">8 Hours — Full Day</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bookVehicle">Vehicle Registration Number</label>
+            <input type="text" id="bookVehicle" class="form-input" placeholder="e.g. DL-01-SP-2026">
+            <input type="hidden" id="bookVehicleNumber">
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; background:var(--surface-secondary); padding:12px 16px; border-radius:var(--radius-sm); margin-top:20px;">
+            <div>
+              <div style="font-size:11px; text-transform:uppercase; font-weight:700; color:var(--text-muted);">Estimated Fee</div>
+              <div style="font-size:12px; color:var(--text-sub);">₹30 / started hour base</div>
+            </div>
+            <div id="bookCalculatedFee" style="font-family:var(--font-head); font-size:26px; font-weight:800; color:var(--blue);">₹60</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="CustomerApp.closeBookingModal()">Cancel</button>
+          <button type="submit" id="bookSubmitBtn" class="btn btn-primary">
+            Confirm & Lock Reservation
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-        return `
-          <tr>
-            <td><strong>${s.id}</strong></td>
-            <td><span class="badge ${isAvail ? 'badge-available' : (isMaint ? 'badge-maintenance' : 'badge-booked')}">${s.status}</span></td>
-            <td>${s.customerName || '-'}</td>
-            <td>${s.vehicleNumber || '-'}</td>
-            <td>${s.durationHours ? s.durationHours + ' hrs' : '-'}</td>
-            <td>${s.fee ? '₹' + s.fee : '-'}</td>
-            <td>${btn}</td>
-          </tr>
-        `;
-      }).join('');
-    } catch (e) {
-      App.toast('Failed to load slots: ' + e.message, 'error');
-    }
-  },
+  <!-- ======================================================== -->
+  <!-- MODAL 2: ITEMIZED RECEIPT MODAL (#receiptModal)          -->
+  <!-- ======================================================== -->
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <h3 id="receiptModalTitle" style="font-size:18px; font-family:var(--font-head); font-weight:800;">Parking Spot Reserved</h3>
+            <span id="receiptStatusBadge" class="badge badge-available">COMPLETED</span>
+          </div>
+          <p id="receiptModalDesc" style="font-size:12.5px; color:var(--text-muted);">Your digital parking pass</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="SmartPark.Components.ReceiptModal.close()" style="min-height:32px; padding:2px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="receipt-box">
+          <div class="receipt-line">
+            <span style="color:var(--text-muted);">Reference ID:</span>
+            <strong id="receiptRefId" style="font-family:var(--font-mono); color:var(--blue); font-size:14px;">#BK-P1-0000</strong>
+          </div>
+          <div class="receipt-line">
+            <span style="color:var(--text-muted);">Facility:</span>
+            <strong>SmartPark Mall — Central Deck</strong>
+          </div>
+          <div class="receipt-line">
+            <span style="color:var(--text-muted);">Assigned Bay:</span>
+            <strong id="receiptSlotId">P1</strong>
+          </div>
+          <div class="receipt-line">
+            <span style="color:var(--text-muted);">Vehicle Number:</span>
+            <strong id="receiptVehicle" style="font-family:var(--font-mono);">DL-01-SP-2026</strong>
+          </div>
+          <div class="receipt-line">
+            <span style="color:var(--text-muted);">Entry Time:</span>
+            <span id="receiptEntryTime" style="font-family:var(--font-mono); font-size:12.5px;">Just now</span>
+          </div>
+          <div class="receipt-line">
+            <span style="color:var(--text-muted);">Exit Time:</span>
+            <span id="receiptExitTime" style="font-family:var(--font-mono); font-size:12.5px;">In Progress</span>
+          </div>
+          <div class="receipt-line">
+            <span style="color:var(--text-muted);">Duration:</span>
+            <strong id="receiptDuration">2 Hours</strong>
+          </div>
+          <div class="receipt-line">
+            <span style="color:var(--text-muted);">Billing Rule:</span>
+            <span id="receiptRule" style="font-size:12.5px;">₹30 / started hour</span>
+          </div>
+          <div class="receipt-line" style="margin-top:12px; border-top:2px solid var(--line); padding-top:12px;">
+            <span style="font-size:16px; font-weight:700;">Total Amount:</span>
+            <div id="receiptTotalAmount" class="receipt-total"><span id="receiptFee">₹60</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="SmartPark.Components.ReceiptModal.print()">🖨️ Print Receipt</button>
+        <button class="btn btn-primary" onclick="SmartPark.Components.ReceiptModal.close()">Done</button>
+      </div>
+    </div>
+  </div>
 
-  async blockSlot(slotId) {
-    const ok = await App.confirm({
-      title: 'Block Slot for Maintenance?',
-      message: `Slot ${slotId} will be set to MAINTENANCE. Customers will not be able to book it until unblocked.`,
-      confirmText: 'Block Slot',
-      danger: true,
-      icon: '🔧'
-    });
-    if (!ok) return;
-    const token = Session.getAdminToken();
-    try {
-      await Api.adminBlockSlot(slotId, token);
-      App.toast(`Slot ${slotId} is now set to MAINTENANCE.`, 'success');
-      this.refreshCurrentView();
-    } catch (e) {
-      App.toast(e.message || 'Failed to block slot.', 'error');
-    }
-  },
+  <!-- ======================================================== -->
+  <!-- MODAL 3: DIRECTIONS MODAL (#directionsModal)             -->
+  <!-- ======================================================== -->
+  <div id="directionsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:18px; font-family:var(--font-head); font-weight:800;">Navigation Directions</h3>
+          <p style="font-size:12.5px; color:var(--text-muted);">SmartPark Mall — Campus Central Facility</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="CustomerApp.closeDirectionsModal()" style="min-height:32px; padding:2px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:var(--surface-secondary); padding:16px; border-radius:var(--radius-md); margin-bottom:16px; border:1px solid var(--line);">
+          <div style="font-weight:700; font-size:15px; margin-bottom:4px;">📍 Destination: Gate 3, Central Deck</div>
+          <div style="font-size:13px; color:var(--text-muted);">Distance: <strong>0.4 km</strong> • Est. arrival: <strong>3 minutes</strong></div>
+        </div>
+        <ol style="font-size:13.5px; color:var(--text-main); padding-left:20px; line-height:1.8;">
+          <li>Head north toward Campus Boulevard.</li>
+          <li>Turn right onto Boulevard East (200m).</li>
+          <li>Enter through <strong>SmartPark Gate 3 (Reserved Entry)</strong>.</li>
+          <li>Proceed to Deck Level 1 — your reserved bay indicator will illuminate green.</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="CustomerApp.closeDirectionsModal()">Understood</button>
+      </div>
+    </div>
+  </div>
 
-  async unblockSlot(slotId) {
-    const ok = await App.confirm({
-      title: 'Restore Slot to Service?',
-      message: `Restore slot ${slotId} to AVAILABLE status so customers can reserve it?`,
-      confirmText: 'Restore to Service',
-      danger: false,
-      icon: '✅'
-    });
-    if (!ok) return;
-    const token = Session.getAdminToken();
-    try {
-      await Api.adminUnblockSlot(slotId, token);
-      App.toast(`Slot ${slotId} unblocked and returned to AVAILABLE.`, 'success');
-      this.refreshCurrentView();
-    } catch (e) {
-      App.toast(e.message || 'Failed to unblock slot.', 'error');
-    }
-  },
-
-  async cancelBooking(slotId) {
-    const ok = await App.confirm({
-      title: 'Admin Override: Cancel Booking?',
-      message: `Admin override: Cancel active reservation on slot ${slotId}? The slot will be returned to AVAILABLE.`,
-      confirmText: 'Cancel Booking',
-      danger: true,
-      icon: '⚠️'
-    });
-    if (!ok) return;
-    const token = Session.getAdminToken();
-    try {
-      await Api.adminCancelBooking(slotId, token);
-      App.toast(`Booking on slot ${slotId} cancelled by admin.`, 'success');
-      this.refreshCurrentView();
-    } catch (e) {
-      App.toast(e.message || 'Failed to cancel booking.', 'error');
-    }
-  },
-
-  async loadBookings() {
-    const token = Session.getAdminToken();
-    const tbody = document.getElementById('admBookingsTableBody');
-    try {
-      const bookings = await Api.getAdminBookings(token);
-      if (!bookings || bookings.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted);">No active bookings across campus.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = bookings.map(b => `
-        <tr>
-          <td><strong>${b.id}</strong></td>
-          <td>${b.customerName || '-'}</td>
-          <td>${b.vehicleNumber || '-'}</td>
-          <td>${b.durationHours} hrs</td>
-          <td>₹${b.fee}</td>
-          <td>${b.bookedAt ? new Date(b.bookedAt).toLocaleTimeString() : 'Active'}</td>
-          <td>
-            <button class="btn btn-danger-outline btn-sm" onclick="AdminApp.cancelBooking('${b.id}')">Cancel</button>
-          </td>
-        </tr>
-      `).join('');
-    } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="7" style="color:var(--red-strong); text-align:center;">Failed to load bookings: ${e.message}</td></tr>`;
-    }
-  },
-
-  async loadCustomers() {
-    const token = Session.getAdminToken();
-    const tbody = document.getElementById('admCustomersTableBody');
-    try {
-      const customers = await Api.getAdminCustomers(token);
-      if (!customers || customers.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--text-muted);">No registered customers yet.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = customers.map(c => `
-        <tr>
-          <td>#${c.id}</td>
-          <td><strong>${c.name}</strong></td>
-          <td>${c.email}</td>
-          <td><span class="badge badge-available">${c.role}</span></td>
-          <td>${c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '-'}</td>
-        </tr>
-      `).join('');
-    } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="5" style="color:var(--red-strong); text-align:center;">Failed to load customers: ${e.message}</td></tr>`;
-    }
-  },
-
-  async loadRevenue() {
-    const token = Session.getAdminToken();
-    try {
-      const rev = await Api.getAdminRevenue(token);
-      document.getElementById('revTotal').innerText = `₹${rev.totalRevenue}`;
-      document.getElementById('revCount').innerText = rev.totalBookings;
-      document.getElementById('revActive').innerText = rev.activeBookings;
-      const avg = (rev.averageBookingAmount != null) ? rev.averageBookingAmount : (rev.totalBookings > 0 ? (rev.totalRevenue / rev.totalBookings) : 0);
-      document.getElementById('revAvg').innerText = `₹${Math.round(avg)}`;
-    } catch (e) {
-      App.toast('Failed to load revenue analytics: ' + e.message, 'error');
-    }
-  }
-};
-
-/* ===================== GENERAL APP HELPERS ===================== */
-const App = {
-  _confirmResolver: null,
-
-  init() {
-    this.initTheme();
-    Router.init();
-    setTimeout(() => {
-      const wide = [];
-      document.querySelectorAll('*').forEach(el => {
-        if (el.offsetWidth > 390 || el.scrollWidth > 390) {
-          wide.push(`${el.tagName}.${el.className}#${el.id}(ow=${el.offsetWidth},sw=${el.scrollWidth})`);
-        }
-      });
-      if (wide.length > 0) {
-        document.title = 'WIDE: ' + wide.slice(0, 5).join('; ');
-      }
-    }, 200);
-  },
-
-  confirm(opts) {
-    return new Promise((resolve) => {
-      document.getElementById('confirmTitle').innerText = opts.title || 'Confirm Action';
-      document.getElementById('confirmMessage').innerText = opts.message || 'Are you sure you want to proceed?';
-      document.getElementById('confirmIcon').innerText = opts.icon || '⚠️';
-      const actionBtn = document.getElementById('confirmActionBtn');
-      actionBtn.innerText = opts.confirmText || 'Confirm';
-      actionBtn.className = opts.danger ? 'btn btn-danger' : 'btn btn-primary';
-      document.getElementById('confirmModal').classList.add('active');
-      this._confirmResolver = resolve;
-    });
-  },
-
-  closeConfirmModal(result) {
-    document.getElementById('confirmModal').classList.remove('active');
-    if (this._confirmResolver) {
-      this._confirmResolver(result);
-      this._confirmResolver = null;
-    }
-  },
-
-  async checkHealth() {
-    try {
-      await Api.getPublicStats();
-      if (document.getElementById('networkBanner')) {
-        document.getElementById('networkBanner').classList.remove('visible');
-      }
-      this.toast('Connected to SmartPark server.', 'success');
-      Router.handleRoute();
-    } catch (e) {
-      this.toast('Backend is still unreachable. Please verify server status.', 'error');
-    }
-  },
-
-  async loadPublicLanding() {
-    try {
-      const stats = await Api.getPublicStats();
-      const el = document.getElementById('pubAvailCount');
-      if (el) el.innerText = stats.available;
-    } catch (e) {}
-  },
-
-  toast(msg, type = 'info') {
-    const cont = document.getElementById('toastContainer');
-    if (!cont) return;
-    const t = document.createElement('div');
-    t.className = `toast toast-${type}`;
-    t.innerText = msg;
-    cont.appendChild(t);
-    setTimeout(() => {
-      t.style.opacity = '0';
-      t.style.transform = 'translateY(8px)';
-      setTimeout(() => t.remove(), 250);
-    }, 3500);
-  },
-
-  initTheme() {
-    const saved = localStorage.getItem('sp_theme') || 'light';
-    document.documentElement.setAttribute('data-theme', saved);
-  },
-
-  toggleTheme() {
-    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', cur);
-    localStorage.setItem('sp_theme', cur);
-  }
-};
-
-// Start application
-document.addEventListener('DOMContentLoaded', () => App.init());
-</script>
+  <!-- Modular Scripts Architecture -->
+  <script src="/js/constants/config.js?v=3"></script>
+  <script src="/js/services/auth.js?v=3"></script>
+  <script src="/js/services/api.js?v=3"></script>
+  <script src="/js/components/parkingCard.js?v=3"></script>
+  <script src="/js/components/sessionBanner.js?v=3"></script>
+  <script src="/js/components/receiptModal.js?v=3"></script>
+  <script src="/js/pages/customerPage.js?v=3"></script>
+  <script src="/js/pages/adminPage.js?v=3"></script>
+  <script src="/js/router.js?v=3"></script>
+  <script src="/js/app.js?v=3"></script>
+  <script src="/js/constants/config.js?v=4"></script>
+  <script src="/js/services/auth.js?v=4"></script>
+  <script src="/js/services/api.js?v=4"></script>
+  <script src="/js/components/parkingCard.js?v=4"></script>
+  <script src="/js/components/sessionBanner.js?v=4"></script>
+  <script src="/js/components/receiptModal.js?v=4"></script>
+  <script src="/js/pages/customerPage.js?v=4"></script>
+  <script src="/js/pages/adminPage.js?v=4"></script>
+  <script src="/js/router.js?v=4"></script>
+  <script src="/js/app.js?v=4"></script>
 </body>
 </html>

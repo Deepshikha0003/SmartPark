@@ -29,7 +29,7 @@ public class BookingHistory {
     private String slotId;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 20, columnDefinition = "varchar(20)")
     private HistoryAction action;
 
     @Column(name = "user_id")

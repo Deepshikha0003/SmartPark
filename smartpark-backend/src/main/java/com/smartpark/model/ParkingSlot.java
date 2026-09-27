@@ -46,6 +46,12 @@ public class ParkingSlot {
     @Column(name = "booked_at")
     private LocalDateTime bookedAt;
 
+    @Column(name = "entry_time")
+    private LocalDateTime entryTime;
+
+    @Column(name = "active_session_id")
+    private Long activeSessionId;
+
     public ParkingSlot() {
     }
 
@@ -66,9 +72,27 @@ public class ParkingSlot {
         this.durationHours = null;
         this.fee = null;
         this.bookedAt = null;
+        this.entryTime = null;
+        this.activeSessionId = null;
     }
 
     // ===================== Getters / Setters =====================
+
+    public Long getActiveSessionId() {
+        return activeSessionId;
+    }
+
+    public void setActiveSessionId(Long activeSessionId) {
+        this.activeSessionId = activeSessionId;
+    }
+
+    public LocalDateTime getEntryTime() {
+        return entryTime != null ? entryTime : bookedAt;
+    }
+
+    public void setEntryTime(LocalDateTime entryTime) {
+        this.entryTime = entryTime;
+    }
 
     public String getId() {
         return id;

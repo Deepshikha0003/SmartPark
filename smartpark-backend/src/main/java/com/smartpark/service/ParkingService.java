@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +29,8 @@ public class ParkingService {
 
     private final ParkingSlotRepository slotRepository;
     private final BookingHistoryRepository historyRepository;
+    private final PricingService pricingService;
+    private final com.smartpark.repository.ParkingSessionRepository sessionRepository;
 
     @Value("${parking.total-slots:8}")
     private int totalSlots;
@@ -44,9 +47,14 @@ public class ParkingService {
     @Value("${parking.traffic.peak-threshold:75}")
     private double peakThreshold;
 
-    public ParkingService(ParkingSlotRepository slotRepository, BookingHistoryRepository historyRepository) {
+    public ParkingService(ParkingSlotRepository slotRepository,
+                          BookingHistoryRepository historyRepository,
+                          PricingService pricingService,
+                          com.smartpark.repository.ParkingSessionRepository sessionRepository) {
         this.slotRepository = slotRepository;
         this.historyRepository = historyRepository;
+        this.pricingService = pricingService;
+        this.sessionRepository = sessionRepository;
     }
 
     // ===================== SLOTS =====================
@@ -80,14 +88,19 @@ public class ParkingService {
         if (slot.getStatus() == SlotStatus.BOOKED) {
             throw new SlotUnavailableException("Slot " + slotId + " is already booked.");
         }
-        if (request.getDurationHours() == null || request.getDurationHours() <= 0) {
-            throw new IllegalArgumentException("Parking duration must be greater than 0.");
-        }
-        if (request.getDurationHours() > maxDurationHours) {
+
+        com.smartpark.model.PricingConfig pricing = pricingService.getPricing();
+        double currentRate = pricing.getHourlyRate();
+
+        int durHours = (request.getDurationHours() != null && request.getDurationHours() > 0)
+                ? request.getDurationHours() : 1;
+
+        if (durHours > maxDurationHours) {
             throw new IllegalArgumentException("Parking duration cannot exceed " + maxDurationHours + " hours.");
         }
 
-        double fee = request.getDurationHours() * ratePerHour;
+        double fee = durHours * currentRate;
+        LocalDateTime now = LocalDateTime.now();
 
         slot.setStatus(SlotStatus.BOOKED);
         slot.setUserId(userId);
@@ -95,9 +108,20 @@ public class ParkingService {
                 ? request.getCustomerName().trim() : "Customer";
         slot.setCustomerName(custName);
         slot.setVehicleNumber(request.getVehicleNumber().trim());
-        slot.setDurationHours(request.getDurationHours());
+        slot.setDurationHours(durHours);
         slot.setFee(fee);
-        slot.setBookedAt(java.time.LocalDateTime.now());
+        slot.setBookedAt(now);
+        slot.setEntryTime(now);
+
+        // Record Parking Session
+        String sessionRef = "SES-" + slot.getId() + "-" + (System.currentTimeMillis() % 100000);
+        com.smartpark.model.ParkingSession session = new com.smartpark.model.ParkingSession(
+                sessionRef, slot.getId(), userId, slot.getCustomerName(),
+                slot.getVehicleNumber(), now, pricing.getHourlyRate(),
+                pricing.getMinCharge(), pricing.getBillingRule()
+        );
+        session = sessionRepository.save(session);
+        slot.setActiveSessionId(session.getId());
         slotRepository.save(slot);
 
         historyRepository.save(new BookingHistory(
@@ -124,6 +148,14 @@ public class ParkingService {
             throw new com.smartpark.exception.UnauthorizedException("You can only cancel your own bookings.");
         }
 
+        if (slot.getActiveSessionId() != null) {
+            sessionRepository.findById(slot.getActiveSessionId()).ifPresent(s -> {
+                s.setStatus("CANCELLED");
+                s.setExitTime(LocalDateTime.now());
+                sessionRepository.save(s);
+            });
+        }
+
         historyRepository.save(new BookingHistory(
                 slot.getUserId(), slot.getId(), HistoryAction.CANCELLED, slot.getCustomerName(),
                 slot.getVehicleNumber(), slot.getDurationHours(), slot.getFee()));
@@ -133,6 +165,81 @@ public class ParkingService {
         slotRepository.save(slot);
 
         return slot;
+    }
+
+    /**
+     * Ends an active parking session, records exit time, computes actual duration,
+     * calculates the final charge based on the active pricing configuration, and frees the slot.
+     */
+    @Transactional
+    public com.smartpark.dto.SessionReceiptResponse endParkingSession(String slotId, Long requestingUserId) {
+        ParkingSlot slot = getSlotForUpdate(slotId);
+
+        if (slot.getStatus() != SlotStatus.BOOKED) {
+            throw new SlotUnavailableException("Slot " + slotId + " does not have an active parking session.");
+        }
+
+        if (requestingUserId != null && slot.getUserId() != null && !slot.getUserId().equals(requestingUserId)) {
+            throw new com.smartpark.exception.UnauthorizedException("You can only end your own parking session.");
+        }
+
+        LocalDateTime exitTime = LocalDateTime.now();
+        com.smartpark.model.PricingConfig pricing = pricingService.getPricing();
+
+        com.smartpark.model.ParkingSession session = null;
+        if (slot.getActiveSessionId() != null) {
+            session = sessionRepository.findById(slot.getActiveSessionId()).orElse(null);
+        }
+        if (session == null) {
+            session = sessionRepository.findTopBySlotIdAndStatusOrderByEntryTimeDesc(slot.getId(), "ACTIVE").orElse(null);
+        }
+
+        LocalDateTime entryTime = (session != null && session.getEntryTime() != null)
+                ? session.getEntryTime()
+                : (slot.getEntryTime() != null ? slot.getEntryTime() : (slot.getBookedAt() != null ? slot.getBookedAt() : exitTime.minusMinutes(1)));
+
+        PricingService.CalculatedBill bill = pricingService.calculateBill(entryTime, exitTime, pricing);
+
+        String sessionRef = (session != null && session.getSessionRef() != null)
+                ? session.getSessionRef()
+                : "SES-" + slot.getId() + "-" + (System.currentTimeMillis() % 100000);
+
+        if (session == null) {
+            session = new com.smartpark.model.ParkingSession(sessionRef, slot.getId(), slot.getUserId(), slot.getCustomerName(),
+                    slot.getVehicleNumber(), entryTime, bill.getHourlyRate(), bill.getMinCharge(), bill.getBillingRule());
+        }
+
+        session.setExitTime(exitTime);
+        session.setDurationMinutes(bill.getDurationMinutes());
+        session.setFinalAmount(bill.getFinalFee());
+        session.setStatus("COMPLETED");
+        sessionRepository.save(session);
+
+        historyRepository.save(new BookingHistory(
+                slot.getUserId(), slot.getId(), HistoryAction.COMPLETED, slot.getCustomerName(),
+                slot.getVehicleNumber(), bill.getHoursCharged(), bill.getFinalFee()));
+
+        slot.setStatus(SlotStatus.AVAILABLE);
+        slot.clearBookingDetails();
+        slotRepository.save(slot);
+
+        return new com.smartpark.dto.SessionReceiptResponse(
+                session.getId(),
+                sessionRef,
+                slot.getId(),
+                slot.getUserId(),
+                session.getCustomerName(),
+                session.getVehicleNumber(),
+                entryTime,
+                exitTime,
+                bill.getDurationMinutes(),
+                bill.getDurationFormatted(),
+                bill.getHourlyRate(),
+                bill.getBillingRule(),
+                bill.getMinCharge(),
+                bill.getFinalFee(),
+                "COMPLETED"
+        );
     }
 
     public List<ParkingSlot> getCustomerActiveBookings(Long userId) {
@@ -247,5 +354,22 @@ public class ParkingService {
                             || h.getSlotId().toLowerCase().contains(q);
                 })
                 .toList();
+    }
+
+    public List<com.smartpark.model.ParkingSession> getActiveSessions(Long userId) {
+        if (userId == null) return List.of();
+        List<com.smartpark.model.ParkingSession> sessions = sessionRepository.findByUserIdAndStatus(userId, "ACTIVE");
+        com.smartpark.model.PricingConfig pricing = pricingService.getPricing();
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        for (com.smartpark.model.ParkingSession s : sessions) {
+            PricingService.CalculatedBill bill = pricingService.calculateBill(s.getEntryTime(), now, pricing);
+            s.setDurationMinutes(bill.getDurationMinutes());
+            s.setFinalAmount(bill.getFinalFee());
+        }
+        return sessions;
+    }
+
+    public PricingService getPricingService() {
+        return pricingService;
     }
 }

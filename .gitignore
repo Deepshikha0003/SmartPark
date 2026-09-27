@@ -14,6 +14,7 @@ smartpark-backend/data/
 
 # Environment variables, local profiles, and local secrets
 .env
+.env.*
 .env.local
 .env.*.local
 *.local.secret

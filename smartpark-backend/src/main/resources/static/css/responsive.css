@@ -1,0 +1,125 @@
+/* SmartPark Responsive Media Queries (320px -> 1920px) */
+
+@media (max-width: 900px) {
+  .view-container.portal-layout.active {
+    flex-direction: column !important;
+  }
+  .portal-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: -270px;
+    width: 260px;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 200;
+  }
+  .portal-sidebar.open {
+    transform: translateX(270px);
+  }
+  .mobile-topbar {
+    display: flex;
+  }
+  .mobile-backdrop.open {
+    display: block;
+  }
+  .portal-header {
+    display: none;
+  }
+  .portal-content {
+    padding: 20px 16px 80px;
+  }
+  .mobile-bottom-nav {
+    display: flex;
+  }
+  .landing-nav {
+    padding: 12px 20px;
+  }
+  .landing-links {
+    display: none;
+  }
+  .deck-grid-preview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: 48px 16px 36px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: 34px;
+    line-height: 1.15;
+  }
+  .hero p {
+    font-size: 15px;
+  }
+  .hero-cta {
+    justify-content: center;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .slot-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .location-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .slot-grid {
+    grid-template-columns: 1fr;
+  }
+  .session-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero h1 {
+    font-size: 28px;
+  }
+  .hero-cta .btn {
+    width: 100%;
+  }
+  .modal-card {
+    border-radius: var(--radius-md);
+  }
+  .modal-footer {
+    flex-direction: column;
+  }
+  .modal-footer .btn {
+    width: 100%;
+  }
+  .location-card {
+    padding: 20px 16px;
+  }
+  .active-pass-banner {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-pill {
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+  .brand-name {
+    font-size: 17px;
+  }
+  .brand-logo-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+  }
+  .nav-link {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .slot-card-id {
+    font-size: 20px;
+  }
+}

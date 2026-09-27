@@ -95,4 +95,16 @@ public class AdminController {
     public ParkingSlot adminCancelBooking(@PathVariable String id) {
         return parkingService.cancelBooking(id.toUpperCase(), null);
     }
+
+    /** GET /api/admin/pricing - protected. View current pricing configuration. */
+    @GetMapping("/pricing")
+    public com.smartpark.model.PricingConfig getPricing() {
+        return parkingService.getPricingService().getPricing();
+    }
+
+    /** POST /api/admin/pricing - protected. Update pricing configuration. */
+    @PostMapping("/pricing")
+    public com.smartpark.model.PricingConfig updatePricing(@Valid @RequestBody com.smartpark.dto.PricingDto dto) {
+        return parkingService.getPricingService().updatePricing(dto);
+    }
 }

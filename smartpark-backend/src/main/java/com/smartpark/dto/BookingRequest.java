@@ -7,9 +7,11 @@ import jakarta.validation.constraints.NotNull;
 
 public class BookingRequest {
 
+    @jakarta.validation.constraints.Size(max = 100, message = "Customer name cannot exceed 100 characters.")
     private String customerName;
 
     @NotBlank(message = "Vehicle number cannot be empty.")
+    @jakarta.validation.constraints.Size(min = 2, max = 20, message = "Vehicle number must be between 2 and 20 characters.")
     private String vehicleNumber;
 
     @NotNull(message = "Parking duration is required.")

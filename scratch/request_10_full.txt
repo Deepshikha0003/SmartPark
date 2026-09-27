@@ -1,0 +1,1013 @@
+<USER_REQUEST>
+SMARTPARK — FINAL PRODUCTION HARDENING + SECURITY AUDIT + DEPLOYMENT READY
+
+PROJECT:
+C:\Smartpark
+
+OBJECTIVE:
+Make the EXISTING SmartPark application fully production-ready.
+
+This is the FINAL pre-deployment hardening pass.
+
+Do not redesign the existing customer UI.
+Do not rewrite working features unnecessarily.
+Do not break current Brevo OTP, Google OAuth, booking, live parking session, pricing, billing, history, or admin functionality.
+
+Inspect first, then modify only where required.
+
+IMPORTANT:
+- Do NOT commit.
+- Do NOT push.
+- Do NOT expose secrets.
+- Do NOT print API keys, passwords, OAuth secrets, tokens, OTPs, DB credentials or .env contents.
+- Do NOT ask for permission for every small fix.
+- Implement all safe fixes autonomously.
+- Preserve existing working behavior.
+- Run all relevant tests after modifications.
+
+==================================================
+1. CRITICAL PRODUCT REQUIREMENT
+==================================================
+
+ADMIN LOGIN MUST NOT APPEAR ON THE PUBLIC CUSTOMER WEBSITE.
+
+The public application must NOT show:
+
+- Admin Login button
+- Admin Login link
+- Admin Login card
+- Admin registration
+- Admin CTA
+- Admin navigation item
+- Admin credentials
+- Admin demo credentials
+- Admin panel links
+- Admin URL in customer-facing navigation/footer/help/about pages
+
+Customer-facing pages should only expose customer functionality.
+
+Admin access remains a private/internal route.
+
+Do NOT create a public "admin login" page linked from the website.
+
+If the existing route /admin/login exists and is required internally, keep it functional but remove every public navigation/reference to it.
+
+Do not expose admin credentials anywhere.
+
+==================================================
+2. ADMIN ROUTE SECURITY
+==================================================
+
+Do NOT rely on hiding the admin link.
+
+Protect admin endpoints server-side.
+
+Verify:
+
+- unauthenticated user cannot access admin APIs
+- customer cannot access admin APIs
+- customer JWT/session cannot be used as admin
+- admin endpoints require actual admin authorization
+- admin role comes from trusted backend identity
+- frontend route hiding is NOT considered security
+- direct URL access is protected
+- API calls to admin endpoints are protected
+- IDOR protection exists
+
+Test:
+
+GET/POST/etc against admin endpoints with:
+
+A. no authentication
+B. customer authentication
+C. invalid token
+D. expired token
+E. tampered token
+F. admin authentication
+
+Expected:
+A-E rejected
+F allowed where appropriate.
+
+Do not return sensitive information in unauthorized responses.
+
+==================================================
+3. COMPLETE AUTHENTICATION SECURITY AUDIT
+==================================================
+
+Audit:
+
+CUSTOMER:
+
+- registration
+- email validation
+- Brevo OTP
+- OTP verification
+- OTP expiration
+- OTP attempt limit
+- OTP resend cooldown
+- old OTP invalidation
+- OTP single-use
+- login
+- logout
+- session persistence
+- session expiration
+- protected routes
+- password hashing
+- password handling
+- authorization
+
+ADMIN:
+
+- admin login
+- admin logout
+- admin session
+- admin authorization
+- admin-only APIs
+
+Google:
+
+- OAuth state
+- CSRF protection
+- state expiration
+- state reuse prevention
+- authorization code exchange
+- verified Google email
+- secret server-side
+- no token in URL
+- admin privilege escalation prevention
+
+==================================================
+4. PASSWORD SECURITY
+==================================================
+
+Verify:
+
+- BCrypt or equivalent strong password hashing
+- plaintext passwords never stored
+- plaintext passwords never returned
+- plaintext passwords never logged
+- passwords never appear in DTOs
+- password fields never appear in frontend API responses
+- password input is never persisted in localStorage/sessionStorage
+
+Check legacy password migration if present.
+
+Do not weaken existing password hashing.
+
+==================================================
+5. JWT / SESSION SECURITY
+==================================================
+
+Inspect current authentication implementation.
+
+Verify:
+
+- token integrity
+- expiration
+- role/identity validation
+- server-side authorization
+- no trust in frontend role values
+- no insecure token generation
+- no sensitive data inside token unnecessarily
+- logout behavior
+- invalid token handling
+
+Search frontend for:
+
+localStorage
+sessionStorage
+document.cookie
+
+Determine exactly what authentication information is stored.
+
+Do not move authentication to an insecure mechanism just for convenience.
+
+If cookies are used:
+- HttpOnly
+- Secure in production
+- SameSite appropriate
+
+If sessionStorage is intentionally used by the current architecture, document the risk and ensure no secrets are exposed elsewhere.
+
+==================================================
+6. IDOR / AUTHORIZATION AUDIT
+==================================================
+
+This is mandatory.
+
+Check every customer-owned resource:
+
+- profile
+- bookings
+- booking history
+- parking sessions
+- receipts
+- vehicle information
+- wishlist/favorites if present
+- any customer-specific API
+
+A customer must never access another customer's resource by changing an ID.
+
+Examples:
+
+/api/bookings/{id}
+/api/history/{id}
+/api/sessions/{id}
+/api/profile/{id}
+
+Authorization must happen server-side.
+
+Never trust:
+
+- userId from frontend
+- email from frontend
+- role from frontend
+- customer ID from request body
+
+Use authenticated server identity.
+
+==================================================
+7. BOOKING CONCURRENCY SECURITY
+==================================================
+
+Preserve the existing pessimistic locking.
+
+Test:
+
+Two booking requests for the same slot at nearly the same time.
+
+Expected:
+- only one succeeds
+- other receives safe conflict response
+- no double booking
+- no inconsistent database state
+
+Verify transaction boundaries.
+
+==================================================
+8. PARKING SESSION SECURITY
+==================================================
+
+Verify complete lifecycle:
+
+RESERVATION
+↓
+CHECK-IN / START PARKING
+↓
+ACTIVE SESSION
+↓
+LIVE TIMER
+↓
+END PARKING
+↓
+SERVER CALCULATES ACTUAL DURATION
+↓
+SERVER CALCULATES FINAL BILL
+↓
+RELEASE SLOT
+↓
+RECEIPT
+↓
+HISTORY
+
+Critical:
+
+Reservation must NOT automatically become an ACTIVE session.
+
+Never use:
+
+Date.now()
+
+as a fake backend entry time.
+
+Never use fake:
+
+P1
+₹30
+Standard Vehicle
+
+fallback data.
+
+No fake active session must appear when backend has no active session.
+
+Frontend must render only validated backend data.
+
+==================================================
+9. BILLING / PRICING SECURITY
+==================================================
+
+Final billing MUST be calculated server-side.
+
+Customer/frontend must NOT be able to manipulate:
+
+- hourly rate
+- final amount
+- duration
+- entry time
+- exit time
+- minimum charge
+- pricing rule
+
+Verify admin pricing changes are authorized.
+
+Verify final receipt comes from backend calculation.
+
+Test manipulated frontend requests.
+
+==================================================
+10. INPUT VALIDATION
+==================================================
+
+Audit every API request.
+
+Validate:
+
+- email
+- password
+- OTP
+- names
+- phone
+- vehicle information
+- slot ID
+- booking ID
+- session ID
+- pricing values
+- admin inputs
+- maintenance data
+
+Reject:
+
+- null where invalid
+- empty values
+- invalid formats
+- oversized input
+- negative numeric values
+- impossible dates/times
+- invalid enum values
+- malformed IDs
+
+Do not rely only on frontend validation.
+
+==================================================
+11. SQL / DATABASE SECURITY
+==================================================
+
+Audit for:
+
+- SQL injection
+- string-built SQL
+- unsafe native queries
+- unsafe dynamic sorting/filtering
+- mass assignment
+- unrestricted entity binding
+
+Prefer parameterized queries / JPA.
+
+Verify database credentials come only from environment variables.
+
+Never commit database credentials.
+
+==================================================
+12. XSS / HTML INJECTION
+==================================================
+
+Audit frontend rendering.
+
+Check:
+
+- innerHTML
+- insertAdjacentHTML
+- unsafe template rendering
+- user-generated content
+- review/comment fields
+- names
+- vehicle data
+- parking names
+- admin-entered text
+
+If innerHTML is used, verify user-controlled values are escaped/sanitized.
+
+Do not introduce XSS vulnerabilities through receipt/history rendering.
+
+==================================================
+13. CORS / CSRF / NETWORK SECURITY
+==================================================
+
+Audit CORS.
+
+Do NOT allow:
+
+*
+
+with authenticated requests unless there is a demonstrated safe reason.
+
+Production origin must be configurable.
+
+Since SmartPark serves frontend and backend together, prefer same-origin deployment.
+
+If cookie authentication exists, verify CSRF protection.
+
+If bearer-token architecture is used, verify appropriate protection against token theft/XSS.
+
+==================================================
+14. SECURITY HEADERS
+==================================================
+
+Add/verify appropriate production security headers.
+
+At minimum evaluate:
+
+- Content-Security-Policy
+- X-Content-Type-Options
+- Referrer-Policy
+- Permissions-Policy
+- frame-ancestors / clickjacking protection
+- HSTS when served through HTTPS
+
+Do not add a CSP that breaks the existing application.
+
+Test after adding headers.
+
+==================================================
+15. RATE LIMITING / ABUSE PROTECTION
+==================================================
+
+Review sensitive endpoints:
+
+- login
+- registration
+- OTP verification
+- resend OTP
+- Google OAuth initiation
+- admin login
+- booking
+- password-related endpoints if any
+
+Existing OTP attempt limits must remain.
+
+Add practical application-level protection where safe.
+
+Do not introduce an external paid dependency.
+
+If full IP rate limiting is not practical in the current architecture, implement safe per-account/per-action controls and document remaining limitation.
+
+==================================================
+16. BREVO SECURITY
+==================================================
+
+Verify:
+
+APP_EMAIL_MODE
+BREVO_API_KEY
+BREVO_SENDER_EMAIL
+BREVO_SENDER_NAME
+
+are environment-driven.
+
+Production must never:
+
+- log Brevo API key
+- return Brevo API response secrets
+- return OTP
+- log real-user OTP
+- expose email provider credentials
+
+Development synthetic test sink must not accidentally run in production.
+
+==================================================
+17. GOOGLE OAUTH SECURITY
+==================================================
+
+Verify:
+
+GET /api/auth/google/login
+GET /api/auth/google/callback
+GET /api/auth/google/status
+
+Required:
+
+- cryptographically secure state
+- state TTL
+- state single-use
+- state validation
+- authorization code exchange server-side
+- verified email required
+- client secret only on backend
+- no secret in JS
+- no secret in HTML
+- no token in query string
+- cancellation handled safely
+- OAuth failure handled safely
+- existing admin accounts cannot be escalated through Google customer login
+
+Production redirect URI must come from:
+
+GOOGLE_REDIRECT_URI
+
+Never hardcode localhost production callback.
+
+==================================================
+18. SECRET SCAN
+==================================================
+
+Search entire repository for:
+
+AIza
+GOCSPX
+BREVO
+xkeysib
+Bearer
+password=
+secret=
+api_key
+client_secret
+JWT
+token
+OTP
+MYSQLPASSWORD
+MYSQLUSER
+
+Do not print matching secret values.
+
+Determine whether any secret is tracked by Git.
+
+Verify:
+
+.env
+.env.*
+credentials
+local DB
+logs
+target
+temporary files
+
+are ignored where appropriate.
+
+Use:
+
+git ls-files
+
+to confirm secrets are not tracked.
+
+==================================================
+19. PRODUCTION CONFIGURATION
+==================================================
+
+Application must support:
+
+PORT
+
+Database:
+
+MYSQLHOST
+MYSQLPORT
+MYSQLDATABASE
+MYSQLUSER
+MYSQLPASSWORD
+
+Email:
+
+APP_EMAIL_MODE
+BREVO_API_KEY
+BREVO_SENDER_EMAIL
+BREVO_SENDER_NAME
+
+Google:
+
+GOOGLE_CLIENT_ID
+GOOGLE_CLIENT_SECRET
+GOOGLE_REDIRECT_URI
+
+Application:
+
+APP_BASE_URL
+
+JWT/session secret if required.
+
+Do not hardcode production values.
+
+Application must bind to:
+
+${PORT:8080}
+
+==================================================
+20. DATABASE PRODUCTION SAFETY
+==================================================
+
+Production must use MySQL.
+
+H2 must be limited to local/test usage.
+
+Verify:
+
+- no production H2 fallback
+- no destructive startup schema reset
+- no accidental demo data
+- no unsafe DataInitializer behavior
+- admin bootstrap is safe
+- migrations/schema strategy is understood
+- indexes exist where needed
+- foreign keys valid
+
+Do NOT delete the current local database.
+
+==================================================
+21. ADMIN DATA INITIALIZATION
+==================================================
+
+Inspect DataInitializer.
+
+Ensure production startup does NOT accidentally create publicly known demo/admin credentials.
+
+If default admin credentials currently exist:
+
+- do not expose them in frontend
+- do not document them publicly
+- make production bootstrap safe
+- preferably require environment-driven initial admin credentials or a controlled one-time bootstrap mechanism
+
+Do not print actual credentials.
+
+==================================================
+22. ERROR HANDLING
+==================================================
+
+Production responses must not expose:
+
+- stack trace
+- SQL
+- filesystem path
+- environment variables
+- database details
+- internal class names
+- secrets
+
+Verify safe responses for:
+
+400
+401
+403
+404
+409
+500
+
+Booking conflict should remain 409.
+
+==================================================
+23. LOGGING
+==================================================
+
+Production logs must not contain:
+
+- passwords
+- OTP
+- API keys
+- OAuth secrets
+- JWTs
+- authorization codes
+- database passwords
+- session tokens
+
+Keep useful operational logs.
+
+==================================================
+24. HEALTH CHECK
+==================================================
+
+Provide a safe:
+
+GET /actuator/health
+
+or equivalent.
+
+Expose only safe health information.
+
+Do NOT expose:
+
+/env
+/configprops
+/beans
+/mappings
+or other sensitive actuator endpoints publicly.
+
+==================================================
+25. FRONTEND SECURITY AUDIT
+==================================================
+
+Search all frontend files for:
+
+localhost
+127.0.0.1
+:8080
+admin/login
+admin credentials
+OTP
+API keys
+Google client secret
+Brevo key
+debug code
+fake data
+fake pricing
+fake sessions
+console.log(token)
+console.log(password)
+console.log(otp)
+
+Remove public admin references.
+
+Customer website must have NO admin login UI.
+
+Admin route may remain internally accessible only when directly navigated and properly authenticated.
+
+==================================================
+26. PUBLIC ROUTE AUDIT
+==================================================
+
+Public customer experience:
+
+/
+ /login
+ /register
+ /customer
+ /customer/parking
+ /customer/bookings
+ /customer/history
+ /customer/profile
+
+Admin:
+
+/admin/login
+/admin
+/admin/slots
+/admin/bookings
+/admin/customers
+/admin/revenue
+/admin/maintenance
+
+Admin routes must never appear in customer navigation.
+
+Direct access to admin route without authorization must be blocked.
+
+==================================================
+27. RESPONSIVE / UX REGRESSION
+==================================================
+
+Do NOT redesign.
+
+Verify:
+
+320px
+375px
+768px
+1024px
+1440px
+1920px
+
+Customer flows:
+
+landing
+register
+OTP
+login
+Google login
+parking discovery
+slot booking
+check-in
+active session
+end parking
+receipt
+history
+profile
+logout
+
+No broken UI.
+
+==================================================
+28. CACHE / STATIC ASSETS
+==================================================
+
+Verify all current cache-busting versions.
+
+Ensure browser cannot continue loading obsolete sessionBanner/customerPage logic.
+
+No stale JS should recreate the old fake active-session bug.
+
+==================================================
+29. DEPLOYMENT PREPARATION
+==================================================
+
+Prepare production deployment for:
+
+Railway
++
+Railway MySQL
++
+Spring Boot
+
+Create/verify Dockerfile if useful.
+
+Java 21.
+
+Container must run the generated JAR.
+
+Do not include .env.
+
+Create .dockerignore if required.
+
+Application must use Railway PORT.
+
+==================================================
+30. PRODUCTION PROFILE
+==================================================
+
+Create/verify:
+
+application-prod.properties
+
+Requirements:
+
+- MySQL
+- production logging
+- environment variables
+- no H2
+- no development email sink
+- safe errors
+- safe CORS
+- Google production redirect
+- Brevo production configuration
+
+==================================================
+31. TESTING
+==================================================
+
+Run:
+
+mvn clean test
+
+mvn clean package
+
+Also run all existing security/regression tests.
+
+Create additional tests if needed for:
+
+1. customer -> admin rejection
+2. unauthenticated -> admin rejection
+3. IDOR
+4. booking race
+5. billing tampering
+6. invalid OTP
+7. expired OTP
+8. OTP reuse
+9. OTP brute force
+10. resend cooldown
+11. Google OAuth state
+12. Google OAuth tampering
+13. active session false-positive
+14. session refresh
+15. session end
+16. pricing authorization
+17. admin authorization
+18. health endpoint
+19. production config startup
+
+Run existing:
+
+node scratch/verify_active_session_fix.js
+
+if compatible.
+
+==================================================
+32. GIT SECURITY CHECK
+==================================================
+
+Run:
+
+git status
+git diff --stat
+git diff -- .gitignore
+git ls-files
+
+Confirm:
+
+.env NOT tracked
+secrets NOT tracked
+credentials NOT tracked
+logs NOT tracked
+target NOT tracked
+local DB NOT tracked
+
+Do NOT commit.
+Do NOT push.
+
+==================================================
+33. FINAL ACCEPTANCE CRITERIA
+==================================================
+
+Do not declare production-ready unless:
+
+[ ] Admin login is not visible anywhere in public UI
+[ ] Admin APIs are server-side protected
+[ ] Customer cannot access admin
+[ ] IDOR protections verified
+[ ] Passwords securely hashed
+[ ] OTP secure
+[ ] Google OAuth secure
+[ ] No secrets exposed
+[ ] No secrets tracked
+[ ] Booking concurrency protected
+[ ] Reservation/session lifecycle correct
+[ ] No fake active session
+[ ] Server-side billing
+[ ] Admin pricing protected
+[ ] Input validation
+[ ] XSS review
+[ ] SQL injection review
+[ ] CORS review
+[ ] Security headers
+[ ] Safe error handling
+[ ] Safe production logging
+[ ] Health endpoint
+[ ] Production MySQL config
+[ ] Production environment variables
+[ ] H2 restricted to local/test
+[ ] Production profile
+[ ] Docker/deployment config
+[ ] All tests pass
+[ ] Build passes
+
+==================================================
+FINAL REPORT
+==================================================
+
+Return ONLY a concise report containing:
+
+1. PRODUCTION STATUS:
+READY / NOT READY
+
+2. SECURITY:
+PASS / FAIL
+
+3. ADMIN VISIBILITY:
+PASS / FAIL
+
+4. ADMIN AUTHORIZATION:
+PASS / FAIL
+
+5. IDOR:
+PASS / FAIL
+
+6. AUTHENTICATION:
+PASS / FAIL
+
+7. OTP:
+PASS / FAIL
+
+8. GOOGLE OAUTH:
+PASS / FAIL
+
+9. BOOKING:
+PASS / FAIL
+
+10. LIVE SESSION:
+PASS / FAIL
+
+11. BILLING:
+PASS / FAIL
+
+12. DATABASE:
+PASS / FAIL
+
+13. SECRETS:
+PASS / FAIL
+
+14. FRONTEND:
+PASS / FAIL
+
+15. DEPLOYMENT:
+PASS / FAIL
+
+16. BUILD:
+PASS / FAIL
+
+17. TESTS:
+PASS / FAIL
+
+Then list:
+
+- Files changed
+- Security fixes made
+- Tests executed
+- Remaining blockers ONLY
+- Exact environment-variable NAMES required for Railway
+- Exact Google production callback format
+- Exact next deployment steps
+
+NEVER output secret values.
+
+DO NOT COMMIT.
+DO NOT PUSH.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-09-27T09:39:57+05:30.
+</ADDITIONAL_METADATA>
