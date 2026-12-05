@@ -16,7 +16,10 @@ import org.springframework.web.bind.annotation.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.smartpark.dto.GoogleUserInfo;
 import com.smartpark.service.GoogleOAuthService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.util.HtmlUtils;
 
 import java.net.URI;
 import java.util.Map;
@@ -25,13 +28,18 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 public class AuthController {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
+
     private final AuthService authService;
     private final GoogleOAuthService googleOAuthService;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
 
-    public AuthController(AuthService authService, GoogleOAuthService googleOAuthService) {
+    public AuthController(AuthService authService,
+                          GoogleOAuthService googleOAuthService,
+                          ObjectMapper objectMapper) {
         this.authService = authService;
         this.googleOAuthService = googleOAuthService;
+        this.objectMapper = objectMapper;
     }
 
     @PostMapping("/register")
@@ -187,6 +195,7 @@ public class AuthController {
             return ResponseEntity.ok().header("Content-Type", "text/html; charset=UTF-8").body(bridgeHtml);
 
         } catch (Exception ex) {
+            log.error("[SMARTPARK] Google OAuth callback failed: {}", ex.getMessage(), ex);
             String errorHtml = buildVerifyHtml(false, "Sign-In Failed",
                     ex.getMessage() != null ? ex.getMessage() : "An unexpected error occurred during Google authentication.",
                     "/login", "Return to Sign In");
@@ -194,9 +203,16 @@ public class AuthController {
         }
     }
 
-    private String buildGoogleSuccessBridgeHtml(String token, UserResponse user) {
+    String buildGoogleSuccessBridgeHtml(String token, UserResponse user) {
+        if (token == null || token.isBlank() || user == null) {
+            log.error("[SMARTPARK] Cannot build Google OAuth success bridge: missing token or user (userPresent={})",
+                    user != null);
+            throw new IllegalStateException("Authentication session could not be created.");
+        }
         try {
             String userJson = objectMapper.writeValueAsString(user);
+            String safeTokenLiteral = escapeForInlineScript(objectMapper.writeValueAsString(token));
+            String safeUserJsonLiteral = escapeForInlineScript(objectMapper.writeValueAsString(userJson));
             return "<!DOCTYPE html>\n" +
                     "<html lang=\"en\">\n" +
                     "<head>\n" +
@@ -215,18 +231,32 @@ public class AuthController {
                     "  </div>\n" +
                     "  <script>\n" +
                     "    try {\n" +
-                    "      sessionStorage.setItem('sp_cust_token', " + objectMapper.writeValueAsString(token) + ");\n" +
-                    "      sessionStorage.setItem('sp_cust_user', " + objectMapper.writeValueAsString(userJson) + ");\n" +
+                    "      sessionStorage.setItem('sp_cust_token', " + safeTokenLiteral + ");\n" +
+                    "      sessionStorage.setItem('sp_cust_user', " + safeUserJsonLiteral + ");\n" +
                     "      window.location.replace('/customer');\n" +
                     "    } catch(e) {\n" +
-                    "      window.location.replace('/login');\n" +
+                    "      window.location.replace('/login?error=' + encodeURIComponent('Unable to store login session in browser storage.'));\n" +
                     "    }\n" +
                     "  </script>\n" +
                     "</body>\n" +
                     "</html>";
         } catch (Exception e) {
-            return "<script>window.location.replace('/login');</script>";
+            log.error("[SMARTPARK] Failed to serialize Google OAuth success bridge payload for userId={}: {}",
+                    user.getId(), e.getMessage(), e);
+            throw new IllegalStateException("Unable to complete Google sign-in session handoff.", e);
         }
+    }
+
+    private static String escapeForInlineScript(String jsLiteral) {
+        if (jsLiteral == null) {
+            return "null";
+        }
+        return jsLiteral
+                .replace("<", "\\u003c")
+                .replace(">", "\\u003e")
+                .replace("&", "\\u0026")
+                .replace("\u2028", "\\u2028")
+                .replace("\u2029", "\\u2029");
     }
 
     private String extractToken(String header) {
@@ -238,13 +268,16 @@ public class AuthController {
 
     private String buildVerifyHtml(boolean success, String title, String message, String actionUrl, String actionLabel) {
         String icon = success ? "✅" : "⚠️";
-        String accentColor = success ? "#10B981" : "#EF4444";
+        String safeTitle = HtmlUtils.htmlEscape(title != null ? title : "");
+        String safeMessage = HtmlUtils.htmlEscape(message != null ? message : "");
+        String safeActionUrl = HtmlUtils.htmlEscape(actionUrl != null ? actionUrl : "/login");
+        String safeActionLabel = HtmlUtils.htmlEscape(actionLabel != null ? actionLabel : "Continue");
         return "<!DOCTYPE html>\n" +
                 "<html lang=\"en\">\n" +
                 "<head>\n" +
                 "  <meta charset=\"UTF-8\">\n" +
                 "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
-                "  <title>" + title + " — SmartPark</title>\n" +
+                "  <title>" + safeTitle + " — SmartPark</title>\n" +
                 "  <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n" +
                 "  <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap\" rel=\"stylesheet\">\n" +
                 "  <style>\n" +
@@ -260,9 +293,9 @@ public class AuthController {
                 "<body>\n" +
                 "  <div class=\"card\">\n" +
                 "    <div class=\"icon\">" + icon + "</div>\n" +
-                "    <h1>" + title + "</h1>\n" +
-                "    <p>" + message + "</p>\n" +
-                "    <a href=\"" + actionUrl + "\" class=\"btn\">" + actionLabel + "</a>\n" +
+                "    <h1>" + safeTitle + "</h1>\n" +
+                "    <p>" + safeMessage + "</p>\n" +
+                "    <a href=\"" + safeActionUrl + "\" class=\"btn\">" + safeActionLabel + "</a>\n" +
                 "  </div>\n" +
                 "</body>\n" +
                 "</html>";
